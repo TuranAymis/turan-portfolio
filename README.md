@@ -1,3 +1,18 @@
+## Canlı Proje Özeti
+
+**Durum (2 Aralık 2026):** Yayında (turanaymis.com). Proje tamamlandı; bakım modunda, yalnız içerik güncellemesi. GitHub Projects (Otonom Yazılım Merkezi #2): açık öğe yok (Fikir 0 · Sırada 0 · Karar Bekliyor 0 · Aktif 0).
+
+**Son Tamamlananlar:**
+- Açılış (boot) animasyonu yalnızca ilk ziyarette gösterilecek şekilde düzenlendi (1 Ekim 2026).
+- Mobil başlığa dil seçici; birim ve E2E testleri; CI (typecheck, unit, build, e2e); CV v4 ve GitHub bilgilerine göre içerik güncellemesi.
+
+**Senden Beklenenler:**
+- Yapılacak bir iş yok; yalnız içerik güncellemesi olduğunda `data/content.ts` (TR ve EN birlikte) ve `public/resume.pdf` güncellenir.
+
+Ayrıntılı durum ve bakım notları: [`docs/PRODUCT_ANALYSIS.md`](docs/PRODUCT_ANALYSIS.md).
+
+---
+
 <div align="center">
 
 # Turan Aymış — Personal Portfolio
