@@ -137,7 +137,7 @@ const ContactPage: React.FC = () => {
           { label: 'GITHUB', icon: Github, href: 'https://github.com/TuranAymis', color: 'hover:border-white hover:text-white' },
           { label: 'LINKEDIN', icon: Linkedin, href: 'https://www.linkedin.com/in/turan-aymis/', color: 'hover:border-blue-400 hover:text-blue-400' },
           { label: 'MEDIUM', icon: BookOpen, href: 'https://medium.com/@turanaymis', color: 'hover:border-emerald-400 hover:text-emerald-400' },
-          { label: 'EMAIL', icon: Mail, href: 'mailto:turanaymis@gmail.com', color: 'hover:border-amber-400 hover:text-amber-400' },
+          { label: 'EMAIL', icon: Mail, href: 'mailto:aymis.dev@gmail.com', color: 'hover:border-amber-400 hover:text-amber-400' },
           { label: 'CALL', icon: Phone, href: 'tel:+905069402813', color: 'hover:border-purple-400 hover:text-purple-400' }
         ].map((link, i) => (
           <a

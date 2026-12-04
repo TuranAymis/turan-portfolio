@@ -25,7 +25,7 @@ export const handleContactSubmit = (e: React.FormEvent, props: ContactHandlerPro
   // 2. Prepare Mailto Link
   const subject = `[QA Portfolio] Transmission from ${name}`;
   const body = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-  const mailtoLink = `mailto:turanaymis@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailtoLink = `mailto:aymis.dev@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
   // 3. Open Email Client
   window.location.href = mailtoLink;

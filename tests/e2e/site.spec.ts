@@ -88,7 +88,7 @@ test.describe('content matches the CV', () => {
         'https://github.com/TuranAymis',
         'https://www.linkedin.com/in/turan-aymis/',
         'https://medium.com/@turanaymis',
-        'mailto:turanaymis@gmail.com',
+        'mailto:aymis.dev@gmail.com',
       ]),
     );
   });
