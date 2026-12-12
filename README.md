@@ -1,13 +1,16 @@
 ## Canlı Proje Özeti
 
-**Durum (2 Aralık 2026):** Yayında (turanaymis.com). Proje tamamlandı; bakım modunda, yalnız içerik güncellemesi. GitHub Projects (Otonom Yazılım Merkezi #2): açık öğe yok (Fikir 0 · Sırada 0 · Karar Bekliyor 0 · Aktif 0).
+**Durum (12 Aralık 2026):** Yayında (turanaymis.com, Netlify). Proje tamamlandı; bakım modunda, yalnız içerik güncellemesi. GitHub'da açık issue yok.
 
 **Son Tamamlananlar:**
-- Açılış (boot) animasyonu yalnızca ilk ziyarette gösterilecek şekilde düzenlendi (1 Ekim 2026).
-- Mobil başlığa dil seçici; birim ve E2E testleri; CI (typecheck, unit, build, e2e); CV v4 ve GitHub bilgilerine göre içerik güncellemesi.
+- İletişim adresi güncellendi (PR #2, 4 Aralık 2026).
+- Notion iş analizi repoya taşındı, canlı özet eklendi (PR #1, 2 Aralık 2026).
+- Portfolyo v5 CV'ye göre güncellendi (12 Kasım 2026).
+- Açılış (boot) animasyonu yalnızca ilk ziyarette gösteriliyor (1 Ekim 2026).
 
 **Senden Beklenenler:**
 - Yapılacak bir iş yok; yalnız içerik güncellemesi olduğunda `data/content.ts` (TR ve EN birlikte) ve `public/resume.pdf` güncellenir.
+- `main`'e merge canlı siteyi günceller: PR'ları sen onaylayıp merge edersin.
 
 Ayrıntılı durum ve bakım notları: [`docs/PRODUCT_ANALYSIS.md`](docs/PRODUCT_ANALYSIS.md).
 

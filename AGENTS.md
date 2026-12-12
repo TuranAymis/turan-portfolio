@@ -31,6 +31,6 @@ Kök dizinde düz yapı (`src/` yok):
 - İçerik/SEO değişince testler güncellenir (`tests/unit/content.test.ts` CV verilerini ve EN/TR eşitliğini, `tests/e2e/site.spec.ts` sayfaları ve SEO etiketlerini doğrular).
 - Dil seçici iki yerde: masaüstü üst çubuğu (`hidden md:flex`) ve mobil başlık (`md:hidden`); E2E testleri görünür olanı kullanır (`select:visible`).
 
-## GitHub akışı
-- Repo: `TuranAymis/turan-portfolio`; issue önek `Portfolio | Görev`. Etiket kullanılmaz.
-- Akış ve merge kuralları: kök `projectLab/CLAUDE.md`. Netlify yayını doğrulanana kadar merge `Karar Bekliyor`'da bekler.
+## Dokümantasyon
+- Canlı durum: `README.md` başındaki "Canlı Proje Özeti".
+- İş analizi ve arşiv: `docs/PRODUCT_ANALYSIS.md`; teknik şartnameler: `docs/specs/`; kararlar: `docs/DECISIONS.md`.
