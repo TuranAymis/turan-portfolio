@@ -1,8 +1,9 @@
 ## Canlı Proje Özeti
 
-**Durum (29 Aralık 2026):** Yayında (turanaymis.com, Netlify). Proje tamamlandı; bakım modunda, yalnız içerik güncellemesi. QA Lab yenilemesi `qa-lab` dalında sürüyor; canlı siteye henüz çıkmadı.
+**Durum (29 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab yenilemesi `qa-lab` dalında tamamlandı ve uçtan uca denendi; canlı siteye henüz çıkmadı, `main`'e geçiş onayını bekliyor. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- QA Lab, "Yayın Kararı" oyunu oldu (önizlemede): bilerek hatalı deneme mağazası, tarayıcıda gerçekten çalışan testler, karaktere göre görev listesi, terminal, yayın kararı ve rapor (29 Aralık 2026).
 - 2027 içerik güncellemesi: yayındaki web ürünleri (DevToolbox, Kurala, To-Do: Quest) ve Medium yazıları eklendi, eskiyen bilgi ve kapalı bağlantılar çıkarıldı, bağlantı önizlemesi JavaScript'siz çalışıyor (29 Aralık 2026).
 - İletişim adresi güncellendi (PR #2, 4 Aralık 2026).
 - Notion iş analizi repoya taşındı, canlı özet eklendi (PR #1, 2 Aralık 2026).
@@ -10,7 +11,8 @@
 - Açılış (boot) animasyonu yalnızca ilk ziyarette gösteriliyor (1 Ekim 2026).
 
 **Senden Beklenenler:**
-- Yapılacak bir iş yok; yalnız içerik güncellemesi olduğunda `data/content.ts` (TR ve EN birlikte) ve `public/resume.pdf` güncellenir.
+- QA Lab'ı önizleme adresinde denemen ve `main`'e geçişini onaylaman.
+- İçerik güncellemesi olduğunda `data/content.ts` (TR ve EN birlikte) ve `public/resume.pdf` güncellenir.
 - `main`'e merge canlı siteyi günceller: PR'ları sen onaylayıp merge edersin.
 
 Ayrıntılı durum ve bakım notları: [`docs/PRODUCT_ANALYSIS.md`](docs/PRODUCT_ANALYSIS.md).
@@ -52,6 +54,9 @@ The website presents my professional background, Software QA experience, technic
 - Software QA skills and technology overview
 - Work experience and project sections
 - Certifications and achievements
+- QA Lab, a three-minute game: find the bugs in a demo store, run its tests in the browser, make the release call and get a report. Eight characters with their own task lists; no account, progress stays in the browser
+- Terminal and command palette (Ctrl+K) that also drive the game, with a button for every command
+- Visitor profile panel: character, task list, CV, contact and reset
 - Turkish and English content
 - Responsive design
 - SEO metadata and structured data
@@ -138,6 +143,9 @@ Web sitesinde profesyonel geçmişim, Software QA deneyimim, teknik yetkinlikler
 - Software QA yetkinlikleri ve kullanılan teknolojiler
 - İş deneyimi ve proje bölümleri
 - Sertifikalar ve başarılar
+- QA Lab, üç dakikalık oyun: deneme mağazasındaki hataları bul, testlerini tarayıcıda çalıştır, yayın kararını ver ve raporunu al. Kendi görev listesi olan sekiz karakter; hesap yok, ilerleme tarayıcıda kalır
+- Oyunu da yürüten terminal ve komut paleti (Ctrl+K); her komutun düğmesi var
+- Ziyaretçi profili paneli: karakter, görev listesi, CV, iletişim ve sıfırlama
 - Türkçe ve İngilizce içerik
 - Responsive tasarım
 - SEO meta etiketleri ve yapılandırılmış veriler
