@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ViewState } from '../types';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useLocaleContext } from '../context/LocaleContext';
-import { Search, Play, Terminal as TermIcon, Code, FolderGit2 } from 'lucide-react';
+import { Search, Play, Terminal as TermIcon, Code, FlaskConical, FolderGit2 } from 'lucide-react';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -22,6 +22,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
     { label: 'Go to Overview', action: () => { onNavigate(ViewState.HOME); onClose(); }, icon: TermIcon },
     { label: 'View Skills', action: () => { onNavigate(ViewState.SKILLS); onClose(); }, icon: Code },
     { label: 'View Projects', action: () => { onNavigate(ViewState.PROJECTS); onClose(); }, icon: FolderGit2 },
+    { label: 'Open QA Lab', action: () => { onNavigate(ViewState.QA_LAB); onClose(); }, icon: FlaskConical },
   ];
 
   const filteredCommands = commands.filter(cmd =>

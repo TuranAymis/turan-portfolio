@@ -7,6 +7,7 @@ const ROUTES = [
   { path: '/skills', title: /QA Skills & Tech Stack/, canonical: 'https://turanaymis.com/skills' },
   { path: '/experience', title: /Work Experience/, canonical: 'https://turanaymis.com/experience' },
   { path: '/projects', title: /Projects/, canonical: 'https://turanaymis.com/projects' },
+  { path: '/qa-lab', title: /QA Lab/, canonical: 'https://turanaymis.com/qa-lab' },
   { path: '/contact', title: /Contact Turan Aymis/, canonical: 'https://turanaymis.com/contact' },
 ];
 

@@ -21,6 +21,7 @@ import {
     Terminal as TermIcon,
     Code,
     AlertCircle,
+    FlaskConical,
     Menu,
     User,
     FolderGit2,
@@ -50,6 +51,7 @@ const VIEW_PATH_MAP: Record<string, ViewState> = {
     '/skills': ViewState.SKILLS,
     '/experience': ViewState.EXPERIENCE,
     '/projects': ViewState.PROJECTS,
+    '/qa-lab': ViewState.QA_LAB,
     '/contact': ViewState.CONTACT
 };
 
@@ -138,6 +140,7 @@ const MainLayout: React.FC = () => {
             case ViewState.SKILLS: path = '/skills'; break;
             case ViewState.EXPERIENCE: path = '/experience'; break;
             case ViewState.PROJECTS: path = '/projects'; break;
+            case ViewState.QA_LAB: path = '/qa-lab'; break;
             case ViewState.CONTACT: path = '/contact'; break;
         }
         navigate(path);
@@ -283,8 +286,9 @@ const MainLayout: React.FC = () => {
                                 {currentView === ViewState.SKILLS && <Code size={12} />}
                                 {currentView === ViewState.EXPERIENCE && <TermIcon size={12} />}
                                 {currentView === ViewState.PROJECTS && <FolderGit2 size={12} />}
+                                {currentView === ViewState.QA_LAB && <FlaskConical size={12} />}
                                 {currentView === ViewState.CONTACT && <AlertCircle size={12} />}
-                                {t[`nav${currentView === 'overview' ? 'Overview' : currentView === 'about.md' ? 'About' : currentView === 'skills.spec.ts' ? 'Skills' : currentView === 'history.log' ? 'History' : currentView === 'projects.json' ? 'Projects' : 'Contact'}`]}
+                                {t[`nav${currentView === 'overview' ? 'Overview' : currentView === 'about.md' ? 'About' : currentView === 'skills.spec.ts' ? 'Skills' : currentView === 'history.log' ? 'History' : currentView === 'projects.json' ? 'Projects' : currentView === ViewState.QA_LAB ? 'QaLab' : 'Contact'}`]}
                             </div>
                             <span className="absolute right-2 top-2 hover:bg-slate-700 rounded p-0.5 cursor-pointer text-slate-500">
                                 <XCircleIcon />
@@ -329,7 +333,7 @@ const MainLayout: React.FC = () => {
                 </div>
 
                 {/* Viewport */}
-                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-48 md:pb-80' : 'pb-20 md:pb-24'}`} id="main-scroll">
+                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-48 md:pb-80 scroll-pb-52 md:scroll-pb-72' : 'pb-20 md:pb-24 scroll-pb-10'}`} id="main-scroll">
                     <div className="animate-in fade-in duration-500 slide-in-from-bottom-2">
                         <Outlet />
                     </div>

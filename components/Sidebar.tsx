@@ -7,6 +7,7 @@ import {
   Terminal as TerminalIcon,
   PlayCircle,
   Bug,
+  FlaskConical,
   Layout,
   ChevronRight,
   ChevronDown,
@@ -90,6 +91,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
               <NavItem to="/skills" label={t.navSkills} icon={PlayCircle} extension=".spec.ts" />
               <NavItem to="/experience" label={t.navHistory} icon={FileCode} extension=".log" />
               <NavItem to="/projects" label={t.navProjects} icon={FolderGit2} extension=".json" />
+              <NavItem to="/qa-lab" label={t.navQaLab} icon={FlaskConical} extension=".test.ts" />
               <NavItem to="/contact" label={t.navContact} icon={Bug} extension=".form" />
             </div>
           )}
