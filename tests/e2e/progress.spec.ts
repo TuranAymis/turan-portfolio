@@ -251,7 +251,12 @@ test.describe('character and tasks', () => {
     await close.evaluate((element) => element.blur());
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Open profile' })).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Close profile' })).toHaveCount(0);
+    await expect(close).toHaveCount(0);
+
+    await openPanel(page);
+    await page.keyboard.press('Control+k');
+    await expect(page.getByPlaceholder(/./).last()).toBeFocused();
+    await expect(close).toHaveCount(0);
   });
 });
 

@@ -95,15 +95,15 @@ const MainLayout: React.FC = () => {
         profileButtonRef.current?.focus();
     };
 
-    // Escape closes the phone panel wherever the focus is; the command palette on top of it goes first.
+    // Escape closes the phone panel wherever the focus is.
     useEffect(() => {
-        if (!isProfileOpen || showCmdPalette) return;
+        if (!isProfileOpen) return;
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') closeProfile();
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isProfileOpen, showCmdPalette]);
+    }, [isProfileOpen]);
 
     // Tab goes round inside the phone panel instead of reaching the covered page.
     const keepFocusInside = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -172,6 +172,7 @@ const MainLayout: React.FC = () => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
+                setIsProfileOpen(false); // the palette replaces the phone panel
                 setShowCmdPalette(prev => !prev);
             }
         };
