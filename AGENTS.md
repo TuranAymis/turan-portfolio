@@ -16,12 +16,12 @@ Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, dene
 
 ## Yapı
 Kök dizinde düz yapı (`src/` yok):
-- `pages/` — Home, About, Experience, Skills, Projects, Contact sayfaları
+- `pages/` — Home, About, Experience, Skills, Projects, QaLab, Contact sayfaları
 - `components/` — Terminal, CommandPalette, Sidebar, MainLayout, SEO, ProfilePanel (ad, karakter, görev listesi, CV, iletişim, sıfırlama), `ui/`
 - `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game) ve ilgili hook'lar
 - `data/content.ts` — TR/EN içerik verisi (metin değişiklikleri buradan)
-- `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`), karakterler (`roles.ts`), görev listesi (`tasks.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
-- `utils/` — iletişim formu ve test çıktısı metinleri
+- `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`), karakterler (`roles.ts`), görev listesi (`tasks.ts`), hata bildirme ve ipucu (`findings.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
+- `utils/` — iletişim formu, test çıktısı ve bulgu kanıtı (`cartEvidence.ts`) metinleri
 - `public/` — favicon, og görseli, `resume.pdf` (CV), `sitemap.xml`, `robots.txt`, `_redirects`
 
 ## Konvansiyonlar

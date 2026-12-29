@@ -65,8 +65,12 @@ const CHECKS: readonly { id: CheckId; passes: (store: Store) => boolean }[] = [
 
 export const CHECK_IDS: readonly CheckId[] = CHECKS.map(({ id }) => id);
 
-export function runStoreTests(store: Store): TestRun {
-  const results = CHECKS.map(({ id, passes }): CheckResult => ({ id, status: passes(store) ? 'pass' : 'fail' }));
+/** Rebuilds the run from its results, which are all that is saved. */
+export function summarizeRun(results: CheckResult[]): TestRun {
   const passed = results.filter((result) => result.status === 'pass').length;
   return { results, passed, failed: results.length - passed, outOfScope: ['discount'] };
+}
+
+export function runStoreTests(store: Store): TestRun {
+  return summarizeRun(CHECKS.map(({ id, passes }) => ({ id, status: passes(store) ? 'pass' : 'fail' })));
 }

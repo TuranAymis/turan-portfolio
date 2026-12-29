@@ -1,15 +1,14 @@
 import React from 'react';
 import { ViewState } from '../../types';
 import { useLocaleContext } from '../../context/LocaleContext';
-import { Target, Shield, Play, Code, Cpu, FolderGit2 } from 'lucide-react';
+import { Target, Shield, Download, Code, Cpu, FolderGit2 } from 'lucide-react';
 
 interface MissionBriefingProps {
-  onRunTests: (e?: React.MouseEvent) => void;
   onNavigateToSkills: () => void;
   onNavigateToProjects: () => void;
 }
 
-const MissionBriefing: React.FC<MissionBriefingProps> = ({ onRunTests, onNavigateToSkills, onNavigateToProjects }) => {
+const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, onNavigateToProjects }) => {
   const { t } = useLocaleContext();
   return (
     <div className="bg-slate-900/80 border border-slate-700 rounded-lg p-3 sm:p-4 md:p-8 relative overflow-hidden group shadow-2xl">
@@ -40,16 +39,17 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onRunTests, onNavigat
 
           {/* ACTION BUTTONS */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 w-full">
-            <button
-              onClick={onRunTests}
+            <a
+              href="/resume.pdf"
+              download
               className="relative overflow-hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-8 rounded clip-path-polygon transition-all hover:translate-x-1 group/btn w-full sm:w-auto"
             >
               <div className="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-300"></div>
               <div className="flex items-center justify-center gap-3 relative z-10">
-                <Play size={20} className="fill-current" />
-                <span className="tracking-widest">{t.missionStart}</span>
+                <Download size={20} />
+                <span className="tracking-widest">{t.downloadCV}</span>
               </div>
-            </button>
+            </a>
 
             <button
               onClick={onNavigateToSkills}

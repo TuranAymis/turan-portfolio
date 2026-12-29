@@ -58,6 +58,9 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
       case 'goto projects':
         onNavigate(ViewState.PROJECTS);
         break;
+      case 'goto qa-lab':
+        onNavigate(ViewState.QA_LAB);
+        break;
       case 'goto contact':
         onNavigate(ViewState.CONTACT);
         break;

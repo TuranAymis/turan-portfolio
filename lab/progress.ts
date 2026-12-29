@@ -1,6 +1,6 @@
 // The visitor's QA Lab progress: one versioned localStorage record that holds identifiers and the
 // visitor's own text. Anything unreadable falls back to empty progress, so the site always opens.
-import { RULE_IDS } from './catalog';
+import { COUPONS, PRODUCTS, RULE_IDS } from './catalog';
 import type { RuleId } from './catalog';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from './roles';
 import type { CharacterId, SubRoleId, TaskRole } from './roles';
@@ -30,9 +30,17 @@ export const STEPS = [
 ] as const;
 export type Step = (typeof STEPS)[number];
 
+/** The cart a bug was reported in; the expected and shown results are worked out from it. */
+export interface SavedCart {
+  productIds: string[];
+  couponCode: string | null;
+}
+
 export interface Finding {
   rule: RuleId;
   severity: Severity | null;
+  /** Missing only when the saved cart could not be read. */
+  cart?: SavedCart;
 }
 
 export interface Progress {
@@ -88,6 +96,16 @@ const listOf = <T extends string>(allowed: readonly T[], value: unknown): T[] =>
 
 const asText = (value: unknown) => (typeof value === 'string' ? value : '');
 
+/** All or nothing: a cart with a part left out would show the wrong evidence. */
+function readCart(value: unknown): SavedCart | null {
+  if (!isRecord(value) || !Array.isArray(value['productIds'])) return null;
+  const productIds = listOf(PRODUCTS.map((product) => product.id), value['productIds']);
+  if (productIds.length === 0 || productIds.length !== value['productIds'].length) return null;
+  const couponCode = oneOf(COUPONS.map((coupon) => coupon.code), value['couponCode']);
+  if (couponCode === null && value['couponCode'] !== null) return null;
+  return { productIds, couponCode };
+}
+
 function readFindings(value: unknown): Finding[] {
   if (!Array.isArray(value)) return [];
   const findings: Finding[] = [];
@@ -95,7 +113,8 @@ function readFindings(value: unknown): Finding[] {
     if (!isRecord(item)) continue;
     const rule = oneOf(RULE_IDS, item['rule']);
     if (rule === null || findings.some((finding) => finding.rule === rule)) continue;
-    findings.push({ rule, severity: oneOf(SEVERITIES, item['severity']) });
+    const cart = readCart(item['cart']);
+    findings.push({ rule, severity: oneOf(SEVERITIES, item['severity']), ...(cart && { cart }) });
   }
   return findings;
 }

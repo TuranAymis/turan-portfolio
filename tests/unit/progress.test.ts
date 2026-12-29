@@ -34,7 +34,7 @@ const FULL: Progress = {
   openedRules: ['stock', 'discount'],
   findings: [
     { rule: 'stock', severity: 'critical' },
-    { rule: 'expiry', severity: null },
+    { rule: 'expiry', severity: null, cart: { productIds: ['headphones', 'keyboard'], couponCode: 'ESKI20' } },
   ],
   testResults: runStoreTests(store).results,
   decision: 'stop',
@@ -95,6 +95,18 @@ describe('saved progress', () => {
         reason: 5,
       }),
     ).toEqual({ ...EMPTY_PROGRESS, name: 'Ayşe', openedRules: ['stock'], findings: [{ rule: 'stock', severity: null }] });
+  });
+
+  it.each([
+    ['is missing', undefined],
+    ['is empty', { productIds: [], couponCode: null }],
+    ['has an unknown product', { productIds: ['mouse', 'phone'], couponCode: null }],
+    ['has a product twice', { productIds: ['mouse', 'mouse'], couponCode: null }],
+    ['has an unknown coupon', { productIds: ['mouse'], couponCode: 'FREE' }],
+  ])('keeps a finding without its cart when the cart %s', (_name, cart) => {
+    expect(load({ version: PROGRESS_VERSION, findings: [{ rule: 'stock', severity: 'low', cart }] }).findings).toEqual([
+      { rule: 'stock', severity: 'low' },
+    ]);
   });
 
   it('fills in the fields that a record saved before them does not have', () => {

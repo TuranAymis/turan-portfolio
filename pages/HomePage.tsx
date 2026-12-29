@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, FlaskConical } from 'lucide-react';
 import { ViewState } from '../types';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useAppContext } from '../context/AppContext';
@@ -10,7 +12,7 @@ import StatsDeck from '../components/ui/StatsDeck';
 import SEO from '../components/SEO';
 
 const HomePage: React.FC = () => {
-  const { onRunTests, onNavigate } = useTerminalContext();
+  const { onNavigate } = useTerminalContext();
   const { t } = useLocaleContext();
 
   if (!t) return null;
@@ -23,10 +25,20 @@ const HomePage: React.FC = () => {
       />
       <SystemHeader />
       <MissionBriefing
-        onRunTests={onRunTests}
         onNavigateToSkills={() => onNavigate(ViewState.SKILLS)}
         onNavigateToProjects={() => onNavigate(ViewState.PROJECTS)}
       />
+      <Link
+        to="/qa-lab"
+        className="mt-6 flex items-center gap-4 bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 rounded-lg p-4 transition-colors group"
+      >
+        <FlaskConical size={24} className="shrink-0 text-emerald-400" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold text-white">{t.labCardTitle}</span>
+          <span className="block text-sm text-slate-400">{t.labCardDesc}</span>
+        </span>
+        <ArrowRight size={20} className="shrink-0 text-slate-500 group-hover:text-emerald-400 transition-colors" />
+      </Link>
       <StatsDeck />
     </div>
   );

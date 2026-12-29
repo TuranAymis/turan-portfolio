@@ -53,6 +53,7 @@ export interface TranslationDictionary {
   navHistory: string;
   navContact: string;
   navProjects: string;
+  navQaLab: string;
   // Projects
   projectsTitle: string;
   featuredLabel: string;
@@ -125,6 +126,55 @@ export interface TranslationDictionary {
   subRoleHints: Record<SubRoleId, string>;
   tasks: Record<TaskId, string>;
   decisions: Record<Decision | LeadDecision, string>;
+  // QA Lab
+  labSeoTitle: string;
+  labSeoDesc: string;
+  labCardTitle: string;
+  labCardDesc: string;
+  labTitle: string;
+  labIntro: string;
+  labNotice: string;
+  labRulesTitle: string;
+  labRules: Record<RuleId, string>;
+  labStoreTitle: string;
+  labProducts: Record<string, string>;
+  labInStock: string;
+  labSoldOut: string;
+  labAdd: string;
+  labRemove: string;
+  labCartTitle: string;
+  labCartEmpty: string;
+  labCoupon: string;
+  labCouponDisabled: string;
+  labCouponValid: string;
+  labCouponExpired: string;
+  labSubtotal: string;
+  labShipping: string;
+  labDiscount: string;
+  labTotal: string;
+  labReportTitle: string;
+  labReportHelp: string;
+  labReportRule: string;
+  labReport: string;
+  labReportAdded: string;
+  labReportAlready: string;
+  labReportNotInCart: string;
+  labHint: string;
+  labHints: Record<RuleId, string>;
+  labAllFound: string;
+  labFindingsTitle: string;
+  labFindingsEmpty: string;
+  labFindingCart: string;
+  labExpected: string;
+  labShown: string;
+  // Parts of a finding's expected and shown results: "Mouse added, total 300 TL"
+  labProductAdded: string;
+  labProductRefused: string;
+  labCouponAccepted: string;
+  labCouponRejected: string;
+  labEvidenceTotal: string;
+  labTestsTitle: string;
+  labTestsHelp: string;
   // RPG Stats
   charSheet: string;
   stats: string;
@@ -138,7 +188,6 @@ export interface TranslationDictionary {
     dex: string;
   };
   // Game Dashboard
-  missionStart: string;
   missionBrief: string;
   sysStatus: string;
   playerReady: string;
@@ -216,6 +265,7 @@ export enum ViewState {
   SKILLS = 'skills.spec.ts',
   EXPERIENCE = 'history.log',
   PROJECTS = 'projects.json',
+  QA_LAB = 'qa_lab.test.ts',
   CONTACT = 'report_bug.form'
 }
 

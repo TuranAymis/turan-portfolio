@@ -273,12 +273,6 @@ test.describe('run-tests', () => {
     ]);
   });
 
-  test('prints the real result from the home page button', async ({ page }) => {
-    await open(page, '/');
-    await page.getByRole('button', { name: 'INITIALIZE SEQUENCE' }).click();
-    await expectTestRun(page, RUN_EN);
-  });
-
   test('uses the current language and reopens the terminal from the palette', async ({ page }) => {
     await open(page, '/');
     await page.locator('select:visible').first().selectOption('tr');

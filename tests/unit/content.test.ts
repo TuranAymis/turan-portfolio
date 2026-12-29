@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT, SKILLS } from '../../data/content';
-import { RULE_IDS } from '../../lab/catalog';
+import { PRODUCTS, RULE_IDS } from '../../lab/catalog';
 import { DECISIONS, LEAD_DECISIONS } from '../../lab/progress';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
 import { TASK_IDS } from '../../lab/tasks';
@@ -37,6 +37,19 @@ describe('translations', () => {
         [t.decisions, new Set([...DECISIONS, ...LEAD_DECISIONS])],
       ] as const) {
         expect(Object.keys(labels).sort()).toEqual([...ids].sort());
+        for (const label of Object.values(labels)) expect(label.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('names every product, rule text and hint of the QA Lab in both languages', () => {
+    for (const { translations: t } of [en, tr]) {
+      for (const [labels, ids] of [
+        [t.labProducts, PRODUCTS.map((product) => product.id)],
+        [t.labRules, RULE_IDS],
+        [t.labHints, RULE_IDS],
+      ] as const) {
+        expect(Object.keys(labels)).toEqual([...ids]);
         for (const label of Object.values(labels)) expect(label.trim()).not.toBe('');
       }
     }
@@ -164,7 +177,7 @@ describe('static assets', () => {
 
   it('lists every route in the sitemap', () => {
     const sitemap = readFileSync('public/sitemap.xml', 'utf-8');
-    for (const path of ['', 'about', 'skills', 'experience', 'projects', 'contact']) {
+    for (const path of ['', 'about', 'skills', 'experience', 'projects', 'qa-lab', 'contact']) {
       expect(sitemap).toContain(`<loc>https://turanaymis.com/${path}</loc>`);
     }
   });
