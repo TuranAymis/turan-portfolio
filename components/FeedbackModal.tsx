@@ -42,7 +42,7 @@ const FeedbackModal: React.FC = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setFeedbackOpen(false)}></div>
 
-            <div className="relative w-full max-w-md bg-slate-900 border border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.2)] rounded-lg overflow-hidden animate-in zoom-in-95 duration-200">
+            <div lang="en" className="relative w-full max-w-md bg-slate-900 border border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.2)] rounded-lg overflow-hidden animate-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="bg-slate-800/50 px-4 py-3 border-b border-blue-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-blue-400 font-mono text-sm tracking-wider uppercase font-bold">

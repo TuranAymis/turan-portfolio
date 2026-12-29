@@ -129,7 +129,7 @@ const AboutPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-blue-400">{t.bachelor}</h4>
                   <p className="text-xs text-slate-500">{t.bachelorDesc}</p>
-                  <span className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">Rarity: Rare</span>
+                  <span lang="en" className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">Rarity: Rare</span>
                 </div>
               </div>
 
@@ -143,7 +143,7 @@ const AboutPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-purple-400">{t.cs50}</h4>
                   <p className="text-xs text-slate-500">{t.cs50Desc}</p>
-                  <span className="text-[10px] text-purple-500 uppercase font-mono mt-1 block">Rarity: Legendary</span>
+                  <span lang="en" className="text-[10px] text-purple-500 uppercase font-mono mt-1 block">Rarity: Legendary</span>
                 </div>
               </div>
 
@@ -157,7 +157,7 @@ const AboutPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-emerald-400">{t.linkedinLearning}</h4>
                   <p className="text-xs text-slate-500">{t.linkedinLearningDesc}</p>
-                  <span className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">Rarity: Uncommon</span>
+                  <span lang="en" className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">Rarity: Uncommon</span>
                 </div>
               </div>
 
@@ -173,7 +173,7 @@ const AboutPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-amber-400">{t.writing}</h4>
                   <p className="text-xs text-slate-500">{t.writingDesc}</p>
-                  <span className="text-[10px] text-amber-500 uppercase font-mono mt-1 block">{t.writingCta} →</span>
+                  <span className="text-[10px] text-amber-500 font-mono mt-1 block">{t.writingCta} →</span>
                 </div>
               </a>
             </div>

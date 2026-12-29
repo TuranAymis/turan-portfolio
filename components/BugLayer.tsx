@@ -50,7 +50,7 @@ const BugLayer: React.FC = () => {
 
                         {/* Hover Tooltip */}
                         <div className="absolute left-full top-0 ml-2 w-48 bg-slate-900 border border-red-500/50 p-2 rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none scale-95 group-hover:scale-100 origin-left z-50">
-                            <h4 className="text-red-400 font-bold text-xs uppercase flex items-center gap-1">
+                            <h4 lang="en" className="text-red-400 font-bold text-xs uppercase flex items-center gap-1">
                                 <Zap size={10} /> {bug.title}
                             </h4>
                             <p className="text-[10px] text-slate-400 mt-1">
