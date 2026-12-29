@@ -318,7 +318,7 @@ const MainLayout: React.FC = () => {
             </div>
 
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col h-full relative pt-14 md:pt-0">
+            <div className="flex-1 min-w-0 flex flex-col h-full relative pt-14 md:pt-0">
 
                 {/* Desktop Top Bar (Hidden on Mobile) */}
                 <div className="hidden md:flex h-9 bg-[#0f172a] border-b border-ide-border items-end justify-between px-2 gap-1 shrink-0 select-none">

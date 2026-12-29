@@ -20,7 +20,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onRunTests, onNavigat
       </div>
 
       <div className="relative z-10 flex flex-col-reverse md:flex-row items-start gap-8">
-        <div className="flex-1 w-full">
+        <div className="flex-1 w-full min-w-0">
           <h3 className="text-blue-400 font-mono text-sm mb-2 flex items-center gap-2">
             <Target size={16} /> {t.missionBrief}
           </h3>
@@ -39,7 +39,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onRunTests, onNavigat
           </div>
 
           {/* ACTION BUTTONS */}
-          <div className="flex flex-col sm:flex-row gap-4 w-full">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 w-full">
             <button
               onClick={onRunTests}
               className="relative overflow-hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-8 rounded clip-path-polygon transition-all hover:translate-x-1 group/btn w-full sm:w-auto"
