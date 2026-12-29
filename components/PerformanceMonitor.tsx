@@ -30,7 +30,7 @@ const PerformanceMonitor: React.FC = () => {
                     status = 'INFO';
             }
 
-            const msg = `[TELEMETRY] ${metric.name}: ${Math.round(metric.value)}ms (Rating: ${metric.rating})`;
+            const msg = `[WEB VITALS] ${metric.name}: ${Math.round(metric.value)}ms`;
 
             // Only log if it's the first time or significant? 
             // web-vitals usually reports once final.

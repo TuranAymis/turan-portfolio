@@ -45,7 +45,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) 
                     {t.profileTitle}
                 </h3>
                 {onClose && (
-                    <button autoFocus onClick={onClose} aria-label={t.profileClose} className="p-1 hover:bg-slate-700 rounded text-slate-400">
+                    <button onClick={onClose} aria-label={t.profileClose} className="p-1 hover:bg-slate-700 rounded text-slate-400">
                         <X size={20} />
                     </button>
                 )}

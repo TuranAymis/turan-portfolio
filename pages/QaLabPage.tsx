@@ -23,7 +23,7 @@ const LINE_COLORS = { SUCCESS: 'text-emerald-400', ERROR: 'text-red-400' } as Re
 
 const EMPTY_CART: SavedCart = { productIds: [], couponCode: null };
 
-const QaLabPage: React.FC = () => {
+const QaLab: React.FC = () => {
   const { t, language } = useLocaleContext();
   const { progress, updateProgress } = useGame();
   const id = useId();
@@ -70,8 +70,6 @@ const QaLabPage: React.FC = () => {
   const reportMessage = () => {
     if (reportStatus === null || rule === null) return null;
     if (reportStatus === 'not_in_cart') return t.labReportNotInCart;
-    // The progress can be reset from the profile panel while the message is on screen.
-    if (!isFound(rule)) return null;
     return `${reportStatus === 'added' ? t.labReportAdded : t.labReportAlready}: ${t.testRules[rule]}`;
   };
 
@@ -294,5 +292,8 @@ const QaLabPage: React.FC = () => {
     </div>
   );
 };
+
+/** A reset also empties what is not saved: the cart, the open rules, the chosen rule and the hint. */
+const QaLabPage: React.FC = () => <QaLab key={useGame().resetCount} />;
 
 export default QaLabPage;

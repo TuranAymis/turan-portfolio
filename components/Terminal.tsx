@@ -4,7 +4,7 @@ import { useTerminalContext } from '../context/TerminalContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { COMMAND_IDS } from '../utils/terminalCommands';
 import TerminalPanel, { TERMINAL_BUTTON } from './TerminalPanel';
-import { Terminal as TerminalIcon, XCircle, MinusCircle, Maximize2 } from 'lucide-react';
+import { Terminal as TerminalIcon, XCircle, MinusCircle } from 'lucide-react';
 
 interface TerminalProps {
   isOpen: boolean;
@@ -40,12 +40,12 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
   if (!isOpen) {
     return (
       <button
+        autoFocus // only on screen after the terminal was closed, so it takes over the lost focus
         onClick={toggleOpen}
         className="fixed bottom-0 left-0 right-0 md:left-64 lg:right-72 bg-ide-border text-ide-text text-xs px-4 py-1 flex items-center gap-2 hover:bg-slate-600 transition-colors z-50 border-t border-ide-bg shadow-lg"
       >
         <TerminalIcon size={12} />
-        <span className="hidden sm:inline">Output Terminal</span>
-        <span className="sm:hidden">Terminal</span>
+        <span>{t.termOpen}</span>
         <span className="ml-auto flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
           {t.termReady}
@@ -63,9 +63,8 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
           <span className="text-xs font-mono text-ide-muted uppercase">{t.termHeader}</span>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={toggleOpen} className="text-ide-muted hover:text-white"><MinusCircle size={14} /></button>
-          <button className="text-ide-muted hover:text-white"><Maximize2 size={14} /></button>
-          <button onClick={toggleOpen} className="text-ide-muted hover:text-red-400"><XCircle size={14} /></button>
+          <button onClick={toggleOpen} title={t.termMinimize} aria-label={t.termMinimize} className="text-ide-muted hover:text-white"><MinusCircle size={14} /></button>
+          <button onClick={toggleOpen} title={t.termClose} aria-label={t.termClose} className="text-ide-muted hover:text-red-400"><XCircle size={14} /></button>
         </div>
       </div>
 
@@ -124,6 +123,7 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
             onChange={(e) => setInput(e.target.value)}
             className="bg-transparent border-none outline-none flex-1 text-slate-100 placeholder-slate-600 min-w-0 text-base md:text-xs"
             autoFocus={!panel}
+            aria-label={t.termPrompt}
             placeholder={t.termPlaceholder}
             spellCheck={false}
             autoComplete="off"

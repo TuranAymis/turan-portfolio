@@ -78,6 +78,12 @@ export interface TranslationDictionary {
   // Terminal Help
   termHelpIntro: string;
   commandHelp: Record<CommandId, string>;
+  termNavigating: string;
+  termOpen: string;
+  termMinimize: string;
+  termClose: string;
+  termPrompt: string;
+  termSimulationOff: string;
   termCommands: string;
   termUnknownCommand: string;
   termUnknownBug: string;
@@ -99,6 +105,9 @@ export interface TranslationDictionary {
   testsOutOfScope: string;
   testRules: Record<RuleId, string>;
   // Sidebar
+  languageLabel: string;
+  menuOpen: string;
+  menuClose: string;
   workspaceTitle: string;
   portfolioProject: string;
   downloadCV: string;
@@ -106,6 +115,7 @@ export interface TranslationDictionary {
   reportIssue: string;
   // Command Palette
   openCmdPalette: string;
+  cmdPaletteTitle: string;
   cmdPalettePlaceholder: string;
   cmdPaletteHelp: string;
   cmdPalettePages: Record<'home' | 'skills' | 'projects' | 'qa-lab', string>;

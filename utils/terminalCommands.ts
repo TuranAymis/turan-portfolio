@@ -151,7 +151,7 @@ export function runCommand(input: string, progress: Progress, t: TranslationDict
       return { lines: [info(`${t.reportName}: ${visitor.name}`), info(`${t.reportRole}: ${visitor.role}`)] };
     }
     case 'system_force_exception':
-      return { lines: [warn('Error simulation disabled in production.')] };
+      return { lines: [warn(t.termSimulationOff)] };
     default:
       return { lines: [warn(fill(t.termUnknownCommand, input.trim()))] };
   }
