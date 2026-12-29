@@ -95,6 +95,31 @@ const MainLayout: React.FC = () => {
         profileButtonRef.current?.focus();
     };
 
+    // Escape closes the phone panel wherever the focus is; the command palette on top of it goes first.
+    useEffect(() => {
+        if (!isProfileOpen || showCmdPalette) return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') closeProfile();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isProfileOpen, showCmdPalette]);
+
+    // Tab goes round inside the phone panel instead of reaching the covered page.
+    const keepFocusInside = (e: React.KeyboardEvent<HTMLElement>) => {
+        if (e.key !== 'Tab') return;
+        const items = e.currentTarget.querySelectorAll<HTMLElement>('button, a[href], input, select');
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first?.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last?.focus();
+        }
+    };
+
     // Logic from Contexts
     const { addLog } = useTerminalContext();
     const { updateProgress } = useGame();
@@ -229,7 +254,7 @@ const MainLayout: React.FC = () => {
             {isProfileOpen && (
                 <div
                     className="fixed inset-0 z-50 md:hidden flex justify-end"
-                    onKeyDown={(e) => e.key === 'Escape' && closeProfile()}
+                    onKeyDown={keepFocusInside}
                 >
                     <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeProfile}></div>
                     <ProfilePanel

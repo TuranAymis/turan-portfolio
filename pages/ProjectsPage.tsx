@@ -12,6 +12,11 @@ const ProjectsPage: React.FC = () => {
 
   if (!t) return null;
 
+  const markFeaturedOpened = () => {
+    if (progress.steps.includes('featured_project_opened')) return;
+    updateProgress({ steps: [...progress.steps, 'featured_project_opened'] });
+  };
+
   const projects = getProjects(language);
 
   // Structured Data for Projects: repositories as source code, live products as applications.
@@ -113,15 +118,16 @@ const ProjectsPage: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => {
-                        if (proj.featured && !progress.steps.includes('featured_project_opened')) {
-                          updateProgress({ steps: [...progress.steps, 'featured_project_opened'] });
-                        }
+                        if (proj.featured) markFeaturedOpened();
                         spawnFloatText(
                           link.type === 'github' ? 'Cloning...' : 'Opening...',
                           e.clientX,
                           e.clientY,
                           isLive ? 'text-emerald-300' : 'text-blue-300'
                         );
+                      }}
+                      onAuxClick={(e) => {
+                        if (e.button === 1 && proj.featured) markFeaturedOpened(); // middle click opens a new tab
                       }}
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold transition-all border active:scale-95 ${
                         isLive

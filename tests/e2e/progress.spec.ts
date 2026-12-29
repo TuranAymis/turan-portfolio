@@ -210,14 +210,14 @@ test.describe('character and tasks', () => {
     );
   });
 
-  test('finishes the HR task when a featured project is opened', async ({ page, context }) => {
+  test('finishes the HR task when a featured project is opened', async ({ page, context, isMobile }) => {
     await context.route(/^https:/, (route) => route.abort());
     await open(page, '/projects');
     let panel = await openPanel(page);
     await panel.locator('label', { hasText: /^HR$/ }).click();
     await expect(panel.getByTestId('profile-task-count')).toHaveText('1/3 done');
     if (await page.getByRole('button', { name: 'Close profile' }).isVisible()) await page.keyboard.press('Escape');
-    await page.locator('#main-scroll a[target="_blank"]').first().click();
+    await page.locator('#main-scroll a[target="_blank"]').first().click({ button: isMobile ? 'left' : 'middle' });
     panel = await openPanel(page);
     await expect(panel.getByTestId('profile-task-count')).toHaveText('2/3 done');
   });
@@ -237,11 +237,18 @@ test.describe('character and tasks', () => {
     }
   });
 
-  test('returns the focus when the phone panel is closed', async ({ page, isMobile }) => {
+  test('keeps the focus in the phone panel and returns it on close', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the desktop panel is always open');
     await open(page, '/');
     await openPanel(page);
-    await expect(page.getByRole('button', { name: 'Close profile' })).toBeFocused();
+    const close = page.getByRole('button', { name: 'Close profile' });
+    const reset = page.locator('aside:visible').getByRole('button', { name: 'Reset progress' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(reset).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await close.evaluate((element) => element.blur());
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Open profile' })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Close profile' })).toHaveCount(0);
