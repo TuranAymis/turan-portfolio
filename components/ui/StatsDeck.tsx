@@ -28,7 +28,7 @@ const StatsDeck: React.FC<StatsDeckProps> = () => {
           <span className="text-xs font-mono text-slate-500 uppercase">{t.frameworks}</span>
           <TermIcon size={16} className="text-blue-500" />
         </div>
-        <div className="text-xl font-bold text-white group-hover:text-blue-400 transition-colors truncate">Selenium / Appium</div>
+        <div className="text-xl font-bold text-white group-hover:text-blue-400 transition-colors truncate">Playwright / Selenium</div>
         <div className="flex gap-1 mt-3">
           {[1, 2, 3, 4, 5].map(i => <div key={i} className="h-1 flex-1 bg-blue-500/50 rounded-full"></div>)}
         </div>

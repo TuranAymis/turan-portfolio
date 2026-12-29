@@ -25,6 +25,9 @@ export interface TranslationDictionary {
   cs50Desc: string;
   linkedinLearning: string;
   linkedinLearningDesc: string;
+  writing: string;
+  writingDesc: string;
+  writingCta: string;
   skillsTitle: string;
   suiteStability: string; // Replaced confidence
   lastRun: string; // New
@@ -51,6 +54,8 @@ export interface TranslationDictionary {
   featuredLabel: string;
   viewCode: string;
   liveReport: string;
+  website: string;
+  projectsUnit: string;
   viewProjects: string;
   projectsSeoTitle: string;
   projectsSeoDesc: string;
@@ -154,7 +159,6 @@ export interface ProjectDetail {
   testStrategy?: {
     automationFramework: string;
     testScope: string;
-    testCoverage: number; // 0-100
   };
 }
 

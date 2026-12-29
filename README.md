@@ -1,8 +1,9 @@
 ## Canlı Proje Özeti
 
-**Durum (12 Aralık 2026):** Yayında (turanaymis.com, Netlify). Proje tamamlandı; bakım modunda, yalnız içerik güncellemesi. GitHub'da açık issue yok.
+**Durum (29 Aralık 2026):** Yayında (turanaymis.com, Netlify). Proje tamamlandı; bakım modunda, yalnız içerik güncellemesi. GitHub'da açık issue yok.
 
 **Son Tamamlananlar:**
+- 2027 içerik güncellemesi: yayındaki web ürünleri (DevToolbox, Kurala, To-Do: Quest) ve Medium yazıları eklendi, eskiyen bilgi ve kapalı bağlantılar çıkarıldı, bağlantı önizlemesi JavaScript'siz çalışıyor (29 Aralık 2026).
 - İletişim adresi güncellendi (PR #2, 4 Aralık 2026).
 - Notion iş analizi repoya taşındı, canlı özet eklendi (PR #1, 2 Aralık 2026).
 - Portfolyo v5 CV'ye göre güncellendi (12 Kasım 2026).

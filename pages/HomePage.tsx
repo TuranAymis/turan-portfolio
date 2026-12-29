@@ -15,25 +15,11 @@ const HomePage: React.FC = () => {
 
   if (!t) return null;
 
-  const personSchema = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Turan Aymis",
-    "jobTitle": "Software QA Engineer",
-    "url": "https://turanaymis.com",
-    "sameAs": [
-      "https://github.com/TuranAymis",
-      "https://www.linkedin.com/in/turan-aymis/"
-    ],
-    "knowsAbout": ["Software Testing", "Test Automation", "Selenium", "Appium", "React"]
-  };
-
   return (
     <div className="max-w-5xl mx-auto pt-2 md:pt-4 lg:pt-10 animate-in fade-in duration-700 w-full px-2 md:px-0">
       <SEO
         title="Turan Aymis - Senior Software QA Engineer | Portfolio"
-        description="Senior Software QA Engineer with 7+ years in banking, e-commerce, web, mobile and API testing. Test automation with Playwright, Selenium and Appium; AI-assisted testing with LLM-as-a-Judge."
-        structuredData={personSchema}
+        description="Senior Software QA Engineer with 8+ years in banking, e-commerce, web, mobile and API testing. Test automation with Playwright, Selenium and Appium; AI-assisted testing with LLM-as-a-Judge."
       />
       <SystemHeader />
       <MissionBriefing

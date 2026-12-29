@@ -1,6 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { useLocaleContext } from '../context/LocaleContext';
 
 const SITE_ORIGIN = 'https://turanaymis.com';
 
@@ -24,6 +25,7 @@ const SEO: React.FC<SEOProps> = ({
     structuredData: customStructuredData
 }) => {
     const { pathname } = useLocation();
+    const { language } = useLocaleContext();
 
     // Build a per-page canonical URL: root stays "/" (no trailing path),
     // other routes become /about, /skills, etc. Strip any trailing slash.
@@ -49,7 +51,7 @@ const SEO: React.FC<SEOProps> = ({
         "name": "Turan Aymis",
         "alternateName": "Turan Aymış",
         "jobTitle": "Senior Software QA Engineer",
-        "description": "Senior Software QA Engineer specializing in Test Automation (Playwright, Selenium), API Testing, and AI-assisted testing with 7+ years of experience",
+        "description": "Senior Software QA Engineer specializing in Test Automation (Playwright, Selenium), API Testing, and AI-assisted testing with 8+ years of experience",
         "url": "https://turanaymis.com",
         "image": seoImage,
         "sameAs": [
@@ -90,6 +92,8 @@ const SEO: React.FC<SEOProps> = ({
 
     return (
         <Helmet>
+            <html lang={language} />
+
             {/* Primary Meta Tags */}
             <title>{seoTitle}</title>
             <meta name="title" content={seoTitle} />
@@ -108,7 +112,7 @@ const SEO: React.FC<SEOProps> = ({
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
             <meta property="og:site_name" content="Turan Aymis Portfolio" />
-            <meta property="og:locale" content="en_US" />
+            <meta property="og:locale" content={language === 'tr' ? 'tr_TR' : 'en_US'} />
 
             {/* Twitter */}
             <meta name="twitter:card" content="summary_large_image" />

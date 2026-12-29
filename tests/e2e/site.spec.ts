@@ -20,6 +20,12 @@ test.describe('every page', () => {
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', route.canonical);
 
+      // The static defaults in index.html must be replaced, not duplicated.
+      await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+      await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', route.title);
+      await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -61,6 +67,7 @@ test.describe('content matches the CV', () => {
     await open(page, '/about');
     await expect(page.getByText('CS50x: Intro to Computer Science')).toBeVisible();
     await expect(page.getByText('LinkedIn Learning Courses')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Technical Writing/ })).toHaveAttribute('href', 'https://medium.com/@turanaymis');
   });
 
   test('projects link to the stores and repositories', async ({ page }) => {
@@ -74,8 +81,9 @@ test.describe('content matches the CV', () => {
         'https://ventoride.com/',
         'https://github.com/TuranAymis/llm-judge-chatbot-testing',
         'https://github.com/TuranAymis/ai-assisted-playwright-qa-framework',
-        'https://github.com/TuranAymis/orbit-backend',
-        'https://github.com/TuranAymis/orbit-web',
+        'https://dev-toolbox.site/',
+        'https://kurala.fun/',
+        'https://todoquest.fun/',
       ]),
     );
   });
@@ -106,6 +114,8 @@ test.describe('language switch', () => {
     });
     await expect(page.locator('body')).toContainText('4 ülke sitesi');
     await expect(page.locator('body')).toContainText('Nis 2021');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'tr_TR');
   });
 });
 
@@ -126,6 +136,13 @@ test.describe('static assets', () => {
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('application/pdf');
     expect((await res.body()).length).toBeGreaterThan(50_000);
+  });
+
+  test('link previews work without JavaScript', async ({ request }) => {
+    const html = await (await request.get('/')).text();
+    expect(html).toContain('property="og:title"');
+    expect(html).toContain('https://turanaymis.com/og-preview.png');
+    expect((await request.get('/og-preview.png')).headers()['content-type']).toContain('image/png');
   });
 
   test('robots.txt and sitemap.xml are served', async ({ request }) => {

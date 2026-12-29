@@ -11,6 +11,9 @@ Yalnız repoda yazılı ya da kodda/git geçmişinde görünen kararlar. Yeni te
 | – | Yayın Netlify'da, git bağlantılı (repo içinde deploy adımı yok) | `main` push'u siteyi yayınlar | – | `AGENTS.md`, Windows deploy tablosu |
 | 30.09.2026 | Vitest birim + Playwright E2E, GitHub Actions CI (typecheck, unit, build, e2e) | İçerik/SEO regresyonlarını yakalamak | – | commit `9870b6a`, `.github/workflows/ci.yml` |
 | 01.10.2026 | Açılış (boot) animasyonu yalnız ilk ziyarette | Tekrar ziyaretçiyi bekletmemek | Her ziyarette göstermek | commit `daef983`, `docs/PRODUCT_ANALYSIS.md` |
+| 29.12.2026 | Proje kartlarında yalnız ziyaretçinin açabildiği bağlantılar; Orbit kartı (depoları özel) ve kod içermeyen Vento tanıtım deposu çıkarıldı, sürüm numarası yazılmıyor | Kırık bağlantı ve eskiyen bilgi bırakmamak | Kartı bağlantısız tutmak | `data/content.ts`, `tests/unit/content.test.ts` |
+| 29.12.2026 | Deneyim kartlarındaki test kapsamı yüzdeleri kaldırıldı | CV'de ve LinkedIn'de dayanağı yok | Yüzdeleri tutmak | `data/content.ts`, `types.ts` |
+| 29.12.2026 | `index.html` içinde `data-rh` işaretli statik og etiketleri; sayfa başına değerler yine `components/SEO.tsx`ten | LinkedIn ve WhatsApp önizlemesi JavaScript çalıştırmaz | Sunucu tarafı render | `index.html`, `components/SEO.tsx` |
 | – | İçerik TR/EN birlikte `data/content.ts` içinde | Tek kaynaktan iki dil | – | `AGENTS.md`, `tests/unit/content.test.ts` |
 | – | Yeni npm paketi için önce onay | Proje kuralı (ortak kuraldan daha sıkı) | – | `AGENTS.md` |
 
