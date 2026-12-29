@@ -1,5 +1,10 @@
 import React, { useId, useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronRight, FlaskConical, Lightbulb, Play, XCircle } from 'lucide-react';
+import FindingEvidence from '../components/FindingEvidence';
+import { CARD, CARD_TITLE, FOCUS, PRIMARY, SECONDARY } from '../components/labStyles';
+import LeadScenario from '../components/LeadScenario';
+import ReleaseDecision from '../components/ReleaseDecision';
+import ReleaseReport from '../components/ReleaseReport';
 import SEO from '../components/SEO';
 import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
@@ -8,16 +13,11 @@ import type { RuleId } from '../lab/catalog';
 import { judgeSavedCart, nextHint, reportBug } from '../lab/findings';
 import type { ReportStatus } from '../lab/findings';
 import type { SavedCart } from '../lab/progress';
+import { getQuestionRole } from '../lab/release';
 import { store } from '../lab/store';
 import { runStoreTests, summarizeRun } from '../lab/testRunner';
 import { describeCart } from '../utils/cartEvidence';
 import { formatTestRun } from '../utils/testRunReport';
-
-const CARD = 'min-w-0 bg-slate-900 border border-slate-700 rounded-lg p-4 space-y-3';
-const CARD_TITLE = 'text-sm font-bold text-white';
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300';
-const PRIMARY = `rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-400 ${FOCUS}`;
-const SECONDARY = `rounded border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-400 ${FOCUS}`;
 
 const LINE_COLORS = { SUCCESS: 'text-emerald-400', ERROR: 'text-red-400' } as Record<string, string>;
 
@@ -40,6 +40,7 @@ const QaLabPage: React.FC = () => {
   const isEmpty = cart.productIds.length === 0;
   const isFound = (candidate: RuleId) => findings.some((finding) => finding.rule === candidate);
   const areAllFound = RULE_IDS.every(isFound);
+  const questionRole = getQuestionRole(progress);
 
   const changeCart = (next: SavedCart) => {
     setCart(next);
@@ -88,7 +89,16 @@ const QaLabPage: React.FC = () => {
         </span>
       </div>
 
-      <p className="text-slate-300">{t.labIntro}</p>
+      {questionRole !== 'lead' && <p className="text-slate-300">{t.labIntro}</p>}
+
+      {/* The Lead and HR do not need the store, so what they came for is at the top. */}
+      {questionRole === 'lead' && (
+        <>
+          <LeadScenario />
+          <ReleaseReport key="lead" />
+        </>
+      )}
+      {questionRole === null && <ReleaseReport key="sample" isSample />}
 
       <section className={CARD}>
         <h3>
@@ -245,16 +255,7 @@ const QaLabPage: React.FC = () => {
             return (
               <li key={finding.rule} data-finding={finding.rule} className="border-l-2 border-red-400 pl-3 text-sm">
                 <p className="font-semibold text-white">{t.labRules[finding.rule]}</p>
-                {evidence && (
-                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-slate-300">
-                    <dt className="text-slate-400">{t.labFindingCart}</dt>
-                    <dd>{evidence.cart}</dd>
-                    <dt className="text-slate-400">{t.labExpected}</dt>
-                    <dd>{evidence.expected}</dd>
-                    <dt className="text-slate-400">{t.labShown}</dt>
-                    <dd>{evidence.shown}</dd>
-                  </dl>
-                )}
+                {evidence && <FindingEvidence evidence={evidence} />}
               </li>
             );
           })}
@@ -283,6 +284,13 @@ const QaLabPage: React.FC = () => {
             ))}
         </ul>
       </section>
+
+      {questionRole !== null && questionRole !== 'lead' && (
+        <>
+          <ReleaseDecision role={questionRole} />
+          <ReleaseReport key="own" />
+        </>
+      )}
     </div>
   );
 };

@@ -1,9 +1,13 @@
 
 import type { RuleId } from './lab/catalog';
-import type { Decision, LeadDecision } from './lab/progress';
+import type { Decision, LeadDecision, Severity } from './lab/progress';
+import type { PickRole, QuestionRole } from './lab/release';
 import type { CharacterId, SubRoleId } from './lab/roles';
 import type { TaskId } from './lab/tasks';
 import type { CheckId } from './lab/testRunner';
+
+/** `{count}` in `other` is replaced with the number. */
+export type CountText = Record<'one' | 'other', string>;
 
 export type SkillCategory = 'automation' | 'languages' | 'api' | 'devops' | 'tracking' | 'testing';
 
@@ -175,6 +179,52 @@ export interface TranslationDictionary {
   labEvidenceTotal: string;
   labTestsTitle: string;
   labTestsHelp: string;
+
+  // QA Lab decision and report
+  severities: Record<Severity, string>;
+  severityLabel: string;
+  severityNone: string;
+  decisionQuestions: Record<QuestionRole, string>;
+  decisionHelp: string;
+  decisionNoFindings: string;
+  decisionPicks: Record<PickRole, string>;
+  decisionPickNone: string;
+  decisionReason: string;
+  liveNewsTitle: string;
+  liveNews: string;
+  liveNewsQuestion: string;
+  leadIntro: string;
+  leadFindings: string;
+  leadOptions: Record<LeadDecision, string>;
+  outcomeTitle: string;
+  outcomes: Record<Decision | LeadDecision, string>;
+  missedReleased: CountText;
+  missedStopped: CountText;
+  reportTitle: string;
+  reportHelp: string;
+  reportShow: string;
+  reportHide: string;
+  reportName: string;
+  reportRole: string;
+  reportNoRole: string;
+  reportNoFindings: string;
+  reportNoTests: string;
+  reportNoDecision: string;
+  reportReason: string;
+  reportNoReason: string;
+  reportCopy: string;
+  reportCopied: string;
+  reportCopyFailed: string;
+  reportSend: string;
+  reportSendHelp: string;
+  reportSendShortened: string;
+  reportMailShortened: string;
+  reportMailNoReason: string;
+  reportProjects: string;
+  reportSampleTitle: string;
+  reportSampleHelp: string;
+  reportSampleName: string;
+  reportSampleReason: string;
   // RPG Stats
   charSheet: string;
   stats: string;

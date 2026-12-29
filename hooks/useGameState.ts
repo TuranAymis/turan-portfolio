@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import { FloatingText, ToastNotification } from '../types';
-import { EMPTY_PROGRESS, clearProgress, limitName, loadProgress, saveProgress } from '../lab/progress';
+import { EMPTY_PROGRESS, clearProgress, limitName, limitReason, loadProgress, saveProgress } from '../lab/progress';
 import type { Progress } from '../lab/progress';
 
 const getStorage = () => window.localStorage;
@@ -15,6 +15,8 @@ export const useGameState = () => {
   const updateProgress = useCallback((changes: Partial<Progress>) => {
     const next = { ...progressRef.current, ...changes };
     next.name = limitName(next.name);
+    next.reason = limitReason(next.reason);
+    next.leadReason = limitReason(next.leadReason);
     progressRef.current = next;
     setProgress(next);
     saveProgress(getStorage, next);
