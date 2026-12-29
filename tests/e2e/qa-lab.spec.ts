@@ -33,6 +33,7 @@ test('all four bugs are created, reported and kept after a refresh', async ({ pa
   await button(page, 'Store rules').click();
   await expect(main(page).getByText('An expired coupon is not accepted.')).toBeVisible();
 
+  await expect(button(page, 'Add to cart: Mouse')).toHaveAccessibleDescription('Sold out');
   await add(page, 'Mouse');
   await expect(total(page)).toHaveText('300 TL');
   await report(page, 'stock check');

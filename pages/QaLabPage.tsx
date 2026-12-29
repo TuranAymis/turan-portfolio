@@ -125,12 +125,13 @@ const QaLabPage: React.FC = () => {
                   <span className="font-semibold text-white">{t.labProducts[product.id]}</span>
                   <span className="text-sm text-slate-300">{product.price} TL</span>
                 </div>
-                <span className={`text-xs ${product.stock > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                <span id={`${id}-${product.id}-stock`} className={`text-xs ${product.stock > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                   {product.stock > 0 ? t.labInStock : t.labSoldOut}
                 </span>
                 <button
                   type="button"
                   onClick={() => toggleProduct(product.id)}
+                  aria-describedby={`${id}-${product.id}-stock`}
                   aria-label={`${isInCart ? t.labRemove : t.labAdd}: ${t.labProducts[product.id]}`}
                   className={`mt-auto ${isInCart ? SECONDARY : PRIMARY}`}
                 >
@@ -173,7 +174,7 @@ const QaLabPage: React.FC = () => {
             </div>
             {isEmpty && <p className="mt-2 text-xs text-slate-400">{t.labCouponDisabled}</p>}
           </fieldset>
-          <dl data-testid="lab-totals" aria-live="polite" className="grid grid-cols-[1fr_auto] gap-y-1 text-sm">
+          <dl data-testid="lab-totals" aria-live="polite" aria-atomic="true" className="grid grid-cols-[1fr_auto] gap-y-1 text-sm">
             {([
               [t.labSubtotal, totals.subtotal],
               [t.labShipping, totals.shipping],
