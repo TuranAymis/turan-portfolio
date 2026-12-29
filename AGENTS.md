@@ -20,6 +20,7 @@ Kök dizinde düz yapı (`src/` yok):
 - `components/` — Terminal, CommandPalette, Sidebar, MainLayout, SEO, oyun/bug katmanları, `ui/`
 - `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game, Bug) ve ilgili hook'lar
 - `data/content.ts` — TR/EN içerik verisi (metin değişiklikleri buradan)
+- `lab/` — QA Lab deneme mağazası, kural hesabı ve test koşucusu (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
 - `utils/` — iletişim formu ve test-suite işleyicileri
 - `public/` — favicon, og görseli, `resume.pdf` (CV), `sitemap.xml`, `robots.txt`, `_redirects`
 
