@@ -2,31 +2,44 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ViewState } from '../types';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useLocaleContext } from '../context/LocaleContext';
+import { COMMAND_IDS, normalizeText } from '../utils/terminalCommands';
+import type { CommandId } from '../utils/terminalCommands';
 import { Search, Play, Terminal as TermIcon, Code, FlaskConical, FolderGit2 } from 'lucide-react';
+
+const COMMAND_ICONS: Partial<Record<CommandId, typeof Play>> = { 'run-tests': Play, inspect: Code };
 
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
+  onCommand: (command: CommandId) => void;
 }
 
-const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
-  const { onRunTests, onNavigate } = useTerminalContext();
+const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onCommand }) => {
+  const { onNavigate } = useTerminalContext();
   const { t } = useLocaleContext();
 
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const openPage = (view: ViewState) => () => { onNavigate(view); onClose(); };
+
+  // The pages below stand for `goto`.
   const commands = [
-    { label: 'Run Automation Suite', action: () => { onRunTests(); onClose(); }, icon: Play },
-    { label: 'Go to Overview', action: () => { onNavigate(ViewState.HOME); onClose(); }, icon: TermIcon },
-    { label: 'View Skills', action: () => { onNavigate(ViewState.SKILLS); onClose(); }, icon: Code },
-    { label: 'View Projects', action: () => { onNavigate(ViewState.PROJECTS); onClose(); }, icon: FolderGit2 },
-    { label: 'Open QA Lab', action: () => { onNavigate(ViewState.QA_LAB); onClose(); }, icon: FlaskConical },
+    ...COMMAND_IDS.filter((id) => id !== 'goto').map((id) => ({
+      label: t.commandHelp[id],
+      command: id,
+      action: () => onCommand(id),
+      icon: COMMAND_ICONS[id] ?? TermIcon,
+    })),
+    { label: t.cmdPalettePages.home, command: null, action: openPage(ViewState.HOME), icon: TermIcon },
+    { label: t.cmdPalettePages.skills, command: null, action: openPage(ViewState.SKILLS), icon: Code },
+    { label: t.cmdPalettePages.projects, command: null, action: openPage(ViewState.PROJECTS), icon: FolderGit2 },
+    { label: t.cmdPalettePages['qa-lab'], command: null, action: openPage(ViewState.QA_LAB), icon: FlaskConical },
   ];
 
-  const filteredCommands = commands.filter(cmd =>
-    cmd.label.toLowerCase().includes(query.trim().toLowerCase())
+  const filteredCommands = commands.filter(({ label, command }) =>
+    normalizeText(`${label} ${command ?? ''}`).includes(normalizeText(query))
   );
 
   // Reset selection to top whenever the palette opens or the filter changes.
@@ -83,7 +96,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
           />
           <span className="text-xs border border-slate-700 px-1.5 rounded bg-slate-800">ESC</span>
         </div>
-        <div className="space-y-1">
+        <div className="max-h-[50vh] space-y-1 overflow-y-auto">
           {filteredCommands.map((item, i) => {
             const isActive = i === selectedIndex;
             return (
@@ -97,7 +110,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
                 }`}
               >
                 <item.icon size={14} className={isActive ? 'text-blue-400' : 'group-hover:text-blue-400'} />
-                {item.label}
+                <span className="min-w-0 flex-1">{item.label}</span>
+                {item.command && <span className="shrink-0 font-mono text-xs text-slate-400">{item.command}</span>}
               </button>
             );
           })}

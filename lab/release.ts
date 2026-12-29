@@ -37,6 +37,25 @@ export const wasPublished = ({ decision }: Progress) => decision !== null && dec
 export const hasLiveNews = ({ decision, findings }: Progress) =>
   decision === 'publish' && findings.some((finding) => finding.severity === 'critical');
 
+/** Why there is no live version to take back or to fix. */
+export type NotLiveReason = 'no_release' | 'not_published' | 'stopped' | 'rolled_back';
+
+/** The Lead's version is live from the start; everybody else's only after "Publish". Null means live. */
+export function getNotLiveReason(progress: Progress): NotLiveReason | null {
+  const { character, decision, leadDecision } = progress;
+  if (character === 'lead') return leadDecision === 'rollback' ? 'rolled_back' : null;
+  switch (decision) {
+    case null:
+      return getQuestionRole(progress) === null ? 'no_release' : 'not_published';
+    case 'stop':
+      return 'stopped';
+    case 'rollback':
+      return 'rolled_back';
+    default:
+      return null;
+  }
+}
+
 export const countMissedBugs = ({ findings }: Progress) => RULE_IDS.length - findings.length;
 
 const readyFinding = (
@@ -53,3 +72,7 @@ export const READY_FINDINGS: readonly Finding[] = [
   readyFinding('minimum', 'medium', 'headphones', 'YENIYIL10'),
   readyFinding('discount', 'low', 'keyboard', 'YENIYIL10'),
 ];
+
+/** The findings a report is about: a Lead's are the ready ones, everybody else's are their own. */
+export const getReportFindings = ({ character, findings }: Progress): readonly Finding[] =>
+  character === 'lead' ? READY_FINDINGS : findings;

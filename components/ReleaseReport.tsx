@@ -1,8 +1,9 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Copy, FolderGit2, Mail } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
+import { useTerminalContext } from '../context/TerminalContext';
 import { useStepDisclosure } from '../hooks/useStepDisclosure';
 import { buildReport, buildReportMail, buildSampleReport, formatReport } from '../utils/releaseReport';
 import FindingEvidence from './FindingEvidence';
@@ -11,10 +12,25 @@ import { CARD, CARD_TITLE, PRIMARY, SECONDARY } from './labStyles';
 const ReleaseReport: React.FC<{ isSample?: boolean }> = ({ isSample = false }) => {
   const { t } = useLocaleContext();
   const { progress } = useGame();
-  const { isOpen, toggle } = useStepDisclosure(isSample ? 'sample_report_seen' : 'report_seen');
+  const { isReportRequested, clearReportRequest } = useTerminalContext();
+  const { isOpen, open, toggle } = useStepDisclosure(isSample ? 'sample_report_seen' : 'report_seen');
   const [copy, setCopy] = useState<{ text: string; isCopied: boolean } | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const id = useId();
+
+  // The terminal's `report`. The page can only scroll to the report once it is open.
+  useEffect(() => {
+    if (!isReportRequested) return;
+    if (!isOpen) {
+      open();
+      return;
+    }
+    toggleRef.current?.focus({ preventScroll: true });
+    sectionRef.current?.scrollIntoView({ block: 'start' });
+    clearReportRequest();
+  }, [isReportRequested, isOpen]);
 
   const report = isSample ? buildSampleReport(t) : buildReport(progress, t);
   const text = formatReport(report, t);
@@ -34,10 +50,11 @@ const ReleaseReport: React.FC<{ isSample?: boolean }> = ({ isSample = false }) =
   };
 
   return (
-    <section aria-labelledby={`${id}-title`} className={CARD}>
+    <section ref={sectionRef} aria-labelledby={`${id}-title`} className={CARD}>
       <h3 id={`${id}-title`} className={CARD_TITLE}>{report.title}</h3>
       <p className="text-sm text-slate-300">{isSample ? t.reportSampleHelp : t.reportHelp}</p>
       <button
+        ref={toggleRef}
         type="button"
         onClick={toggle}
         aria-expanded={isOpen}

@@ -1,0 +1,199 @@
+import { expect, test, type Page } from '@playwright/test';
+import { CONTENT } from '../../data/content';
+import { open, trackErrors } from './helpers';
+
+const en = CONTENT.en.translations;
+const tr = CONTENT.tr.translations;
+const RULES = ['stock', 'expiry', 'minimum', 'discount'] as const;
+const FAULTY = {
+  stock: 'const available = product.stock >= 0;',
+  expiry: "const usable = coupon.status !== 'disabled';",
+  minimum: 'const reached = subtotal > 0;',
+  discount: 'const base = subtotal + shipping;',
+};
+
+const main = (page: Page) => page.locator('#main-scroll');
+const prompt = (page: Page) => page.getByPlaceholder(/'help'/);
+const output = (page: Page) => page.locator('span.whitespace-pre-wrap');
+const commands = (page: Page) => page.getByRole('group', { name: /Terminal commands|Terminal komutları/ });
+const press = (page: Page, name: string) => commands(page).getByRole('button', { name, exact: true }).click();
+const source = (page: Page) => page.getByTestId('inspect-source');
+const answer = (page: Page) => page.getByTestId('inspect-answer');
+const saved = (page: Page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('qa-lab-progress') ?? '{}'));
+
+async function type(page: Page, command: string) {
+  await prompt(page).fill(command);
+  await prompt(page).press('Enter');
+}
+
+/** Written once, so a refresh shows what the page itself saved. */
+async function startWith(page: Page, record: Record<string, unknown>) {
+  await page.addInitScript((value) => {
+    if (window.localStorage.getItem('qa-lab-progress') === null) window.localStorage.setItem('qa-lab-progress', value);
+  }, JSON.stringify({ version: 1, ...record }));
+}
+
+async function openPanel(page: Page) {
+  const panel = page.locator('aside:visible').filter({ has: page.getByTestId('profile-name') });
+  if ((await panel.count()) === 0) await page.getByRole('button', { name: /Open profile|Profili aç/ }).click();
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+for (const [language, t] of [['en', en], ['tr', tr]] as const) {
+  test(`the commands answer in ${language}`, async ({ page }) => {
+    const errors = trackErrors(page);
+    await open(page, '/');
+    await page.locator('select:visible').first().selectOption(language);
+
+    await type(page, 'whoami');
+    await expect(output(page).filter({ hasText: `${t.reportName}: ${t.profileGuest}` })).toBeVisible();
+    await expect(output(page).filter({ hasText: `${t.reportRole}: ${t.reportNoRole}` })).toBeVisible();
+
+    await type(page, 'foo');
+    await expect(output(page).filter({ hasText: t.termUnknownCommand.replace('{value}', 'foo') })).toBeVisible();
+    await type(page, 'ROLLBACK');
+    await expect(output(page).filter({ hasText: t.termNotLive.not_published })).toBeVisible();
+
+    await type(page, 'inspect foo');
+    await expect(output(page).filter({ hasText: t.termUnknownBug.replace('{value}', 'foo') })).toBeAttached();
+    await type(page, 'inspect');
+    await expect(output(page).filter({ hasText: `${t.termUsage}: inspect <stock | expiry | minimum | discount>` })).toHaveCount(2);
+
+    await type(page, 'inspect discount');
+    await expect(source(page).getByRole('button')).toHaveCount(4);
+    await source(page).getByRole('button', { name: 'return (base * percent) / 100;' }).click();
+    await expect(answer(page)).toHaveText(t.inspectWrongLine);
+    expect((await saved(page)).steps ?? []).toEqual([]);
+    await source(page).getByRole('button', { name: FAULTY.discount }).click();
+    await expect(answer(page)).toContainText(t.inspectCauses.discount);
+    await expect(answer(page)).toBeInViewport();
+    expect((await saved(page)).steps).toEqual(['root_cause_shown']);
+
+    await type(page, 'status');
+    await expect(source(page)).toHaveCount(0);
+    await expect(output(page).filter({ hasText: t.labFindingsEmpty })).toBeVisible();
+    await type(page, 'clear');
+    await expect(output(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the root cause of all four bugs is found from the buttons, and a reset takes the answer away', async ({ page }) => {
+  await open(page, '/');
+  for (const rule of RULES) {
+    await press(page, 'inspect');
+    const choice = page.getByRole('button', { name: `inspect ${rule}`, exact: true });
+    await choice.click();
+    // A button must not open the keyboard of a phone.
+    await expect(prompt(page)).not.toBeFocused();
+    await expect(page.getByText(en.labRules[rule], { exact: true })).toBeInViewport();
+    await source(page).getByRole('button', { name: FAULTY[rule] }).click();
+    await expect(answer(page)).toContainText(en.inspectCauses[rule]);
+  }
+  await (await openPanel(page)).getByRole('button', { name: 'Reset progress' }).click();
+  await expect(answer(page)).toBeEmpty();
+});
+
+test('the start-up lines do not push the choices out of view', async ({ page }) => {
+  await open(page, '/');
+  await press(page, 'inspect');
+  await expect(output(page).filter({ hasText: 'Hint: try' })).toBeAttached();
+  for (const rule of RULES) await expect(page.getByRole('button', { name: `inspect ${rule}`, exact: true })).toBeInViewport({ ratio: 1 });
+});
+
+test('whoami knows the name, the role and the sub-role', async ({ page }) => {
+  await startWith(page, { name: 'Ayşe', character: 'qa', subRole: 'automation' });
+  await open(page, '/');
+  await page.locator('select:visible').first().selectOption('tr');
+  await type(page, 'whoami');
+  await expect(output(page).filter({ hasText: 'Ad: Ayşe' })).toBeVisible();
+  await expect(output(page).filter({ hasText: 'Rol: QA · Otomasyon' })).toBeVisible();
+});
+
+test('rollback says why after Stop, and is applied after Publish', async ({ page }) => {
+  await open(page, '/qa-lab');
+  await main(page).getByRole('button', { name: 'Stop', exact: true }).click();
+  await type(page, 'rollback');
+  await expect(output(page).filter({ hasText: en.termNotLive.stopped })).toBeVisible();
+  expect((await saved(page)).decision).toBe('stop');
+
+  await main(page).getByRole('button', { name: 'Publish', exact: true }).click();
+  await press(page, 'hotfix');
+  await expect(main(page).getByTestId('lab-outcome')).toContainText(en.outcomes.hotfix);
+  await press(page, 'rollback');
+  await expect(main(page).getByTestId('lab-outcome')).toContainText(en.outcomes.rollback);
+  await press(page, 'rollback');
+  await expect(output(page).filter({ hasText: en.termNotLive.rolled_back })).toBeVisible();
+});
+
+test('rollback decides in the Lead scenario', async ({ page }) => {
+  await startWith(page, { character: 'lead' });
+  await open(page, '/qa-lab');
+  await type(page, 'rollback');
+  await expect(main(page).getByRole('button', { name: 'Rollback', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await saved(page)).toMatchObject({ leadDecision: 'rollback', decision: null });
+});
+
+for (const character of ['dev', 'lead', 'hr']) {
+  test(`report opens from another page for ${character}`, async ({ page }) => {
+    await startWith(page, { character });
+    await open(page, '/about');
+    await press(page, 'report');
+    await expect(page).toHaveURL(/\/qa-lab$/);
+    await expect(main(page).getByTestId('lab-report')).toBeInViewport();
+    // Asking again leaves it open.
+    await press(page, 'report');
+    await expect(main(page).getByTestId('lab-report')).toBeVisible();
+  });
+}
+
+test('the palette lists the commands in the current language', async ({ page }) => {
+  await open(page, '/about');
+  await page.locator('select:visible').first().selectOption('tr');
+  await page.keyboard.press('Control+k');
+  const search = page.getByPlaceholder(tr.cmdPalettePlaceholder);
+  await search.fill('kod');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'inspect stock', exact: true }).click();
+  await expect(source(page)).toBeVisible();
+
+  await page.keyboard.press('Control+k');
+  await search.fill('report');
+  await page.keyboard.press('Enter');
+  await expect(main(page).getByTestId('lab-report')).toBeInViewport();
+});
+
+test('a DEV finishes the whole game without typing, on a 360 px screen too', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, '/');
+  let panel = await openPanel(page);
+  await panel.locator('label', { hasText: /^DEV$/ }).click();
+  if (isMobile) await page.keyboard.press('Escape');
+
+  await press(page, 'goto');
+  await page.getByRole('button', { name: 'goto qa-lab', exact: true }).click();
+  await expect(page).toHaveURL(/\/qa-lab$/);
+  await press(page, 'rules');
+  await main(page).getByRole('button', { name: 'Add to cart: Mouse', exact: true }).click();
+  await main(page).getByRole('radio', { name: 'stock check' }).check();
+  await main(page).getByRole('button', { name: 'Report', exact: true }).click();
+  await main(page).getByRole('combobox', { name: 'Severity: stock check' }).selectOption('critical');
+  await press(page, 'run-tests');
+  await press(page, 'inspect');
+  await page.getByRole('button', { name: 'inspect stock', exact: true }).click();
+  await source(page).getByRole('button', { name: FAULTY.stock }).click();
+  await expect(answer(page)).toBeInViewport();
+  await main(page).getByRole('button', { name: 'Publish', exact: true }).click();
+  await press(page, 'hotfix');
+  await press(page, 'status');
+  await expect(output(page).filter({ hasText: '7/7' })).toBeAttached();
+  await press(page, 'report');
+  await expect(main(page).getByTestId('lab-report')).toBeInViewport();
+  await expect(main(page).getByTestId('lab-report')).toContainText('Decision: Publish → Hotfix');
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await output(page).first().evaluate((e) => { const box = e.parentElement!.parentElement!; return box.scrollWidth - box.clientWidth; })).toBeLessThanOrEqual(0);
+  panel = await openPanel(page);
+  await expect(panel).toContainText('7/7');
+});

@@ -1,6 +1,6 @@
-import type { Finding, Progress } from '../lab/progress';
+import type { Progress } from '../lab/progress';
 import { EMPTY_PROGRESS } from '../lab/progress';
-import { READY_FINDINGS } from '../lab/release';
+import { READY_FINDINGS, getReportFindings } from '../lab/release';
 import { store } from '../lab/store';
 import { runStoreTests, summarizeRun } from '../lab/testRunner';
 import type { TranslationDictionary } from '../types';
@@ -27,6 +27,14 @@ export interface ReleaseReport {
   reason: string;
 }
 
+/** The visitor's name and role in words, the same in the report and in `whoami`. */
+export function describeVisitor({ name, character, subRole }: Progress, t: TranslationDictionary) {
+  return {
+    name: name.trim() || t.profileGuest,
+    role: character ? [t.characters[character], ...(subRole ? [t.subRoles[subRole]] : [])].join(' · ') : t.reportNoRole,
+  };
+}
+
 function describeDecision(progress: Progress, t: TranslationDictionary): string {
   const { character, decision, leadDecision } = progress;
   if (character === 'lead') return leadDecision ? t.decisions[leadDecision] : t.reportNoDecision;
@@ -37,15 +45,12 @@ function describeDecision(progress: Progress, t: TranslationDictionary): string 
 
 /** A Lead's report is about the ready scenario; everybody else's holds only their own work. */
 export function buildReport(progress: Progress, t: TranslationDictionary): ReleaseReport {
-  const { character, subRole, testResults } = progress;
-  const isLead = character === 'lead';
-  const findings: readonly Finding[] = isLead ? READY_FINDINGS : progress.findings;
-  const reason = isLead ? progress.leadReason : progress.reason;
+  const { testResults } = progress;
+  const reason = progress.character === 'lead' ? progress.leadReason : progress.reason;
   return {
     title: t.reportTitle,
-    name: progress.name.trim() || t.profileGuest,
-    role: character ? [t.characters[character], ...(subRole ? [t.subRoles[subRole]] : [])].join(' · ') : t.reportNoRole,
-    findings: findings.map((finding) => ({
+    ...describeVisitor(progress, t),
+    findings: getReportFindings(progress).map((finding) => ({
       rule: t.labRules[finding.rule],
       shortRule: t.testRules[finding.rule],
       ...(finding.cart && { evidence: describeCart(finding.cart, t) }),

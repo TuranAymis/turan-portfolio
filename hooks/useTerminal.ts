@@ -2,7 +2,10 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { LogEntry, ViewState } from '../types';
 import { getInitialLogs } from '../constants';
 import { Language } from '../types';
+import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
+import type { RuleId } from '../lab/catalog';
+import { runCommand } from '../utils/terminalCommands';
 
 interface UseTerminalProps {
   language: Language;
@@ -10,10 +13,16 @@ interface UseTerminalProps {
   onRunTests: () => void;
 }
 
+/** What the terminal shows under the log until the next command. */
+export type TerminalPanelState = { type: 'source'; rule: RuleId } | { type: 'offer'; choices: string[] };
+
 export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
   // Use the active locale from context (the `language` prop is legacy / hard-coded).
   const { t, language } = useLocaleContext();
+  const { progress, updateProgress } = useGame();
   const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [panel, setPanel] = useState<TerminalPanelState | null>(null);
+  const [isReportRequested, setIsReportRequested] = useState(false);
 
   const addLog = useCallback((message: string, level: LogEntry['level'] = 'INFO') => {
     const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
@@ -21,57 +30,37 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
   }, []);
 
   const handleCommand = useCallback((cmdInput: string) => {
-    const cmd = cmdInput.trim().toLowerCase();
     addLog(cmdInput, 'COMMAND');
+    const { lines, changes, effect } = runCommand(cmdInput, progress, t);
+    lines.forEach(({ message, level }) => addLog(message, level));
+    if (changes) updateProgress(changes);
+    setPanel(null);
 
-    switch (cmd) {
-      case 'help':
-        addLog(t.termHelpIntro, 'INFO');
-        addLog(`  run-tests (test) - ${t.termHelpRunTests}`, 'INFO');
-        addLog(`  goto <page>      - ${t.termHelpGoto}`, 'INFO');
-        addLog(`  whoami           - ${t.termHelpWhoami}`, 'INFO');
-        addLog(`  clear            - ${t.termHelpClear}`, 'INFO');
-        break;
+    switch (effect?.type) {
       case 'clear':
         setLogs([]);
         break;
       case 'run-tests':
-      case 'test':
         onRunTests();
         break;
-      case 'whoami':
-        addLog('User: Guest (Recruiter/Visitor)', 'INFO');
-        addLog('Role: Evaluating Turan Aymis', 'INFO');
+      case 'navigate':
+        onNavigate(effect.view);
         break;
-      case 'goto home':
-        onNavigate(ViewState.HOME);
-        break;
-      case 'goto about':
-        onNavigate(ViewState.ABOUT);
-        break;
-      case 'goto skills':
-        onNavigate(ViewState.SKILLS);
-        break;
-      case 'goto exp':
-        onNavigate(ViewState.EXPERIENCE);
-        break;
-      case 'goto projects':
-        onNavigate(ViewState.PROJECTS);
-        break;
-      case 'goto qa-lab':
+      case 'open-report':
+        // The report on the QA Lab page takes the request, also when that page is not open yet.
+        setIsReportRequested(true);
         onNavigate(ViewState.QA_LAB);
         break;
-      case 'goto contact':
-        onNavigate(ViewState.CONTACT);
+      case 'show-source':
+        setPanel({ type: 'source', rule: effect.rule });
         break;
-      case 'system_force_exception':
-        // setIsCrashed(true); // DISABLED FOR PRODUCTION
-        addLog('Error simulation disabled in production.', 'WARN');
+      case 'offer':
+        setPanel({ type: 'offer', choices: effect.choices });
         break;
-      default:
-        addLog(`Command not found: ${cmd}.`, 'ERROR');
     }
-  }, [addLog, onNavigate, onRunTests, t]);
+  }, [addLog, onNavigate, onRunTests, progress, t, updateProgress]);
+
+  const clearReportRequest = useCallback(() => setIsReportRequested(false), []);
 
   // Initial Load Logs (boot sequence runs once to avoid duplicates on language switch)
   const bootedRef = useRef(false);
@@ -89,7 +78,9 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
     logs,
     addLog,
     handleCommand,
+    panel,
+    isReportRequested,
+    clearReportRequest,
     clearLogs: () => setLogs([]),
   };
 };
-

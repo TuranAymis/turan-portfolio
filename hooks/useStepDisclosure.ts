@@ -10,10 +10,10 @@ export function useStepDisclosure(step: Step) {
   // A reset clears the step, so it also closes what was open.
   const isOpen = isOpened && isDone;
 
-  const toggle = () => {
+  const setIsOpen = (next: boolean) => {
     if (!isDone) updateProgress({ steps: [...progress.steps, step] });
-    setIsOpened(!isOpen);
+    setIsOpened(next);
   };
 
-  return { isOpen, toggle };
+  return { isOpen, open: () => setIsOpen(true), toggle: () => setIsOpen(!isOpen) };
 }
