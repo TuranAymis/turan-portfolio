@@ -313,8 +313,12 @@ test('the panel opens at every width, from phone to desktop', async ({ page, isM
     await expect(panelOf(page)).toHaveCount(0);
     await expect(opener).toBeFocused();
   }
+  // A tablet is turned while the panel is open: the keyboard must not stay in the hidden one.
+  await page.getByRole('button', { name: 'Open profile' }).press('Enter');
   await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(panelOf(page)).toBeVisible();
+  await expect(panelOf(page)).toHaveCount(1);
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus:visible')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Open profile' })).toHaveCount(0);
 });
 

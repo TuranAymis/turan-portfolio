@@ -30,9 +30,15 @@ export function useDialogFocus<T extends HTMLElement>(isOpen: boolean, onClose: 
         (e.shiftKey ? items[items.length - 1] : items[0])?.focus();
       }
     };
+    // The phone menu and the panel exist only up to a width; past it they would hold the keyboard unseen.
+    const handleResize = () => {
+      if (dialogRef.current?.getClientRects().length === 0) onCloseRef.current();
+    };
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
       // Something else may have taken the focus already, for example the terminal's prompt.
       const isFocusLost = document.activeElement === null || document.activeElement === document.body;
       if (isFocusLost && opener instanceof HTMLElement) opener.focus({ preventScroll: true });
