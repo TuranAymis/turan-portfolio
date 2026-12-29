@@ -1,4 +1,4 @@
-import { Skill, ExperienceItem, TranslationDictionary, Quest, Project } from '../types';
+import { Skill, ExperienceItem, TranslationDictionary, Project } from '../types';
 
 export const SKILLS: Skill[] = [
     // Automation
@@ -44,7 +44,6 @@ interface ContentData {
     translations: TranslationDictionary;
     experience: ExperienceItem[];
     projects: Project[];
-    quests: Quest[];
     logs: string[];
 }
 
@@ -111,18 +110,23 @@ export const CONTENT: Record<string, ContentData> = {
             termHelpGoto: 'Navigate (home, about, skills, exp, projects, contact)',
             termHelpWhoami: 'Profile info',
             termHelpClear: 'Clear terminal',
-            testLLMJudgeRun: 'Running LLM-as-a-Judge scenario pack: 400+ Q&A pairs...',
-            testLLMJudgePass: 'All chatbot responses validated',
-            cmdRunTestsDesc: 'Execute suite',
-            cmdGotoDesc: 'Navigate',
-            cmdWhoamiDesc: 'Profile info',
-            cmdHelpDesc: 'List cmds',
-            hints: [
-                "Try 'goto projects' to see my AI testing work",
-                "There's a hidden bug in the UI... can you find it?",
-                "Complete quests to earn XP",
-                "Press Ctrl+K for the command palette"
-            ],
+            testChecks: {
+                in_stock_product_added: 'in-stock product is added to the cart',
+                total_without_coupon: 'total without a coupon is correct',
+                valid_coupon_accepted: 'valid coupon is accepted',
+                out_of_stock_rejected: 'sold-out product cannot be added',
+                expired_coupon_rejected: 'expired coupon is rejected',
+                coupon_below_minimum_rejected: 'coupon is rejected below 500 TL',
+            },
+            testsPassed: 'passed',
+            testsFailed: 'failed',
+            testsOutOfScope: 'Out of scope',
+            testRules: {
+                stock: 'stock check',
+                expiry: 'coupon expiry',
+                minimum: 'minimum cart total',
+                discount: 'discount calculation',
+            },
             workspaceTitle: 'QA_WORKSPACE',
             portfolioProject: 'Portfolio_Project',
             downloadCV: 'Download CV',
@@ -131,17 +135,14 @@ export const CONTENT: Record<string, ContentData> = {
             openCmdPalette: 'Open command palette',
             cmdPalettePlaceholder: 'Type a command or search...',
             cmdPaletteHelp: '↑↓ navigate · Enter select · Esc close',
-            level: 'Player Level',
-            activeQuest: 'Active Quest',
-            allComplete: 'All quests complete!',
-            coverage: 'Coverage',
-            badges: 'Badges',
-            sysCmds: 'System Commands',
-            hintSys: 'Hint System',
-            achUnlocked: 'Unlocked',
-            levelUp: 'Level Up',
-            questComp: 'Complete',
-            clickDismiss: 'Dismiss',
+            profileTitle: 'Profile',
+            profileOpen: 'Open profile',
+            profileClose: 'Close profile',
+            profileNameLabel: 'Your name',
+            profileGuest: 'Guest',
+            profilePrivacy: 'This information stays only in this browser. It is not sent anywhere.',
+            profileContact: 'Contact',
+            profileReset: 'Reset progress',
             charSheet: 'CHARACTER_SHEET.md',
             stats: 'Attributes',
             lore: 'Character Lore',
@@ -342,69 +343,6 @@ export const CONTENT: Record<string, ContentData> = {
                 ]
             }
         ],
-        quests: [
-            {
-                id: 'q1',
-                title: 'Cypress Scout',
-                description: 'Explore any 3 pages of the portfolio',
-                target: 3,
-                current: 0,
-                rewardXp: 50,
-                isCompleted: false
-            },
-            {
-                id: 'q2',
-                title: 'Bug Hunter',
-                description: 'Find and report the hidden UI bug.',
-                target: 1,
-                current: 0,
-                rewardXp: 150,
-                isCompleted: false
-            },
-            {
-                id: 'q3',
-                title: 'Console Cowboy',
-                description: 'Execute a valid command in the Terminal.',
-                target: 1,
-                current: 0,
-                rewardXp: 75,
-                isCompleted: false
-            },
-            {
-                id: 'q4',
-                title: 'Polyglot Tester',
-                description: 'Toggle the language selector at least once.',
-                target: 1,
-                current: 0,
-                rewardXp: 50,
-                isCompleted: false
-            },
-            {
-                id: 'q5',
-                title: 'Recruiter Protocol',
-                description: "Click the 'Download CV' button or LinkedIn link.",
-                target: 1,
-                current: 0,
-                rewardXp: 100,
-                isCompleted: false
-            },
-            {
-                id: 'q6',
-                title: 'Grand Master',
-                description: 'Complete all other quests.',
-                target: 5,
-                current: 0,
-                rewardXp: 500,
-                isCompleted: false,
-                objectives: [
-                    "Cypress Scout",
-                    "Bug Hunter",
-                    "Console Cowboy",
-                    "Polyglot Tester",
-                    "Recruiter Protocol"
-                ]
-            },
-        ],
         logs: [
             "Initializing TestSuite.ui v3.1.0...",
             "Loading profile data for Turan Aymis...",
@@ -476,18 +414,23 @@ export const CONTENT: Record<string, ContentData> = {
             termHelpGoto: 'Gezin (home, about, skills, exp, projects, contact)',
             termHelpWhoami: 'Profil bilgisi',
             termHelpClear: 'Terminali temizle',
-            testLLMJudgeRun: 'LLM-as-a-Judge senaryo paketi çalıştırılıyor: 400+ soru-cevap...',
-            testLLMJudgePass: 'Tüm chatbot yanıtları doğrulandı',
-            cmdRunTestsDesc: "Suite'i çalıştır",
-            cmdGotoDesc: 'Sayfaya git',
-            cmdWhoamiDesc: 'Profil bilgisi',
-            cmdHelpDesc: 'Komutları listele',
-            hints: [
-                "AI test projelerim için 'goto projects' yazın",
-                "Arayüzde gizli bir bug var... bulabilir misiniz?",
-                "Görevleri tamamlayıp XP kazanın",
-                "Komut paleti için Ctrl+K"
-            ],
+            testChecks: {
+                in_stock_product_added: 'stoktaki ürün sepete eklenir',
+                total_without_coupon: 'kuponsuz toplam doğru',
+                valid_coupon_accepted: 'geçerli kupon kabul edilir',
+                out_of_stock_rejected: 'tükenen ürün eklenemez',
+                expired_coupon_rejected: 'süresi dolan kupon reddedilir',
+                coupon_below_minimum_rejected: '500 TL altında kupon geçmez',
+            },
+            testsPassed: 'geçti',
+            testsFailed: 'kaldı',
+            testsOutOfScope: 'Kapsam dışı',
+            testRules: {
+                stock: 'stok kontrolü',
+                expiry: 'kupon süresi',
+                minimum: 'en düşük sepet tutarı',
+                discount: 'indirim hesabı',
+            },
             workspaceTitle: 'QA_CALISMA_ALANI',
             portfolioProject: 'PORTFOLYO_PROJESI',
             downloadCV: 'CV İndir',
@@ -496,17 +439,14 @@ export const CONTENT: Record<string, ContentData> = {
             openCmdPalette: 'Komut paletini aç',
             cmdPalettePlaceholder: 'Komut yazın veya arayın...',
             cmdPaletteHelp: '↑↓ gezin · Enter seç · Esc kapat',
-            level: 'Oyuncu Seviyesi',
-            activeQuest: 'Aktif Görev',
-            allComplete: 'Tüm görevler tamamlandı!',
-            coverage: 'Kapsam',
-            badges: 'Rozetler',
-            sysCmds: 'Sistem Komutları',
-            hintSys: 'İpucu Sistemi',
-            achUnlocked: 'Başarım',
-            levelUp: 'Seviye Atlandı',
-            questComp: 'Tamamlandı',
-            clickDismiss: 'Kapat',
+            profileTitle: 'Profil',
+            profileOpen: 'Profili aç',
+            profileClose: 'Profili kapat',
+            profileNameLabel: 'Adınız',
+            profileGuest: 'Misafir',
+            profilePrivacy: 'Bu bilgiler yalnız bu tarayıcıda kalır. Hiçbir yere gönderilmez.',
+            profileContact: 'İletişim',
+            profileReset: 'İlerlemeyi sıfırla',
             charSheet: 'KARAKTER_KARTI.md',
             stats: 'Nitelikler',
             lore: 'Karakter Hikayesi',
@@ -706,69 +646,6 @@ export const CONTENT: Record<string, ContentData> = {
                     { type: 'website', url: 'https://todoquest.fun/' }
                 ]
             }
-        ],
-        quests: [
-            {
-                id: 'q1',
-                title: 'Cypress İzci',
-                description: 'Portfolyoda 3 farklı sayfayı keşfet',
-                target: 3,
-                current: 0,
-                rewardXp: 50,
-                isCompleted: false
-            },
-            {
-                id: 'q2',
-                title: 'Böcek Avcısı',
-                description: 'Gizli UI hatasını bul ve raporla.',
-                target: 1,
-                current: 0,
-                rewardXp: 150,
-                isCompleted: false
-            },
-            {
-                id: 'q3',
-                title: 'Konsol Kovboyu',
-                description: 'Terminalde geçerli bir komut çalıştır.',
-                target: 1,
-                current: 0,
-                rewardXp: 75,
-                isCompleted: false
-            },
-            {
-                id: 'q4',
-                title: 'Çok Dilli Test Uzmanı',
-                description: 'Dil seçiciyi en az bir kez değiştir.',
-                target: 1,
-                current: 0,
-                rewardXp: 50,
-                isCompleted: false
-            },
-            {
-                id: 'q5',
-                title: 'İşe Alım Protokolü',
-                description: "'CV İndir' butonuna veya LinkedIn bağlantısına tıkla.",
-                target: 1,
-                current: 0,
-                rewardXp: 100,
-                isCompleted: false
-            },
-            {
-                id: 'q6',
-                title: 'Büyük Usta',
-                description: 'Diğer tüm görevleri tamamla.',
-                target: 5,
-                current: 0,
-                rewardXp: 500,
-                isCompleted: false,
-                objectives: [
-                    "Cypress İzci",
-                    "Böcek Avcısı",
-                    "Konsol Kovboyu",
-                    "Çok Dilli Test Uzmanı",
-                    "İşe Alım Protokolü"
-                ]
-            },
         ],
         logs: [
             "TestSuite.ui v3.1.0 başlatılıyor...",

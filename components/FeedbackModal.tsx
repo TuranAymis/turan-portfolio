@@ -31,7 +31,7 @@ const FeedbackModal: React.FC = () => {
         window.location.href = `mailto:aymis.dev@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
         addLog('Mail draft opened. Send it from your mail app.', 'SUCCESS');
-        spawnToast('Mail Draft Ready', 'Send it from your mail app.', 'quest');
+        spawnToast('Mail Draft Ready', 'Send it from your mail app.', 'info');
 
         setFeedbackOpen(false);
         setFormData({ name: '', email: '', type: 'bug', message: '' });

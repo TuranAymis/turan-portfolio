@@ -1,6 +1,4 @@
 import React from 'react';
-import { useGame } from '../context/GameContext';
-import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { CheckCircle, Brain, Scroll, Users, Zap, Dna, Package, Download, BookOpen } from 'lucide-react';
 
@@ -15,8 +13,6 @@ import SEO from '../components/SEO';
 
 const AboutPage: React.FC = () => {
   const { t } = useLocaleContext();
-  const { level, xp, spawnFloatText: onSpawnFloatText } = useGame();
-  const { triggerUpdateQuest } = useAppContext();
 
   if (!t) return null;
 
@@ -41,17 +37,8 @@ const AboutPage: React.FC = () => {
               </div>
               <h2 className="text-xl font-bold text-white">Turan Aymis</h2>
               <span className="text-xs text-emerald-400 font-mono bg-emerald-900/30 px-2 py-0.5 rounded border border-emerald-500/30 mt-1">
-                Lvl.{level} QA Engineer
+                QA Engineer
               </span>
-            </div>
-            <div className="p-4">
-              <div className="flex justify-between text-xs text-slate-400 mb-1 font-mono">
-                <span>XP Progress</span>
-                <span>{Math.floor((xp % 1000) / 10)}%</span>
-              </div>
-              <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-700">
-                <div className="bg-blue-500 h-full transition-all duration-300" style={{ width: `${(xp % 1000) / 10}%` }}></div>
-              </div>
             </div>
           </div>
 
@@ -100,9 +87,6 @@ const AboutPage: React.FC = () => {
               <a
                 href="/resume.pdf"
                 download
-                onClick={(e) => {
-                  triggerUpdateQuest('q5', 1);
-                }}
                 className="inline-flex items-center gap-3 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-semibold transition-all border-2 border-blue-400 hover:border-blue-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.6)] group animate-pulse hover:animate-none"
               >
                 <Download size={18} className="group-hover:translate-y-1 transition-transform" />
@@ -120,8 +104,7 @@ const AboutPage: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div
-                className="bg-slate-900 border border-slate-700 rounded-lg p-4 flex gap-4 items-center hover:border-blue-500 transition-colors cursor-help group relative overflow-hidden"
-                onClick={(e) => onSpawnFloatText('+10 INT', e.clientX, e.clientY, 'text-blue-400')}
+                className="bg-slate-900 border border-slate-700 rounded-lg p-4 flex gap-4 items-center hover:border-blue-500 transition-colors group relative overflow-hidden"
               >
                 <div className="w-12 h-12 bg-slate-800 rounded flex items-center justify-center border border-slate-600 group-hover:border-blue-500">
                   <CheckCircle className="text-emerald-500" size={24} />
@@ -134,8 +117,7 @@ const AboutPage: React.FC = () => {
               </div>
 
               <div
-                className="bg-slate-900 border border-slate-700 rounded-lg p-4 flex gap-4 items-center hover:border-purple-500 transition-colors cursor-help group relative overflow-hidden"
-                onClick={(e) => onSpawnFloatText('+15 WIS', e.clientX, e.clientY, 'text-purple-400')}
+                className="bg-slate-900 border border-slate-700 rounded-lg p-4 flex gap-4 items-center hover:border-purple-500 transition-colors group relative overflow-hidden"
               >
                 <div className="w-12 h-12 bg-slate-800 rounded flex items-center justify-center border border-slate-600 group-hover:border-purple-500">
                   <CheckCircle className="text-emerald-500" size={24} />
@@ -148,8 +130,7 @@ const AboutPage: React.FC = () => {
               </div>
 
               <div
-                className="bg-slate-900 border border-slate-700 rounded-lg p-4 flex gap-4 items-center hover:border-emerald-500 transition-colors cursor-help group relative overflow-hidden md:col-span-2"
-                onClick={(e) => onSpawnFloatText('+10 INT', e.clientX, e.clientY, 'text-emerald-400')}
+                className="bg-slate-900 border border-slate-700 rounded-lg p-4 flex gap-4 items-center hover:border-emerald-500 transition-colors group relative overflow-hidden md:col-span-2"
               >
                 <div className="w-12 h-12 bg-slate-800 rounded flex items-center justify-center border border-slate-600 group-hover:border-emerald-500">
                   <CheckCircle className="text-emerald-500" size={24} />

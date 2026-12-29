@@ -6,7 +6,6 @@ interface ContactHandlerProps {
   email: string;
   message: string;
   addLog: (message: string, level: LogEntry['level']) => void;
-  triggerAchievement: (title: string, xpReward: number) => void;
   spawnToast: (title: string, subtitle: string, type: ToastNotification['type']) => void;
   t: TranslationDictionary;
   onClearForm: () => void;
@@ -15,12 +14,11 @@ interface ContactHandlerProps {
 export const handleContactSubmit = (e: React.FormEvent, props: ContactHandlerProps) => {
   e.preventDefault();
   
-  const { name, email, message, addLog, triggerAchievement, spawnToast, t, onClearForm } = props;
+  const { name, email, message, addLog, spawnToast, t, onClearForm } = props;
   
-  // 1. Gamification Effects
+  // 1. Confirmation
   addLog('Uplink established. Data transmitted.', 'SUCCESS');
-  triggerAchievement('Social Butterfly', 100);
-  spawnToast('Uplink Successful', t.sentSuccess, 'achievement');
+  spawnToast('Uplink Successful', t.sentSuccess, 'success');
   
   // 2. Prepare Mailto Link
   const subject = `[QA Portfolio] Transmission from ${name}`;

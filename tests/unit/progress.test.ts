@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import {
+  EMPTY_PROGRESS,
+  PROGRESS_KEY,
+  PROGRESS_VERSION,
+  clearProgress,
+  limitName,
+  loadProgress,
+  saveProgress,
+} from '../../lab/progress';
+import type { Progress, StorageGetter } from '../../lab/progress';
+import { store } from '../../lab/store';
+import { runStoreTests } from '../../lab/testRunner';
+
+function memoryStorage(record?: string) {
+  const data = new Map<string, string>();
+  if (record !== undefined) data.set(PROGRESS_KEY, record);
+  const getStorage: StorageGetter = () => ({
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
+  });
+  return { data, getStorage };
+}
+
+const load = (record: unknown) =>
+  loadProgress(memoryStorage(typeof record === 'string' ? record : JSON.stringify(record)).getStorage);
+
+const FULL: Progress = {
+  name: 'Ayşe',
+  character: 'qa',
+  subRole: 'automation',
+  openedRules: ['stock', 'discount'],
+  findings: [
+    { rule: 'stock', severity: 'critical' },
+    { rule: 'expiry', severity: null },
+  ],
+  testResults: runStoreTests(store).results,
+  decision: 'stop',
+  reason: 'Sold-out product can be bought.',
+};
+
+describe('saved progress', () => {
+  it('survives a save and load unchanged, under one versioned key', () => {
+    const { data, getStorage } = memoryStorage();
+    saveProgress(getStorage, FULL);
+    expect([...data.keys()]).toEqual([PROGRESS_KEY]);
+    expect(JSON.parse(data.get(PROGRESS_KEY)!).version).toBe(PROGRESS_VERSION);
+    expect(loadProgress(getStorage)).toEqual(FULL);
+  });
+
+  it('is deleted by a reset', () => {
+    const { data, getStorage } = memoryStorage();
+    saveProgress(getStorage, FULL);
+    clearProgress(getStorage);
+    expect(data.size).toBe(0);
+    expect(loadProgress(getStorage)).toEqual(EMPTY_PROGRESS);
+  });
+
+  it.each([
+    ['no record', undefined],
+    ['corrupt JSON', '{"version":1,"name":"Ay'],
+    ['an empty string', ''],
+    ['an empty record', '{}'],
+    ['null', 'null'],
+    ['an array', '[]'],
+    ['an older version', JSON.stringify({ ...FULL, version: 0 })],
+    ['an unknown version', JSON.stringify({ ...FULL, version: 99 })],
+    ['a missing version', JSON.stringify(FULL)],
+  ])('starts empty with %s', (_name, record) => {
+    expect(loadProgress(memoryStorage(record).getStorage)).toEqual(EMPTY_PROGRESS);
+  });
+
+  it('drops only the fields it does not recognize', () => {
+    expect(
+      load({
+        version: PROGRESS_VERSION,
+        name: 'Ayşe',
+        character: 'wizard',
+        subRole: 'automation',
+        openedRules: ['stock', 'nope', 7],
+        findings: [null, { rule: 'nope' }, { rule: 'stock', severity: 'huge' }, { rule: 'stock', severity: 'low' }],
+        testResults: [{ id: 'in_stock_product_added', status: 'pass' }],
+        decision: 'maybe',
+        reason: 5,
+      }),
+    ).toEqual({ ...EMPTY_PROGRESS, name: 'Ayşe', openedRules: ['stock'], findings: [{ rule: 'stock', severity: null }] });
+  });
+
+  it('works without storage', () => {
+    const denied: StorageGetter = () => {
+      throw new Error('SecurityError');
+    };
+    const full: StorageGetter = () => ({
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => undefined,
+    });
+    expect(loadProgress(denied)).toEqual(EMPTY_PROGRESS);
+    expect(() => saveProgress(denied, FULL)).not.toThrow();
+    expect(() => clearProgress(denied)).not.toThrow();
+    expect(() => saveProgress(full, FULL)).not.toThrow();
+  });
+});
+
+describe('visitor name', () => {
+  it('is cut at 40 characters, also when loaded', () => {
+    expect(limitName('Ayşe')).toBe('Ayşe');
+    expect(limitName('a'.repeat(60))).toBe('a'.repeat(40));
+    expect(limitName('🙂'.repeat(41))).toBe('🙂'.repeat(40));
+    expect(load({ version: PROGRESS_VERSION, name: 'a'.repeat(60) }).name).toBe('a'.repeat(40));
+  });
+
+  it('keeps markup as plain text', () => {
+    expect(load({ version: PROGRESS_VERSION, name: '<b>x</b>' }).name).toBe('<b>x</b>');
+  });
+});
