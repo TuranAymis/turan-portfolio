@@ -8,7 +8,7 @@ import SEO from '../components/SEO';
 
 const ProjectsPage: React.FC = () => {
   const { t, language } = useLocaleContext();
-  const { spawnFloatText } = useGame();
+  const { progress, updateProgress, spawnFloatText } = useGame();
 
   if (!t) return null;
 
@@ -112,14 +112,17 @@ const ProjectsPage: React.FC = () => {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(e) =>
+                      onClick={(e) => {
+                        if (proj.featured && !progress.steps.includes('featured_project_opened')) {
+                          updateProgress({ steps: [...progress.steps, 'featured_project_opened'] });
+                        }
                         spawnFloatText(
                           link.type === 'github' ? 'Cloning...' : 'Opening...',
                           e.clientX,
                           e.clientY,
                           isLive ? 'text-emerald-300' : 'text-blue-300'
-                        )
-                      }
+                        );
+                      }}
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold transition-all border active:scale-95 ${
                         isLive
                           ? 'bg-emerald-600/10 text-emerald-400 border-emerald-500/50 hover:bg-emerald-600/20 hover:border-emerald-400'

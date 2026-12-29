@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Terminal from './Terminal';
@@ -88,6 +88,12 @@ const MainLayout: React.FC = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isTerminalOpen, setIsTerminalOpen] = useState(true);
+
+    const profileButtonRef = useRef<HTMLButtonElement>(null);
+    const closeProfile = () => {
+        setIsProfileOpen(false);
+        profileButtonRef.current?.focus();
+    };
 
     // Logic from Contexts
     const { addLog } = useTerminalContext();
@@ -197,6 +203,7 @@ const MainLayout: React.FC = () => {
                         <Command size={20} />
                     </button>
                     <button
+                        ref={profileButtonRef}
                         onClick={() => setIsProfileOpen(true)}
                         title={t.profileOpen}
                         aria-label={t.profileOpen}
@@ -220,11 +227,14 @@ const MainLayout: React.FC = () => {
 
             {/* Mobile Profile Overlay */}
             {isProfileOpen && (
-                <div className="fixed inset-0 z-50 md:hidden flex justify-end">
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsProfileOpen(false)}></div>
+                <div
+                    className="fixed inset-0 z-50 md:hidden flex justify-end"
+                    onKeyDown={(e) => e.key === 'Escape' && closeProfile()}
+                >
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeProfile}></div>
                     <ProfilePanel
                         className="w-[85%] max-w-[320px] h-full relative z-10 animate-in slide-in-from-right duration-200 bg-slate-900 border-l border-ide-border"
-                        onClose={() => setIsProfileOpen(false)}
+                        onClose={closeProfile}
                     />
                 </div>
             )}

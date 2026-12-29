@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { open, trackErrors } from './helpers';
 
 const PROGRESS_KEY = 'qa-lab-progress';
@@ -132,6 +132,119 @@ test.describe('profile panel', () => {
     await panel.getByRole('button', { name: 'Reset progress' }).click();
     await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('character and tasks', () => {
+  const taskState = (panel: Locator, id: string) => panel.locator(`[data-task="${id}"]`);
+
+  test('is used with the keyboard and keeps the character and sub-role after a refresh', async ({ page }) => {
+    const errors = trackErrors(page);
+    await open(page, '/');
+    let panel = await openPanel(page);
+    await expect(panel.getByTestId('profile-task-count')).toHaveText('0/6 done');
+    await expect(panel.getByRole('radio')).toHaveCount(8);
+
+    await panel.getByLabel('Your name').focus();
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('radio', { name: 'Lead' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    const group = panel.getByRole('group', { name: 'Choose your character' });
+    await expect(group.getByRole('radio', { name: 'QA' })).toBeChecked();
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    const subRole = panel.getByLabel('Your specialty (optional)');
+    await expect(subRole).toBeFocused();
+    await subRole.selectOption('Automation');
+    await expect(panel.getByTestId('profile-role')).toHaveText('QA · Automation');
+    await expect(panel.getByTestId('profile-hint')).toContainText('Run the tests, then ask what they do not cover.');
+    await expect(panel.getByTestId('profile-task-count')).toHaveText('1/7 done');
+    await expect(taskState(panel, 'choose_character')).toHaveText('Done: Choose your character');
+    await expect(taskState(panel, 'find_all_bugs')).toHaveText('Not done: Find all four bugs');
+
+    await page.reload();
+    await expect(page.getByTestId('profile-name').first()).toBeAttached();
+    panel = await openPanel(page);
+    await expect(panel.getByRole('radio', { name: 'QA' })).toBeChecked();
+    await expect(panel.getByTestId('profile-role')).toHaveText('QA · Automation');
+
+    await panel.getByRole('radio', { name: 'PO' }).press('Space');
+    await expect(panel.getByTestId('profile-role')).toHaveText('PO');
+    await expect(subRole).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('keeps 3 of 7 tasks when QA becomes PM', async ({ page }) => {
+    await open(page, '/');
+    await page.evaluate(
+      ([key, record]) => window.localStorage.setItem(key!, record!),
+      [
+        PROGRESS_KEY,
+        JSON.stringify({ version: 1, character: 'qa', openedRules: ['stock', 'expiry', 'minimum', 'discount'] }),
+      ],
+    );
+    await page.reload();
+    await expect(page.getByTestId('profile-name').first()).toBeAttached();
+    await expect((await openPanel(page)).getByTestId('profile-task-count')).toHaveText('2/7 done');
+    if (await page.getByRole('button', { name: 'Close profile' }).isVisible()) await page.keyboard.press('Escape');
+
+    await runFromPalette(page);
+    const panel = await openPanel(page);
+    await expect(panel.getByTestId('profile-task-count')).toHaveText('3/7 done');
+    await panel.locator('label', { hasText: /^PM$/ }).click();
+    await expect(panel.getByTestId('profile-task-count')).toHaveText('3/7 done');
+    await expect(taskState(panel, 'pick_must_fix')).toBeVisible();
+    await expect(panel.getByTestId('profile-summary')).toHaveText(
+      'Findings0DecisionNot made yetReportMissing: decision',
+    );
+  });
+
+  test('lets Other try the task of a role', async ({ page }) => {
+    await open(page, '/');
+    const panel = await openPanel(page);
+    await panel.locator('label', { hasText: /^Other$/ }).click();
+    await panel.getByLabel('Role to try').selectOption('DEV');
+    await expect(taskState(panel, 'try_role_task')).toContainText(
+      'DEV: Show the root cause of a bug in the terminal',
+    );
+  });
+
+  test('finishes the HR task when a featured project is opened', async ({ page, context }) => {
+    await context.route(/^https:/, (route) => route.abort());
+    await open(page, '/projects');
+    let panel = await openPanel(page);
+    await panel.locator('label', { hasText: /^HR$/ }).click();
+    await expect(panel.getByTestId('profile-task-count')).toHaveText('1/3 done');
+    if (await page.getByRole('button', { name: 'Close profile' }).isVisible()) await page.keyboard.press('Escape');
+    await page.locator('#main-scroll a[target="_blank"]').first().click();
+    panel = await openPanel(page);
+    await expect(panel.getByTestId('profile-task-count')).toHaveText('2/3 done');
+  });
+
+  test('shows Turkish texts and never scrolls sideways', async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
+    await open(page, '/');
+    await page.locator('select:visible').first().selectOption('tr');
+    const panel = await openPanel(page);
+    for (const [character, count] of [
+      ['Lider', '1/4 tamam'], ['DEV', '1/7 tamam'], ['QA', '1/7 tamam'], ['Analist', '1/7 tamam'],
+      ['PM', '1/7 tamam'], ['PO', '1/7 tamam'], ['İK', '1/3 tamam'], ['Diğer', '1/7 tamam'],
+    ] as const) {
+      await panel.locator('label', { hasText: new RegExp(`^${character}$`) }).click();
+      await expect(panel.getByTestId('profile-task-count')).toHaveText(count);
+      expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth), character).toBe(0);
+    }
+  });
+
+  test('returns the focus when the phone panel is closed', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the desktop panel is always open');
+    await open(page, '/');
+    await openPanel(page);
+    await expect(page.getByRole('button', { name: 'Close profile' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Open profile' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Close profile' })).toHaveCount(0);
   });
 });
 
