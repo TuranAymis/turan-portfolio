@@ -1,5 +1,8 @@
 
 import type { RuleId } from './lab/catalog';
+import type { Decision, LeadDecision } from './lab/progress';
+import type { CharacterId, SubRoleId } from './lab/roles';
+import type { TaskId } from './lab/tasks';
 import type { CheckId } from './lab/testRunner';
 
 export type SkillCategory = 'automation' | 'languages' | 'api' | 'devops' | 'tracking' | 'testing';
@@ -97,6 +100,31 @@ export interface TranslationDictionary {
   profilePrivacy: string;
   profileContact: string;
   profileReset: string;
+  profileCharacter: string;
+  profileSubRole: string;
+  profileSubRoleNone: string;
+  profileTriedRole: string;
+  profileTriedRoleNone: string;
+  profileHint: string;
+  profileTasks: string;
+  profileTasksDone: string; // Follows the counter: "4/7 done"
+  profileTaskDone: string;
+  profileTaskNotDone: string;
+  profileSummary: string;
+  profileFindings: string;
+  profileDecision: string;
+  profileNoDecision: string;
+  profileReport: string;
+  profileReportReady: string;
+  profileReportMissing: string;
+  profileReportNeedsTests: string;
+  profileReportNeedsDecision: string;
+  characters: Record<CharacterId, string>;
+  characterHints: Record<CharacterId, string>;
+  subRoles: Record<SubRoleId, string>;
+  subRoleHints: Record<SubRoleId, string>;
+  tasks: Record<TaskId, string>;
+  decisions: Record<Decision | LeadDecision, string>;
   // RPG Stats
   charSheet: string;
   stats: string;

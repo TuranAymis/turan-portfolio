@@ -12,3 +12,9 @@ export const CHARACTER_SUB_ROLES = {
 
 export type CharacterId = keyof typeof CHARACTER_SUB_ROLES;
 export type SubRoleId = (typeof CHARACTER_SUB_ROLES)[CharacterId][number];
+
+export const CHARACTER_IDS = Object.keys(CHARACTER_SUB_ROLES) as CharacterId[];
+
+/** Roles with a seventh task of their own; "other" borrows the task of one of these. */
+export const TASK_ROLES = ['qa', 'dev', 'analyst', 'po', 'pm'] as const satisfies readonly CharacterId[];
+export type TaskRole = (typeof TASK_ROLES)[number];

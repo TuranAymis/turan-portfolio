@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Terminal from './Terminal';
@@ -89,6 +89,37 @@ const MainLayout: React.FC = () => {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isTerminalOpen, setIsTerminalOpen] = useState(true);
 
+    const profileButtonRef = useRef<HTMLButtonElement>(null);
+    const closeProfile = () => {
+        setIsProfileOpen(false);
+        profileButtonRef.current?.focus();
+    };
+
+    // Escape closes the phone panel wherever the focus is.
+    useEffect(() => {
+        if (!isProfileOpen) return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') closeProfile();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isProfileOpen]);
+
+    // Tab goes round inside the phone panel instead of reaching the covered page.
+    const keepFocusInside = (e: React.KeyboardEvent<HTMLElement>) => {
+        if (e.key !== 'Tab') return;
+        const items = e.currentTarget.querySelectorAll<HTMLElement>('button, a[href], input, select');
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first?.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last?.focus();
+        }
+    };
+
     // Logic from Contexts
     const { addLog } = useTerminalContext();
     const { updateProgress } = useGame();
@@ -141,6 +172,7 @@ const MainLayout: React.FC = () => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
+                setIsProfileOpen(false); // the palette replaces the phone panel
                 setShowCmdPalette(prev => !prev);
             }
         };
@@ -197,6 +229,7 @@ const MainLayout: React.FC = () => {
                         <Command size={20} />
                     </button>
                     <button
+                        ref={profileButtonRef}
                         onClick={() => setIsProfileOpen(true)}
                         title={t.profileOpen}
                         aria-label={t.profileOpen}
@@ -220,11 +253,14 @@ const MainLayout: React.FC = () => {
 
             {/* Mobile Profile Overlay */}
             {isProfileOpen && (
-                <div className="fixed inset-0 z-50 md:hidden flex justify-end">
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsProfileOpen(false)}></div>
+                <div
+                    className="fixed inset-0 z-50 md:hidden flex justify-end"
+                    onKeyDown={keepFocusInside}
+                >
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeProfile}></div>
                     <ProfilePanel
                         className="w-[85%] max-w-[320px] h-full relative z-10 animate-in slide-in-from-right duration-200 bg-slate-900 border-l border-ide-border"
-                        onClose={() => setIsProfileOpen(false)}
+                        onClose={closeProfile}
                     />
                 </div>
             )}

@@ -2,8 +2,8 @@
 // visitor's own text. Anything unreadable falls back to empty progress, so the site always opens.
 import { RULE_IDS } from './catalog';
 import type { RuleId } from './catalog';
-import { CHARACTER_SUB_ROLES } from './roles';
-import type { CharacterId, SubRoleId } from './roles';
+import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from './roles';
+import type { CharacterId, SubRoleId, TaskRole } from './roles';
 import { CHECK_IDS } from './testRunner';
 import type { CheckResult } from './testRunner';
 
@@ -14,8 +14,21 @@ export const NAME_MAX_LENGTH = 40;
 export const SEVERITIES = ['critical', 'medium', 'low'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
-export const DECISIONS = ['publish', 'stop', 'rollback', 'hotfix', 'keep_live'] as const;
+export const DECISIONS = ['publish', 'stop', 'rollback', 'hotfix'] as const;
 export type Decision = (typeof DECISIONS)[number];
+
+export const LEAD_DECISIONS = ['rollback', 'hotfix', 'keep_live'] as const;
+export type LeadDecision = (typeof LEAD_DECISIONS)[number];
+
+/** Things the visitor did that no other field shows. */
+export const STEPS = [
+  'root_cause_shown',
+  'ready_findings_reviewed',
+  'report_seen',
+  'featured_project_opened',
+  'sample_report_seen',
+] as const;
+export type Step = (typeof STEPS)[number];
 
 export interface Finding {
   rule: RuleId;
@@ -26,10 +39,19 @@ export interface Progress {
   name: string;
   character: CharacterId | null;
   subRole: SubRoleId | null;
+  /** The role whose task the "other" character tries. */
+  triedRole: TaskRole | null;
   openedRules: RuleId[];
   findings: Finding[];
   testResults: CheckResult[] | null;
   decision: Decision | null;
+  /** The Lead scenario has its own release, so its decision never touches the visitor's own one. */
+  leadDecision: LeadDecision | null;
+  /** The finding a PO picks as the most harmful one. */
+  mostHarmful: RuleId | null;
+  /** The finding a PM wants fixed before the release. */
+  mustFix: RuleId | null;
+  steps: Step[];
   reason: string;
 }
 
@@ -37,10 +59,15 @@ export const EMPTY_PROGRESS: Progress = {
   name: '',
   character: null,
   subRole: null,
+  triedRole: null,
   openedRules: [],
   findings: [],
   testResults: null,
   decision: null,
+  leadDecision: null,
+  mostHarmful: null,
+  mustFix: null,
+  steps: [],
   reason: '',
 };
 
@@ -55,6 +82,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const oneOf = <T extends string>(allowed: readonly T[], value: unknown): T | null =>
   allowed.find((item) => item === value) ?? null;
+
+const listOf = <T extends string>(allowed: readonly T[], value: unknown): T[] =>
+  Array.isArray(value) ? allowed.filter((item) => value.includes(item)) : [];
 
 const asText = (value: unknown) => (typeof value === 'string' ? value : '');
 
@@ -84,17 +114,21 @@ function readTestResults(value: unknown): CheckResult[] | null {
 }
 
 function readProgress(record: Record<string, unknown>): Progress {
-  const character = oneOf(Object.keys(CHARACTER_SUB_ROLES) as CharacterId[], record['character']);
+  const character = oneOf(CHARACTER_IDS, record['character']);
   const subRoles: readonly SubRoleId[] = character === null ? [] : CHARACTER_SUB_ROLES[character];
-  const openedRules = record['openedRules'];
   return {
     name: limitName(asText(record['name'])),
     character,
     subRole: oneOf(subRoles, record['subRole']),
-    openedRules: Array.isArray(openedRules) ? RULE_IDS.filter((rule) => openedRules.includes(rule)) : [],
+    triedRole: oneOf(TASK_ROLES, record['triedRole']),
+    openedRules: listOf(RULE_IDS, record['openedRules']),
     findings: readFindings(record['findings']),
     testResults: readTestResults(record['testResults']),
     decision: oneOf(DECISIONS, record['decision']),
+    leadDecision: oneOf(LEAD_DECISIONS, record['leadDecision']),
+    mostHarmful: oneOf(RULE_IDS, record['mostHarmful']),
+    mustFix: oneOf(RULE_IDS, record['mustFix']),
+    steps: listOf(STEPS, record['steps']),
     reason: asText(record['reason']),
   };
 }

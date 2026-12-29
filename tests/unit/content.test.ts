@@ -2,6 +2,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT, SKILLS } from '../../data/content';
 import { RULE_IDS } from '../../lab/catalog';
+import { DECISIONS, LEAD_DECISIONS } from '../../lab/progress';
+import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
+import { TASK_IDS } from '../../lab/tasks';
 import { CHECK_IDS } from '../../lab/testRunner';
 
 const en = CONTENT.en;
@@ -18,6 +21,23 @@ describe('translations', () => {
       expect(Object.keys(translations.testRules)).toEqual([...RULE_IDS]);
       for (const label of [...Object.values(translations.testChecks), ...Object.values(translations.testRules)]) {
         expect(label.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('names every character, sub-role, task and decision in both languages', () => {
+    const subRoles = Object.values(CHARACTER_SUB_ROLES).flat();
+    for (const { translations: t } of [en, tr]) {
+      for (const [labels, ids] of [
+        [t.characters, CHARACTER_IDS],
+        [t.characterHints, CHARACTER_IDS],
+        [t.subRoles, subRoles],
+        [t.subRoleHints, subRoles],
+        [t.tasks, TASK_IDS],
+        [t.decisions, new Set([...DECISIONS, ...LEAD_DECISIONS])],
+      ] as const) {
+        expect(Object.keys(labels).sort()).toEqual([...ids].sort());
+        for (const label of Object.values(labels)) expect(label.trim()).not.toBe('');
       }
     }
   });
