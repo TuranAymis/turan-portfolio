@@ -1,6 +1,7 @@
 
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useTerminal } from '../hooks/useTerminal';
+import type { TerminalPanelState } from '../hooks/useTerminal';
 import { LogEntry, ViewState, Language } from '../types';
 
 interface TerminalContextType {
@@ -8,6 +9,10 @@ interface TerminalContextType {
     addLog: (message: string, level?: LogEntry['level']) => void;
     handleCommand: (cmd: string) => void;
     clearLogs: () => void;
+    panel: TerminalPanelState | null;
+    /** `report` was typed or pressed and the report has not opened yet. */
+    isReportRequested: boolean;
+    clearReportRequest: () => void;
     onNavigate: (view: ViewState) => void;
     onRunTests: () => void;
 }

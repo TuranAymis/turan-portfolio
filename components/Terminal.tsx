@@ -1,8 +1,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import { TranslationDictionary } from '../types';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useLocaleContext } from '../context/LocaleContext';
+import { COMMAND_IDS } from '../utils/terminalCommands';
+import TerminalPanel, { TERMINAL_BUTTON } from './TerminalPanel';
 import { Terminal as TerminalIcon, XCircle, MinusCircle, Maximize2 } from 'lucide-react';
 
 interface TerminalProps {
@@ -12,13 +13,14 @@ interface TerminalProps {
 
 const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
   const { t } = useLocaleContext();
-  const { logs, handleCommand } = useTerminalContext();
+  const { logs, handleCommand, panel } = useTerminalContext();
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState('');
 
   useEffect(() => {
-    if (scrollRef.current) {
+    // An open panel keeps its place: its first line matters, not the end of the terminal.
+    if (scrollRef.current && !panel) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [logs, isOpen]);
@@ -53,7 +55,7 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 md:left-64 lg:right-72 h-48 md:h-64 bg-[#0a0f18] border-t border-ide-border flex flex-col z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+    <div className="fixed bottom-0 left-0 right-0 md:left-64 lg:right-72 h-60 md:h-72 bg-[#0a0f18] border-t border-ide-border flex flex-col z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
       {/* Terminal Header */}
       <div className="flex items-center justify-between px-4 py-2 bg-ide-sidebar border-b border-ide-border shrink-0">
         <div className="flex items-center gap-2">
@@ -67,14 +69,28 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
         </div>
       </div>
 
+      {/* Every command as a button, so nothing has to be typed */}
+      <div
+        role="group"
+        aria-label={t.termCommands}
+        className="flex shrink-0 gap-2 overflow-x-auto border-b border-ide-border px-4 py-2 custom-scrollbar"
+      >
+        {COMMAND_IDS.map((id) => (
+          <button key={id} type="button" title={t.commandHelp[id]} onClick={() => handleCommand(id)} className={`shrink-0 ${TERMINAL_BUTTON}`}>
+            {id}
+          </button>
+        ))}
+      </div>
+
       {/* Terminal Content */}
       <div
         ref={scrollRef}
         onClick={handleContainerClick}
         className="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-1 cursor-text"
       >
+        {/* A line that arrives late (start-up, telemetry) must not push an open panel away: the scroll anchor is the panel. */}
         {logs.map((log, index) => (
-          <div key={index} className="flex gap-2 break-words">
+          <div key={index} className="flex gap-2 break-words [overflow-anchor:none]">
             <span className="text-slate-500 shrink-0">[{log.timestamp}]</span>
             {log.level === 'COMMAND' ? (
               <span className="text-purple-400 font-bold shrink-0">$</span>
@@ -92,6 +108,8 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
           </div>
         ))}
 
+        {panel && <TerminalPanel panel={panel} />}
+
         {/* Input Area */}
         <form
           onSubmit={handleSubmit}
@@ -105,7 +123,7 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className="bg-transparent border-none outline-none flex-1 text-slate-100 placeholder-slate-600 min-w-0 text-base md:text-xs"
-            autoFocus
+            autoFocus={!panel}
             placeholder={t.termPlaceholder}
             spellCheck={false}
             autoComplete="off"

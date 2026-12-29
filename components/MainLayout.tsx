@@ -15,6 +15,7 @@ import { useLocaleContext } from '../context/LocaleContext';
 import { ViewState, type Language } from '../types';
 import { store } from '../lab/store';
 import { runStoreTests } from '../lab/testRunner';
+import type { CommandId } from '../utils/terminalCommands';
 import { formatTestRun } from '../utils/testRunReport';
 import {
     Globe,
@@ -123,7 +124,7 @@ const MainLayout: React.FC = () => {
     };
 
     // Logic from Contexts
-    const { addLog } = useTerminalContext();
+    const { addLog, handleCommand } = useTerminalContext();
     const { updateProgress } = useGame();
 
     useEffect(() => {
@@ -152,6 +153,13 @@ const MainLayout: React.FC = () => {
         setIsTerminalOpen(true);
         formatTestRun(run, t).forEach(({ message, level }) => addLog(message, level));
         updateProgress({ testResults: run.results });
+    };
+
+    const handlePaletteCommand = (command: CommandId) => {
+        setShowCmdPalette(false);
+        // The report opens on the page; everything else is answered in the terminal.
+        if (command !== 'report') setIsTerminalOpen(true);
+        handleCommand(command);
     };
 
     // No dependency list: the handlers must always see the current language.
@@ -333,7 +341,7 @@ const MainLayout: React.FC = () => {
                 </div>
 
                 {/* Viewport */}
-                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-48 md:pb-80 scroll-pb-52 md:scroll-pb-72' : 'pb-20 md:pb-24 scroll-pb-10'}`} id="main-scroll">
+                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-60 md:pb-80 scroll-pb-64 md:scroll-pb-80' : 'pb-20 md:pb-24 scroll-pb-10'}`} id="main-scroll">
                     <div className="animate-in fade-in duration-500 slide-in-from-bottom-2">
                         <Outlet />
                     </div>
@@ -357,6 +365,7 @@ const MainLayout: React.FC = () => {
             <CommandPalette
                 isOpen={showCmdPalette}
                 onClose={() => setShowCmdPalette(false)}
+                onCommand={handlePaletteCommand}
             />
         </div>
     );

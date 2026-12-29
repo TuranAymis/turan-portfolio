@@ -17,11 +17,11 @@ Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, dene
 ## Yapı
 Kök dizinde düz yapı (`src/` yok):
 - `pages/` — Home, About, Experience, Skills, Projects, QaLab, Contact sayfaları
-- `components/` — Terminal, CommandPalette, Sidebar, MainLayout, SEO, ProfilePanel (ad, karakter, görev listesi, CV, iletişim, sıfırlama), QA Lab'ın karar ekranı (ReleaseDecision), Lider senaryosu (LeadScenario) ve raporu (ReleaseReport), `ui/`
+- `components/` — Terminal (komut düğmeleri, `inspect` kodu: TerminalPanel), CommandPalette, Sidebar, MainLayout, SEO, ProfilePanel (ad, karakter, görev listesi, CV, iletişim, sıfırlama), QA Lab'ın karar ekranı (ReleaseDecision), Lider senaryosu (LeadScenario) ve raporu (ReleaseReport), `ui/`
 - `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game) ve ilgili hook'lar
 - `data/content.ts` — TR/EN içerik verisi (metin değişiklikleri buradan)
-- `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`), karakterler (`roles.ts`), görev listesi (`tasks.ts`), hata bildirme ve ipucu (`findings.ts`), yayın kararı ve Lider senaryosu (`release.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
-- `utils/` — iletişim formu, test çıktısı, bulgu kanıtı (`cartEvidence.ts`) ve yayın raporu ile e-posta bağlantısı (`releaseReport.ts`) metinleri
+- `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`), karakterler (`roles.ts`), görev listesi (`tasks.ts`), hata bildirme ve ipucu (`findings.ts`), yayın kararı ve Lider senaryosu (`release.ts`), `inspect`in gösterdiği gerçek kod (`ruleSource.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
+- `utils/` — terminal komutları (`terminalCommands.ts`; yardım, düğmeler ve palet bu listeyi kullanır), iletişim formu, test çıktısı, bulgu kanıtı (`cartEvidence.ts`) ve yayın raporu ile e-posta bağlantısı (`releaseReport.ts`) metinleri
 - `public/` — favicon, og görseli, `resume.pdf` (CV), `sitemap.xml`, `robots.txt`, `_redirects`
 
 ## Konvansiyonlar

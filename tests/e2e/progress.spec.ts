@@ -49,7 +49,7 @@ async function expectTestRun(page: Page, lines: string[]) {
 
 async function runFromPalette(page: Page) {
   await page.keyboard.press('Control+k');
-  await page.getByText('Run Automation Suite').click();
+  await page.getByText(/Run Automation Suite|Otomasyon paketini çalıştır/i).click();
 }
 
 test.describe('profile panel', () => {

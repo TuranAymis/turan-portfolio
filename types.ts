@@ -1,10 +1,11 @@
 
 import type { RuleId } from './lab/catalog';
 import type { Decision, LeadDecision, Severity } from './lab/progress';
-import type { PickRole, QuestionRole } from './lab/release';
+import type { NotLiveReason, PickRole, QuestionRole } from './lab/release';
 import type { CharacterId, SubRoleId } from './lab/roles';
 import type { TaskId } from './lab/tasks';
 import type { CheckId } from './lab/testRunner';
+import type { CommandId } from './utils/terminalCommands';
 
 /** `{count}` in `other` is replaced with the number. */
 export type CountText = Record<'one' | 'other', string>;
@@ -76,10 +77,21 @@ export interface TranslationDictionary {
   termPlaceholder: string;
   // Terminal Help
   termHelpIntro: string;
-  termHelpRunTests: string;
-  termHelpGoto: string;
-  termHelpWhoami: string;
-  termHelpClear: string;
+  commandHelp: Record<CommandId, string>;
+  termCommands: string;
+  termUnknownCommand: string;
+  termUnknownBug: string;
+  termUnknownPage: string;
+  termUsage: string;
+  termWords: Record<'inspect' | 'goto', string>;
+  termRulesHint: string;
+  termReportOpened: string;
+  termNotLive: Record<NotLiveReason, string>;
+  // Code shown by `inspect`
+  inspectHelp: string;
+  inspectWrongLine: string;
+  inspectFound: string;
+  inspectCauses: Record<RuleId, string>;
   // Test Suite (run-tests)
   testChecks: Record<CheckId, string>;
   testsPassed: string;
@@ -96,6 +108,7 @@ export interface TranslationDictionary {
   openCmdPalette: string;
   cmdPalettePlaceholder: string;
   cmdPaletteHelp: string;
+  cmdPalettePages: Record<'home' | 'skills' | 'projects' | 'qa-lab', string>;
   // Profile Panel
   profileTitle: string;
   profileOpen: string;
