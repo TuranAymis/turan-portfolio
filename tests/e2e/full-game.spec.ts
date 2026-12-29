@@ -298,6 +298,26 @@ test('home, the panel and the QA Lab fit a 360 px phone in both languages', asyn
   expect(errors).toEqual([]);
 });
 
+test('the panel opens at every width, from phone to desktop', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the widths are set here');
+  await open(page, '/qa-lab');
+  for (const width of [767, 768, 1023]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(panelOf(page)).toHaveCount(0);
+    const opener = page.getByRole('button', { name: 'Open profile' });
+    await opener.press('Enter');
+    await expect(panelOf(page)).toBeVisible();
+    await panelOf(page).locator('label', { hasText: /^QA$/ }).click();
+    await expect(taskCount(page)).toHaveText('1/7 done');
+    await page.keyboard.press('Escape');
+    await expect(panelOf(page)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(panelOf(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open profile' })).toHaveCount(0);
+});
+
 test.describe('focus', () => {
   test('the phone menu keeps the focus and gives it back', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the desktop menu is always open');

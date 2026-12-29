@@ -249,9 +249,9 @@ const MainLayout: React.FC = () => {
                 </div>
             )}
 
-            {/* Mobile Profile Overlay */}
+            {/* Profile Overlay (phone and tablet; from lg on the panel is a column) */}
             {isProfileOpen && (
-                <div ref={profileRef} className="fixed inset-0 z-50 md:hidden flex justify-end">
+                <div ref={profileRef} className="fixed inset-0 z-50 lg:hidden flex justify-end">
                     <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeProfile}></div>
                     <ProfilePanel
                         className="w-[85%] max-w-[320px] h-full relative z-10 animate-in slide-in-from-right duration-200 bg-slate-900 border-l border-ide-border"
@@ -317,6 +317,16 @@ const MainLayout: React.FC = () => {
                             <option value="tr">Türkçe</option>
                         </select>
                         </div>
+
+                        {/* Tablet widths have neither the phone header nor the panel column */}
+                        <button
+                            onClick={() => setIsProfileOpen(true)}
+                            title={t.profileOpen}
+                            aria-label={t.profileOpen}
+                            className="lg:hidden text-slate-400 hover:text-white hover:bg-[#1e293b] rounded px-2 py-1 transition-colors"
+                        >
+                            <User size={14} />
+                        </button>
                     </div>
                 </div>
 
