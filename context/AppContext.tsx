@@ -1,12 +1,9 @@
-import React, { createContext, useContext, ReactNode } from 'react';
-import { Language, TranslationDictionary, ViewState, Quest } from '../types';
-import { TRANSLATIONS } from '../constants';
+import { createContext, useContext } from 'react';
+import { ViewState } from '../types';
 
 interface AppContextType {
     registerNavigate: (fn: (view: ViewState) => void) => void;
     registerRunTests: (fn: () => void) => void;
-    registerUpdateQuest: (fn: (questId: string, amount?: number) => void) => void;
-    triggerUpdateQuest: (questId: string, amount?: number) => void;
     isFeedbackOpen: boolean;
     setFeedbackOpen: (isOpen: boolean) => void;
 }

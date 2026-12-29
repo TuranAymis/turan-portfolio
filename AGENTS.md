@@ -1,6 +1,6 @@
 # turan-portfolio
 
-Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, deneyim, yetkinlikler, projeler, iletişim. TR/EN içerik, terminal/komut paleti/oyunlaştırma gibi etkileşimli öğeler. Canlı: https://www.turanaymis.com — Repo: https://github.com/TuranAymis/turan-portfolio
+Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, deneyim, yetkinlikler, projeler, iletişim. TR/EN içerik, terminal, komut paleti ve QA Lab gibi etkileşimli öğeler. Canlı: https://www.turanaymis.com — Repo: https://github.com/TuranAymis/turan-portfolio
 
 ## Stack
 - Dil/framework: React 19 + TypeScript 5.8, Vite 6, Tailwind CSS 3 (PostCSS), React Router 7 (BrowserRouter), react-helmet-async (SEO), lucide-react
@@ -17,11 +17,11 @@ Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, dene
 ## Yapı
 Kök dizinde düz yapı (`src/` yok):
 - `pages/` — Home, About, Experience, Skills, Projects, Contact sayfaları
-- `components/` — Terminal, CommandPalette, Sidebar, MainLayout, SEO, oyun/bug katmanları, `ui/`
-- `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game, Bug) ve ilgili hook'lar
+- `components/` — Terminal, CommandPalette, Sidebar, MainLayout, SEO, ProfilePanel (ad, CV, iletişim, sıfırlama), `ui/`
+- `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game) ve ilgili hook'lar
 - `data/content.ts` — TR/EN içerik verisi (metin değişiklikleri buradan)
-- `lab/` — QA Lab deneme mağazası, kural hesabı ve test koşucusu (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
-- `utils/` — iletişim formu ve test-suite işleyicileri
+- `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
+- `utils/` — iletişim formu ve test çıktısı metinleri
 - `public/` — favicon, og görseli, `resume.pdf` (CV), `sitemap.xml`, `robots.txt`, `_redirects`
 
 ## Konvansiyonlar

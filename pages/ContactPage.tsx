@@ -9,7 +9,7 @@ import SEO from '../components/SEO';
 
 const ContactPage: React.FC = () => {
   const { t } = useLocaleContext();
-  const { triggerAchievement, spawnToast } = useGame();
+  const { spawnToast } = useGame();
   const { addLog } = useTerminalContext();
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -23,7 +23,6 @@ const ContactPage: React.FC = () => {
       email: contactEmail,
       message: contactMessage,
       addLog: addLog,
-      triggerAchievement: triggerAchievement,
       spawnToast: spawnToast,
       t,
       onClearForm: () => {

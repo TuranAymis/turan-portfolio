@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT, SKILLS } from '../../data/content';
+import { RULE_IDS } from '../../lab/catalog';
+import { CHECK_IDS } from '../../lab/testRunner';
 
 const en = CONTENT.en;
 const tr = CONTENT.tr;
@@ -8,6 +10,16 @@ const tr = CONTENT.tr;
 describe('translations', () => {
   it('has the same keys in English and Turkish', () => {
     expect(Object.keys(tr.translations).sort()).toEqual(Object.keys(en.translations).sort());
+  });
+
+  it('names every store check and rule in both languages', () => {
+    for (const { translations } of [en, tr]) {
+      expect(Object.keys(translations.testChecks)).toEqual([...CHECK_IDS]);
+      expect(Object.keys(translations.testRules)).toEqual([...RULE_IDS]);
+      for (const label of [...Object.values(translations.testChecks), ...Object.values(translations.testRules)]) {
+        expect(label.trim()).not.toBe('');
+      }
+    }
   });
 
   it('has no empty translation values', () => {

@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { GameProvider } from '../context/GameContext';
 import { TerminalProvider } from '../context/TerminalContext';
-import { BugProvider } from '../context/BugContext';
 import { HelmetProvider } from 'react-helmet-async';
 import AppContext from '../context/AppContext';
 import { Language, ViewState } from '../types';
@@ -21,7 +20,6 @@ const GameProviderWrapper: React.FC<GameProviderWrapperProps> = ({ children }) =
     // References for Cross-Component Communication (Terminal <-> Layout)
     const navigateRef = useRef<(view: ViewState) => void>(() => {});
     const runTestsRef = useRef<() => void>(() => {});
-    const updateQuestRef = useRef<(questId: string, amount?: number) => void>(() => {});
 
     // Registration Functions
     const registerNavigate = (fn: (view: ViewState) => void) => {
@@ -30,14 +28,6 @@ const GameProviderWrapper: React.FC<GameProviderWrapperProps> = ({ children }) =
 
     const registerRunTests = (fn: () => void) => {
         runTestsRef.current = fn;
-    };
-
-    const registerUpdateQuest = (fn: (questId: string, amount?: number) => void) => {
-        updateQuestRef.current = fn;
-    };
-
-    const triggerUpdateQuest = (questId: string, amount?: number) => {
-        updateQuestRef.current(questId, amount);
     };
 
     // Callback Wrappers (consumed by TerminalProvider)
@@ -57,8 +47,6 @@ const GameProviderWrapper: React.FC<GameProviderWrapperProps> = ({ children }) =
                 <AppContext.Provider value={{
                     registerNavigate,
                     registerRunTests,
-                    registerUpdateQuest,
-                    triggerUpdateQuest,
                     isFeedbackOpen,
                     setFeedbackOpen
                 }}>
@@ -67,11 +55,8 @@ const GameProviderWrapper: React.FC<GameProviderWrapperProps> = ({ children }) =
                             language={'en'} // Handled by Terminal internal or update TerminalProvider
                             onNavigate={handleNavigate}
                             onRunTests={handleRunTests}
-                            updateQuest={triggerUpdateQuest}
                         >
-                            <BugProvider>
-                                {children}
-                            </BugProvider>
+                            {children}
                         </TerminalProvider>
                     </GameProvider>
                 </AppContext.Provider>

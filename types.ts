@@ -1,5 +1,6 @@
 
-import React from 'react';
+import type { RuleId } from './lab/catalog';
+import type { CheckId } from './lab/testRunner';
 
 export type SkillCategory = 'automation' | 'languages' | 'api' | 'devops' | 'tracking' | 'testing';
 
@@ -72,15 +73,11 @@ export interface TranslationDictionary {
   termHelpWhoami: string;
   termHelpClear: string;
   // Test Suite (run-tests)
-  testLLMJudgeRun: string;
-  testLLMJudgePass: string;
-  // System Commands Panel
-  cmdRunTestsDesc: string;
-  cmdGotoDesc: string;
-  cmdWhoamiDesc: string;
-  cmdHelpDesc: string;
-  // Hints
-  hints: string[];
+  testChecks: Record<CheckId, string>;
+  testsPassed: string;
+  testsFailed: string;
+  testsOutOfScope: string;
+  testRules: Record<RuleId, string>;
   // Sidebar
   workspaceTitle: string;
   portfolioProject: string;
@@ -91,19 +88,15 @@ export interface TranslationDictionary {
   openCmdPalette: string;
   cmdPalettePlaceholder: string;
   cmdPaletteHelp: string;
-  // Gamification
-  level: string;
-  activeQuest: string;
-  allComplete: string;
-  coverage: string;
-  badges: string;
-  sysCmds: string;
-  hintSys: string;
-  // Game Overlay
-  achUnlocked: string;
-  levelUp: string;
-  questComp: string;
-  clickDismiss: string;
+  // Profile Panel
+  profileTitle: string;
+  profileOpen: string;
+  profileClose: string;
+  profileNameLabel: string;
+  profileGuest: string;
+  profilePrivacy: string;
+  profileContact: string;
+  profileReset: string;
   // RPG Stats
   charSheet: string;
   stats: string;
@@ -140,15 +133,6 @@ export interface Skill {
   category: SkillCategory;
   icon: string;
   isMastered: boolean;
-}
-
-export interface Achievement {
-  id: string;
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  unlocked: boolean;
-  xpValue: number;
 }
 
 export interface ProjectDetail {
@@ -207,42 +191,6 @@ export enum ViewState {
   CONTACT = 'report_bug.form'
 }
 
-// --- BUG HUNT TYPES ---
-export type BugType = 'visual' | 'functional' | 'console' | 'security';
-export type BugDifficulty = 'easy' | 'medium' | 'hard';
-
-export interface Bug {
-  id: string;
-  type: BugType;
-  difficulty: BugDifficulty;
-  title: string;
-  description: string;
-  location: ViewState | 'global'; // Where it appears
-  isCaught: boolean;
-  xpReward: number;
-
-  // Positioning for Visual Bugs
-  top?: string;
-  left?: string;
-  style?: React.CSSProperties;
-
-  // Interaction
-  glitchEffect?: string; // CSS class for animation
-}
-
-// --- GAME TYPES ---
-
-export interface Quest {
-  id: string;
-  title: string;
-  description: string;
-  target: number;
-  current: number;
-  rewardXp: number;
-  isCompleted: boolean;
-  objectives?: string[]; // Optional sub-objectives
-}
-
 export interface FloatingText {
   id: number;
   x: number;
@@ -255,5 +203,5 @@ export interface ToastNotification {
   id: number;
   title: string;
   subtitle: string;
-  type: 'achievement' | 'level-up' | 'quest';
+  type: 'success' | 'info';
 }

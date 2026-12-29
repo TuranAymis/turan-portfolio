@@ -1,7 +1,8 @@
 // Data and identifiers shared by the QA Lab demo store, the rule judge and the test runner.
 // Everything here is an identifier or a number; display texts belong to the UI.
 
-export type RuleId = 'stock' | 'expiry' | 'minimum' | 'discount';
+export const RULE_IDS = ['stock', 'expiry', 'minimum', 'discount'] as const;
+export type RuleId = (typeof RULE_IDS)[number];
 
 export interface Product {
   id: string;

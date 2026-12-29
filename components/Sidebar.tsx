@@ -24,7 +24,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
-  const { setFeedbackOpen, triggerUpdateQuest } = useAppContext();
+  const { setFeedbackOpen } = useAppContext();
   const { t } = useLocaleContext();
 
   if (!t) {
@@ -111,9 +111,6 @@ const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
         <a
           href="/resume.pdf"
           download
-          onClick={(e) => {
-            triggerUpdateQuest('q5', 1);
-          }}
           className="w-full flex items-center gap-2 px-3 py-2 bg-blue-900/20 hover:bg-blue-900/40 text-blue-400 rounded text-xs transition-all border border-blue-500/50 hover:border-blue-400 hover:shadow-[0_0_15px_rgba(59,130,246,0.5)] group"
         >
           <Download size={12} className="group-hover:animate-bounce" />

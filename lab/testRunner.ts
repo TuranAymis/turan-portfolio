@@ -63,6 +63,8 @@ const CHECKS: readonly { id: CheckId; passes: (store: Store) => boolean }[] = [
   },
 ];
 
+export const CHECK_IDS: readonly CheckId[] = CHECKS.map(({ id }) => id);
+
 export function runStoreTests(store: Store): TestRun {
   const results = CHECKS.map(({ id, passes }): CheckResult => ({ id, status: passes(store) ? 'pass' : 'fail' }));
   const passed = results.filter((result) => result.status === 'pass').length;

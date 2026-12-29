@@ -86,7 +86,7 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
                 {log.level}
               </span>
             )}
-            <span className={log.level === 'COMMAND' ? 'text-slate-100' : 'text-slate-300'}>
+            <span className={`whitespace-pre-wrap ${log.level === 'COMMAND' ? 'text-slate-100' : 'text-slate-300'}`}>
               {log.message}
             </span>
           </div>

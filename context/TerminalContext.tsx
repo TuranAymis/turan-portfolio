@@ -27,17 +27,15 @@ interface TerminalProviderProps {
     language: Language;
     onNavigate: (view: ViewState) => void;
     onRunTests: () => void;
-    updateQuest?: (questId: string, amount?: number) => void;
 }
 
 export const TerminalProvider: React.FC<TerminalProviderProps> = ({
     children,
     language,
     onNavigate,
-    onRunTests,
-    updateQuest
+    onRunTests
 }) => {
-    const terminalState = useTerminal({ language, onNavigate, onRunTests, updateQuest });
+    const terminalState = useTerminal({ language, onNavigate, onRunTests });
 
     return (
         <TerminalContext.Provider value={{ ...terminalState, onNavigate, onRunTests }}>

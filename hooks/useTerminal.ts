@@ -8,10 +8,9 @@ interface UseTerminalProps {
   language: Language;
   onNavigate: (view: ViewState) => void;
   onRunTests: () => void;
-  updateQuest?: (questId: string, amount?: number) => void;
 }
 
-export const useTerminal = ({ onNavigate, onRunTests, updateQuest }: UseTerminalProps) => {
+export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
   // Use the active locale from context (the `language` prop is legacy / hard-coded).
   const { t, language } = useLocaleContext();
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -68,14 +67,8 @@ export const useTerminal = ({ onNavigate, onRunTests, updateQuest }: UseTerminal
         break;
       default:
         addLog(`Command not found: ${cmd}.`, 'ERROR');
-        return; // Don't trigger quest for invalid commands
     }
-
-    // Console Cowboy Quest: Trigger on any valid command
-    if (updateQuest) {
-      updateQuest('q3', 1);
-    }
-  }, [addLog, onNavigate, onRunTests, updateQuest, t]);
+  }, [addLog, onNavigate, onRunTests, t]);
 
   // Initial Load Logs (boot sequence runs once to avoid duplicates on language switch)
   const bootedRef = useRef(false);

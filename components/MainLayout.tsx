@@ -1,34 +1,29 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Terminal from './Terminal';
-import GamificationBar from './Gamification';
+import ProfilePanel from './ProfilePanel';
 import GameOverlay from './GameOverlay';
 import CommandPalette from './CommandPalette';
 import MatrixIntro from './MatrixIntro';
-import { useQuestSystem } from '../hooks/useQuestSystem';
-// import { useBugs } from '../hooks/useBugs'; // Replaced by BugContext
 import { useGame } from '../context/GameContext';
 import { useTerminalContext } from '../context/TerminalContext';
-import { useBugContext } from '../context/BugContext';
-import BugLayer from './BugLayer';
 import PerformanceMonitor from './PerformanceMonitor';
 import FeedbackModal from './FeedbackModal';
 import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { ViewState, type Language } from '../types';
-import { getQuests } from '../constants';
-import { handleRunTestSuite } from '../utils/testSuiteHandler';
+import { store } from '../lab/store';
+import { runStoreTests } from '../lab/testRunner';
+import { formatTestRun } from '../utils/testRunReport';
 import {
     Globe,
     Terminal as TermIcon,
     Code,
     AlertCircle,
     Menu,
-    Trophy,
-    Bug,
+    User,
     FolderGit2,
-    X,
     Command
 } from 'lucide-react';
 
@@ -77,7 +72,7 @@ function markIntroSeen(): void {
 }
 
 const MainLayout: React.FC = () => {
-    const { registerNavigate, registerRunTests, registerUpdateQuest } = useAppContext();
+    const { registerNavigate, registerRunTests } = useAppContext();
     const { language, setLanguage, t } = useLocaleContext();
     const location = useLocation();
     const navigate = useNavigate();
@@ -87,88 +82,20 @@ const MainLayout: React.FC = () => {
     const currentView = VIEW_PATH_MAP[currentPath] || ViewState.HOME;
 
     // --- STATE ---
-    const [visitedViews, setVisitedViews] = useState<Set<ViewState>>(new Set());
     // The boot animation plays on the first visit only; afterwards visitors go straight to the content.
     const [showIntro, setShowIntro] = useState(() => !hasSeenIntro());
     const [showCmdPalette, setShowCmdPalette] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isStatsOpen, setIsStatsOpen] = useState(false);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isTerminalOpen, setIsTerminalOpen] = useState(true);
 
     // Logic from Contexts
     const { addLog } = useTerminalContext();
-    const gameState = useGame();
-    // const bugs = useBugs(); // OLD HOOK REPLACED
-    const { setCurrentView: setBugView } = useBugContext();
+    const { updateProgress } = useGame();
 
-
-    // Sync View with BugContext
-    useEffect(() => {
-        setBugView(currentView);
-    }, [currentView, setBugView]);
-
-    // Initialize Quest System
-    const questSystem = useQuestSystem({
-        initialQuests: getQuests(language),
-        onQuestComplete: () => { },
-        onGainXp: (amount) => {
-            gameState.gainXp(amount, undefined, undefined, (newLevel) => {
-                gameState.spawnToast(`${t.levelUp} ${newLevel}`, '', 'level-up');
-                addLog(`LEVEL UP! You are now Level ${newLevel}`, 'SUCCESS');
-            });
-        },
-        onSpawnToast: gameState.spawnToast,
-        onLog: addLog,
-        t,
-    });
-
-    // Re-initialize quests when language changes
-    useEffect(() => {
-        const localizedQuests = getQuests(language);
-        questSystem.reinitializeQuests(localizedQuests);
-    }, [language, t]);
-
-    // Track Visited Views & Navigation Effects
     useEffect(() => {
         addLog(`Navigating to ./${currentView}`, 'INFO');
-
-        if (!visitedViews.has(currentView)) {
-            const newVisited = new Set(visitedViews);
-            newVisited.add(currentView);
-            setVisitedViews(newVisited);
-
-            const newCoverage = (newVisited.size / 6) * 100;
-            gameState.setCoverage(newCoverage);
-            gameState.gainXp(50);
-            questSystem.updateQuest('q1', 1); // Cypress Scout: Visit pages
-
-            if (newVisited.size === 6) {
-                gameState.triggerAchievement("Full Coverage", 500, addLog);
-            }
-        }
     }, [currentView]);
-
-    // Sync 'Grand Master' Quest with Achievements
-    const unlockedCount = gameState.unlockedAchievements.length;
-    useEffect(() => {
-        if (questSystem.activeQuest?.id === 'q4') {
-            // Check if current progress matches unlocked achievements
-            const discrepancy = unlockedCount - questSystem.activeQuest.current;
-            if (discrepancy > 0) {
-                questSystem.updateQuest('q4', discrepancy);
-            }
-        }
-    }, [unlockedCount, questSystem.activeQuest, questSystem.updateQuest]);
-
-    // Polyglot Tester Quest: Track language changes
-    const languageChangedRef = useRef(false);
-    useEffect(() => {
-        // Complete quest on first language change (from default 'en')
-        if (!languageChangedRef.current && language !== 'en') {
-            languageChangedRef.current = true;
-            questSystem.updateQuest('q4', 1); // Polyglot Tester quest
-        }
-    }, [language, questSystem.updateQuest]);
 
     // Handle Programmatic Navigation (from Terminal)
     const handleProgrammaticNavigate = (view: ViewState) => {
@@ -185,25 +112,19 @@ const MainLayout: React.FC = () => {
         navigate(path);
     };
 
-    // Main Test Handler
-    const handleRunTests = (e?: React.MouseEvent) => {
-        handleRunTestSuite(e, {
-            addLog: addLog,
-            spawnFloatText: gameState.spawnFloatText,
-            triggerAchievement: (title, xpReward) => gameState.triggerAchievement(title, xpReward, addLog),
-            t,
-            setIsTerminalOpen,
-            isTerminalOpen,
-        });
+    // Runs the demo store's real checks and shows the result in the terminal.
+    const handleRunTests = () => {
+        const run = runStoreTests(store);
+        setIsTerminalOpen(true);
+        formatTestRun(run, t).forEach(({ message, level }) => addLog(message, level));
+        updateProgress({ testResults: run.results });
     };
 
-    // Register Handlers for TerminalProvider
+    // No dependency list: the handlers must always see the current language.
     useEffect(() => {
         registerNavigate(handleProgrammaticNavigate);
-        registerRunTests(() => handleRunTests());
-        registerUpdateQuest(questSystem.updateQuest);
-    }, [navigate, questSystem.updateQuest]);
-
+        registerRunTests(handleRunTests);
+    });
 
     // Intro Timer
     useEffect(() => {
@@ -237,13 +158,8 @@ const MainLayout: React.FC = () => {
             {/* Intro Animation */}
             {showIntro && <MatrixIntro />}
 
-            {/* BUG HUNT OVERLAY FRAME (Global) */}
-            <BugLayer />
-
-            {/* GAME VISUAL LAYER */}
-            <GameOverlay
-                onToastClick={(id) => gameState.toasts.find(toast => toast.id === id)?.type === 'quest' ? setIsStatsOpen(true) : null}
-            />
+            {/* Toasts and floating texts */}
+            <GameOverlay />
             <FeedbackModal />
 
             {/* PERFORMANCE MONITORING (Headless) */}
@@ -280,11 +196,13 @@ const MainLayout: React.FC = () => {
                     >
                         <Command size={20} />
                     </button>
-                    <button onClick={() => setIsStatsOpen(true)} className="text-yellow-500 hover:text-yellow-400 relative">
-                        <Trophy size={20} />
-                        {questSystem.activeQuest && !questSystem.activeQuest.isCompleted && (
-                            <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                        )}
+                    <button
+                        onClick={() => setIsProfileOpen(true)}
+                        title={t.profileOpen}
+                        aria-label={t.profileOpen}
+                        className="text-slate-400 hover:text-white"
+                    >
+                        <User size={20} />
                     </button>
                 </div>
             </div>
@@ -300,14 +218,13 @@ const MainLayout: React.FC = () => {
                 </div>
             )}
 
-            {/* Mobile Stats Overlay */}
-            {isStatsOpen && (
+            {/* Mobile Profile Overlay */}
+            {isProfileOpen && (
                 <div className="fixed inset-0 z-50 md:hidden flex justify-end">
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsStatsOpen(false)}></div>
-                    <GamificationBar
-                        activeQuest={questSystem.activeQuest}
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsProfileOpen(false)}></div>
+                    <ProfilePanel
                         className="w-[85%] max-w-[320px] h-full relative z-10 animate-in slide-in-from-right duration-200 bg-slate-900 border-l border-ide-border"
-                        onClose={() => setIsStatsOpen(false)}
+                        onClose={() => setIsProfileOpen(false)}
                     />
                 </div>
             )}
@@ -389,11 +306,9 @@ const MainLayout: React.FC = () => {
                 />
             </div>
 
-            {/* Desktop Gamification Sidebar (HUD) */}
+            {/* Desktop Profile Panel */}
             <div className="hidden lg:block w-72 shrink-0">
-                {/* Gamification Bar */}
-                <GamificationBar
-                    activeQuest={questSystem.activeQuest}
+                <ProfilePanel
                     className="h-full border-r border-[#1e293b]"
                 />
             </div>
