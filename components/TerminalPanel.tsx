@@ -91,13 +91,17 @@ const TerminalPanel: React.FC<{ panel: TerminalPanelState }> = ({ panel }) => {
       {panel.type === 'source' ? (
         <RuleSource key={panel.rule} rule={panel.rule} />
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {panel.choices.map((choice) => (
-            <button key={choice} type="button" onClick={() => handleCommand(choice)} className={TERMINAL_BUTTON}>
-              {choice}
-            </button>
-          ))}
-        </div>
+        <>
+          {/* On a phone the same line in the log is scrolled out of view. */}
+          <p data-testid="terminal-notice" className="break-words text-amber-200">{panel.notice}</p>
+          <div className="flex flex-wrap gap-2">
+            {panel.choices.map((choice) => (
+              <button key={choice} type="button" onClick={() => handleCommand(choice)} className={TERMINAL_BUTTON}>
+                {choice}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

@@ -35,10 +35,11 @@ describe.each([['English', en], ['Turkish', tr]] as const)('every command in %s'
       const command = input.split(' ')[0]!;
       const result = run(input, {}, t);
       expect(result.lines[0]).toEqual({ message: unknown.replace('{value}', 'foo'), level: 'WARN' });
-      expect(result.effect).toEqual({ type: 'offer', choices: choices.map((choice) => `${command} ${choice}`) });
+      expect(result.effect).toEqual({ type: 'offer', notice: result.lines[0]!.message, choices: choices.map((choice) => `${command} ${choice}`) });
       const bare = run(command, {}, t);
       expect(bare.lines).toEqual([{ message: `${t.termUsage}: ${command} <${choices.join(' | ')}>`, level: 'WARN' }]);
-      expect(bare.effect).toEqual(result.effect);
+      expect(bare.effect).toEqual({ ...result.effect, notice: bare.lines[0]!.message });
+      expect(text('help', {}, t)).toContain(`${command} <${t.termWords[command as 'inspect' | 'goto']}>`);
     }
   });
 });

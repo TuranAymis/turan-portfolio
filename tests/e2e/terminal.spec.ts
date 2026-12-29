@@ -56,7 +56,11 @@ for (const [language, t] of [['en', en], ['tr', tr]] as const) {
     await expect(output(page).filter({ hasText: t.termNotLive.not_published })).toBeVisible();
 
     await type(page, 'inspect foo');
-    await expect(output(page).filter({ hasText: t.termUnknownBug.replace('{value}', 'foo') })).toBeAttached();
+    await expect(page.getByTestId('terminal-notice')).toHaveText(t.termUnknownBug.replace('{value}', 'foo'));
+    await expect(page.getByTestId('terminal-notice')).toBeInViewport({ ratio: 1 });
+    await type(page, 'goto foo');
+    await expect(page.getByTestId('terminal-notice')).toHaveText(t.termUnknownPage.replace('{value}', 'foo'));
+    await expect(page.getByTestId('terminal-notice')).toBeInViewport({ ratio: 1 });
     await type(page, 'inspect');
     await expect(output(page).filter({ hasText: `${t.termUsage}: inspect <stock | expiry | minimum | discount>` })).toHaveCount(2);
 
@@ -151,10 +155,15 @@ for (const character of ['dev', 'lead', 'hr']) {
 test('the palette lists the commands in the current language', async ({ page }) => {
   await open(page, '/about');
   await page.locator('select:visible').first().selectOption('tr');
+  await page.locator('button:has(svg.lucide-circle-minus)').click();
+  await expect(prompt(page)).toHaveCount(0);
   await page.keyboard.press('Control+k');
   const search = page.getByPlaceholder(tr.cmdPalettePlaceholder);
   await search.fill('kod');
   await page.keyboard.press('Enter');
+  // Opening the terminal for a panel must not put the focus into the prompt.
+  await expect(page.getByTestId('terminal-notice')).toBeInViewport();
+  await expect(prompt(page)).not.toBeFocused();
   await page.getByRole('button', { name: 'inspect stock', exact: true }).click();
   await expect(source(page)).toBeVisible();
 

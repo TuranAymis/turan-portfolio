@@ -36,11 +36,10 @@ const PAGES = {
 } as const;
 export const PAGE_IDS = Object.keys(PAGES) as (keyof typeof PAGES)[];
 
-const HELP_NAMES: Partial<Record<CommandId, string>> = {
-  'run-tests': 'run-tests (test)',
-  inspect: 'inspect <bug>',
-  goto: 'goto <page>',
-};
+function helpName(id: CommandId, t: TranslationDictionary): string {
+  if (id === 'run-tests') return 'run-tests (test)';
+  return id === 'inspect' || id === 'goto' ? `${id} <${t.termWords[id]}>` : id;
+}
 
 export type OutputLine = Pick<LogEntry, 'message' | 'level'>;
 
@@ -51,7 +50,7 @@ export type CommandEffect =
   | { type: 'open-report' }
   | { type: 'show-source'; rule: RuleId }
   /** The command needs one more word; every choice is a complete command. */
-  | { type: 'offer'; choices: string[] };
+  | { type: 'offer'; notice: string; choices: string[] };
 
 export interface CommandResult {
   lines: OutputLine[];
@@ -96,12 +95,11 @@ function decideLive(decision: 'rollback' | 'hotfix', progress: Progress, t: Tran
 /** A command that needs one word out of a list: says what is wrong and offers the list. */
 function offer(command: 'inspect' | 'goto', word: string | undefined, choices: readonly string[], t: TranslationDictionary): CommandResult {
   const unknown = command === 'inspect' ? t.termUnknownBug : t.termUnknownPage;
+  const usage = `${t.termUsage}: ${command} <${choices.join(' | ')}>`;
+  const notice = word ? fill(unknown, word) : usage;
   return {
-    lines: [
-      ...(word ? [warn(fill(unknown, word))] : []),
-      warn(`${t.termUsage}: ${command} <${choices.join(' | ')}>`),
-    ],
-    effect: { type: 'offer', choices: choices.map((choice) => `${command} ${choice}`) },
+    lines: (word ? [notice, usage] : [usage]).map(warn),
+    effect: { type: 'offer', notice, choices: choices.map((choice) => `${command} ${choice}`) },
   };
 }
 
@@ -124,7 +122,7 @@ export function runCommand(input: string, progress: Progress, t: TranslationDict
       return {
         lines: [
           info(t.termHelpIntro),
-          ...COMMAND_IDS.map((id) => info(`  ${(HELP_NAMES[id] ?? id).padEnd(16)} - ${t.commandHelp[id]}`)),
+          ...COMMAND_IDS.map((id) => info(`  ${helpName(id, t).padEnd(16)} - ${t.commandHelp[id]}`)),
         ],
       };
     case 'clear':

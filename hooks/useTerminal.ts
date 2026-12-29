@@ -14,7 +14,7 @@ interface UseTerminalProps {
 }
 
 /** What the terminal shows under the log until the next command. */
-export type TerminalPanelState = { type: 'source'; rule: RuleId } | { type: 'offer'; choices: string[] };
+export type TerminalPanelState = { type: 'source'; rule: RuleId } | { type: 'offer'; notice: string; choices: string[] };
 
 export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
   // Use the active locale from context (the `language` prop is legacy / hard-coded).
@@ -55,7 +55,7 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
         setPanel({ type: 'source', rule: effect.rule });
         break;
       case 'offer':
-        setPanel({ type: 'offer', choices: effect.choices });
+        setPanel({ type: 'offer', notice: effect.notice, choices: effect.choices });
         break;
     }
   }, [addLog, onNavigate, onRunTests, progress, t, updateProgress]);

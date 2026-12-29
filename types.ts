@@ -83,6 +83,7 @@ export interface TranslationDictionary {
   termUnknownBug: string;
   termUnknownPage: string;
   termUsage: string;
+  termWords: Record<'inspect' | 'goto', string>;
   termRulesHint: string;
   termReportOpened: string;
   termNotLive: Record<NotLiveReason, string>;

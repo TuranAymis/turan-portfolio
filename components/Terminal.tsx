@@ -123,7 +123,7 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className="bg-transparent border-none outline-none flex-1 text-slate-100 placeholder-slate-600 min-w-0 text-base md:text-xs"
-            autoFocus
+            autoFocus={!panel}
             placeholder={t.termPlaceholder}
             spellCheck={false}
             autoComplete="off"

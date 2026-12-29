@@ -125,6 +125,7 @@ export const CONTENT: Record<string, ContentData> = {
             termUnknownBug: 'Bug not found: {value}.',
             termUnknownPage: 'Page not found: {value}.',
             termUsage: 'Usage',
+            termWords: { inspect: 'bug', goto: 'page' },
             termRulesHint: "To see the code of a rule: inspect <bug>",
             termReportOpened: 'The report is open on the QA Lab page.',
             termNotLive: {
@@ -693,6 +694,7 @@ export const CONTENT: Record<string, ContentData> = {
             termUnknownBug: 'Hata bulunamadı: {value}.',
             termUnknownPage: 'Sayfa bulunamadı: {value}.',
             termUsage: 'Kullanım',
+            termWords: { inspect: 'hata', goto: 'sayfa' },
             termRulesHint: 'Bir kuralın kodunu görmek için: inspect <hata>',
             termReportOpened: 'Rapor QA Lab sayfasında açık.',
             termNotLive: {
