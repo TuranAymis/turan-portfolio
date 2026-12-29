@@ -166,6 +166,19 @@ describe('test runner', () => {
     expect(statuses({ ...storeRules, [rule]: fixedRules[rule] })).toEqual({ ...before, [checkId]: 'pass' });
   });
 
+  it('fails the first three checks when the store breaks what they cover', () => {
+    const rejectsEverything = statuses({ ...fixedRules, canAddProduct: () => false, isCouponUsable: () => false });
+    expect(rejectsEverything).toMatchObject({ in_stock_product_added: 'fail', valid_coupon_accepted: 'fail' });
+
+    const wrongTotals = runStoreTests({
+      ...fixedStore,
+      getTotals: (items, coupon) => ({ ...fixedStore.getTotals(items, coupon), total: 0 }),
+    });
+    expect(wrongTotals.results.filter((result) => result.status === 'fail')).toEqual([
+      { id: 'total_without_coupon', status: 'fail' },
+    ]);
+  });
+
   it('does not notice a corrected discount', () => {
     const corrected = { ...storeRules, calculateDiscount: fixedRules.calculateDiscount };
     expect(statuses(corrected)).toEqual(statuses(storeRules));
