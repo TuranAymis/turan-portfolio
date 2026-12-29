@@ -11,9 +11,35 @@ import { CHECK_IDS } from '../../lab/testRunner';
 const en = CONTENT.en;
 const tr = CONTENT.tr;
 
+/** Every text with its full path, for example `labRules.stock`. */
+const collectTexts = (value: unknown, path = ''): [string, string][] =>
+  typeof value === 'object' && value !== null
+    ? Object.entries(value).flatMap(([key, child]) => collectTexts(child, path ? `${path}.${key}` : key))
+    : [[path, String(value)]];
+
+const enTexts = new Map(collectTexts(en.translations));
+const trTexts = new Map(collectTexts(tr.translations));
+
+/** Names, abbreviations and terms that are written the same way in Turkish. */
+const SAME_IN_BOTH = new Set([
+  'Agile / Scrum', 'qa_lab', 'QA Lab', 'Rollback', 'Hotfix', 'Mouse',
+  'DEV', 'QA', 'PM', 'PO', 'CTO', 'FE', 'BE', 'FS', 'DevOps', 'Business', 'Data',
+  'Tech Lead', 'Team Lead', 'QA Lead', 'Engineering Manager', 'Scrum Master',
+]);
+
 describe('translations', () => {
-  it('has the same keys in English and Turkish', () => {
-    expect(Object.keys(tr.translations).sort()).toEqual(Object.keys(en.translations).sort());
+  it('has the same keys in English and Turkish, at every depth', () => {
+    expect([...trTexts.keys()].sort()).toEqual([...enTexts.keys()].sort());
+  });
+
+  it('keeps the same placeholders in both languages', () => {
+    const placeholders = (text: string | undefined) => (text?.match(/\{\w+\}/g) ?? []).sort();
+    for (const [path, text] of enTexts) expect(placeholders(trTexts.get(path)), path).toEqual(placeholders(text));
+  });
+
+  it('leaves no English text in Turkish', () => {
+    const same = [...enTexts].filter(([path, text]) => trTexts.get(path) === text).map(([, text]) => text);
+    expect(same.filter((text) => !SAME_IN_BOTH.has(text))).toEqual([]);
   });
 
   it('names every store check and rule in both languages', () => {
@@ -92,12 +118,8 @@ describe('translations', () => {
   });
 
   it('has no empty translation values', () => {
-    for (const [lang, data] of Object.entries(CONTENT)) {
-      for (const [key, value] of Object.entries(data.translations)) {
-        if (typeof value === 'string') {
-          expect(value.trim(), `${lang}.${key}`).not.toBe('');
-        }
-      }
+    for (const texts of [enTexts, trTexts]) {
+      for (const [path, text] of texts) expect(text.trim(), path).not.toBe('');
     }
   });
 

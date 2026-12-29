@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Terminal from './Terminal';
@@ -10,8 +10,10 @@ import { useGame } from '../context/GameContext';
 import { useTerminalContext } from '../context/TerminalContext';
 import PerformanceMonitor from './PerformanceMonitor';
 import FeedbackModal from './FeedbackModal';
+import { TRANSLATIONS } from '../constants';
 import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { ViewState, type Language } from '../types';
 import { store } from '../lab/store';
 import { runStoreTests } from '../lab/testRunner';
@@ -75,7 +77,7 @@ function markIntroSeen(): void {
 }
 
 const MainLayout: React.FC = () => {
-    const { registerNavigate, registerRunTests } = useAppContext();
+    const { registerNavigate, registerRunTests, isFeedbackOpen } = useAppContext();
     const { language, setLanguage, t } = useLocaleContext();
     const location = useLocation();
     const navigate = useNavigate();
@@ -92,43 +94,17 @@ const MainLayout: React.FC = () => {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isTerminalOpen, setIsTerminalOpen] = useState(true);
 
-    const profileButtonRef = useRef<HTMLButtonElement>(null);
-    const closeProfile = () => {
-        setIsProfileOpen(false);
-        profileButtonRef.current?.focus();
-    };
-
-    // Escape closes the phone panel wherever the focus is.
-    useEffect(() => {
-        if (!isProfileOpen) return;
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') closeProfile();
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isProfileOpen]);
-
-    // Tab goes round inside the phone panel instead of reaching the covered page.
-    const keepFocusInside = (e: React.KeyboardEvent<HTMLElement>) => {
-        if (e.key !== 'Tab') return;
-        const items = e.currentTarget.querySelectorAll<HTMLElement>('button, a[href], input, select');
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first?.focus();
-        } else if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last?.focus();
-        }
-    };
+    const closeMenu = () => setIsMobileMenuOpen(false);
+    const closeProfile = () => setIsProfileOpen(false);
+    const menuRef = useDialogFocus<HTMLDivElement>(isMobileMenuOpen, closeMenu);
+    const profileRef = useDialogFocus<HTMLDivElement>(isProfileOpen, closeProfile);
 
     // Logic from Contexts
     const { addLog, handleCommand } = useTerminalContext();
     const { updateProgress } = useGame();
 
     useEffect(() => {
-        addLog(`Navigating to ./${currentView}`, 'INFO');
+        addLog((lang) => TRANSLATIONS[lang].termNavigating.replace('{value}', currentView), 'INFO');
     }, [currentView]);
 
     // Handle Programmatic Navigation (from Terminal)
@@ -183,13 +159,17 @@ const MainLayout: React.FC = () => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
-                setIsProfileOpen(false); // the palette replaces the phone panel
+                // The palette would open under the feedback form and take the keyboard; closing the form is the visitor's choice.
+                if (isFeedbackOpen) return;
+                // The palette replaces the phone panel and the phone menu.
+                setIsProfileOpen(false);
+                setIsMobileMenuOpen(false);
                 setShowCmdPalette(prev => !prev);
             }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
+    }, [isFeedbackOpen]);
 
     if (showIntro) {
         return <MatrixIntro />;
@@ -211,7 +191,12 @@ const MainLayout: React.FC = () => {
             {/* Mobile Header Bar */}
             <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-[#0f172a] border-b border-ide-border z-30 flex items-center justify-between px-4">
                 <div className="flex items-center gap-3">
-                    <button onClick={() => setIsMobileMenuOpen(true)} className="text-slate-400 hover:text-white">
+                    <button
+                        onClick={() => setIsMobileMenuOpen(true)}
+                        title={t.menuOpen}
+                        aria-label={t.menuOpen}
+                        className="text-slate-400 hover:text-white"
+                    >
                         <Menu size={24} />
                     </button>
                     <span className="font-bold text-sm tracking-tight text-white">{t.workspaceTitle}</span>
@@ -222,7 +207,7 @@ const MainLayout: React.FC = () => {
                     <div className="flex items-center gap-1">
                         <Globe size={14} className="text-slate-500" />
                         <select
-                            aria-label="Language"
+                            aria-label={t.languageLabel}
                             value={language}
                             onChange={(e) => setLanguage(e.target.value as Language)}
                             className="bg-slate-800 text-slate-300 text-xs border border-slate-700 rounded px-1.5 py-0.5 outline-none focus:border-blue-500"
@@ -240,7 +225,6 @@ const MainLayout: React.FC = () => {
                         <Command size={20} />
                     </button>
                     <button
-                        ref={profileButtonRef}
                         onClick={() => setIsProfileOpen(true)}
                         title={t.profileOpen}
                         aria-label={t.profileOpen}
@@ -253,21 +237,24 @@ const MainLayout: React.FC = () => {
 
             {/* Mobile Sidebar Overlay */}
             {isMobileMenuOpen && (
-                <div className="fixed inset-0 z-50 md:hidden flex">
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}></div>
+                <div
+                    ref={menuRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={t.workspaceTitle}
+                    className="fixed inset-0 z-50 md:hidden flex"
+                >
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeMenu}></div>
                     <Sidebar
                         className="w-[80%] max-w-[300px] h-full relative z-10 shadow-2xl animate-in slide-in-from-left duration-200"
-                        onClose={() => setIsMobileMenuOpen(false)}
+                        onClose={closeMenu}
                     />
                 </div>
             )}
 
-            {/* Mobile Profile Overlay */}
+            {/* Profile Overlay (phone and tablet; from lg on the panel is a column) */}
             {isProfileOpen && (
-                <div
-                    className="fixed inset-0 z-50 md:hidden flex justify-end"
-                    onKeyDown={keepFocusInside}
-                >
+                <div ref={profileRef} className="fixed inset-0 z-50 lg:hidden flex justify-end">
                     <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeProfile}></div>
                     <ProfilePanel
                         className="w-[85%] max-w-[320px] h-full relative z-10 animate-in slide-in-from-right duration-200 bg-slate-900 border-l border-ide-border"
@@ -324,6 +311,7 @@ const MainLayout: React.FC = () => {
                         <div className="flex items-center gap-1">
                             <Globe size={14} className="text-slate-500 mr-1" />
                         <select
+                            aria-label={t.languageLabel}
                             value={language}
                             onChange={(e) => setLanguage(e.target.value as any)}
                             className="bg-slate-800 text-slate-300 text-xs border border-slate-700 rounded px-2 py-0.5 outline-none focus:border-blue-500"
@@ -332,6 +320,16 @@ const MainLayout: React.FC = () => {
                             <option value="tr">Türkçe</option>
                         </select>
                         </div>
+
+                        {/* Tablet widths have neither the phone header nor the panel column */}
+                        <button
+                            onClick={() => setIsProfileOpen(true)}
+                            title={t.profileOpen}
+                            aria-label={t.profileOpen}
+                            className="lg:hidden text-slate-400 hover:text-white hover:bg-[#1e293b] rounded px-2 py-1 transition-colors"
+                        >
+                            <User size={14} />
+                        </button>
                     </div>
                 </div>
 

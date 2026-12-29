@@ -7,6 +7,8 @@ interface GameContextType {
     progress: Progress;
     updateProgress: (changes: Partial<Progress>) => void;
     resetProgress: () => void;
+    /** Changes on every reset: a `key` for what a page keeps on screen but does not save. */
+    resetCount: number;
     floatingTexts: FloatingText[];
     toasts: ToastNotification[];
     spawnFloatText: (text: string, x: number, y: number, color?: string) => void;

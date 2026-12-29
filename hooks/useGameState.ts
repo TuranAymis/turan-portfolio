@@ -8,6 +8,7 @@ const getStorage = () => window.localStorage;
 export const useGameState = () => {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(getStorage));
   const progressRef = useRef(progress);
+  const [resetCount, setResetCount] = useState(0);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
 
@@ -26,6 +27,7 @@ export const useGameState = () => {
     clearProgress(getStorage);
     progressRef.current = EMPTY_PROGRESS;
     setProgress(EMPTY_PROGRESS);
+    setResetCount((count) => count + 1);
   }, []);
 
   const spawnFloatText = useCallback((text: string, x: number, y: number, color = 'text-white') => {
@@ -52,6 +54,7 @@ export const useGameState = () => {
     progress,
     updateProgress,
     resetProgress,
+    resetCount,
     floatingTexts,
     toasts,
     spawnFloatText,

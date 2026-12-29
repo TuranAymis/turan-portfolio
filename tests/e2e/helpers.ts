@@ -4,7 +4,10 @@ import { expect, type Page } from '@playwright/test';
 export function trackErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(`${msg.text()} (${msg.location().url})`);
+    if (msg.type() !== 'error') return;
+    // Many browsers at once can run Windows out of sockets; that is the machine, not the page.
+    if (msg.text().includes('ERR_NO_BUFFER_SPACE') && /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(msg.location().url)) return;
+    errors.push(`${msg.text()} (${msg.location().url})`);
   });
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
   return errors;

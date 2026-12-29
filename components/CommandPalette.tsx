@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ViewState } from '../types';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useLocaleContext } from '../context/LocaleContext';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { COMMAND_IDS, normalizeText } from '../utils/terminalCommands';
 import type { CommandId } from '../utils/terminalCommands';
 import { Search, Play, Terminal as TermIcon, Code, FlaskConical, FolderGit2 } from 'lucide-react';
@@ -21,6 +22,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onComm
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const dialogRef = useDialogFocus<HTMLDivElement>(isOpen, onClose);
 
   const openPage = (view: ViewState) => () => { onNavigate(view); onClose(); };
 
@@ -69,9 +71,6 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onComm
     } else if (e.key === 'Enter') {
       e.preventDefault();
       filteredCommands[selectedIndex]?.action();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
     }
   };
 
@@ -81,13 +80,17 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onComm
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.cmdPaletteTitle}
         className="bg-slate-900 w-[90%] md:w-[500px] rounded-lg border border-slate-700 shadow-2xl p-2 animate-in fade-in slide-in-from-top-4"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-700 mb-2 text-slate-400">
           <Search size={16} />
           <input
-            autoFocus
+            aria-label={t.cmdPalettePlaceholder}
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
