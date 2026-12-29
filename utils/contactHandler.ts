@@ -1,6 +1,9 @@
 import { LogEntry, ToastNotification } from '../types';
 import { TranslationDictionary } from '../types';
 
+/** Every message a visitor sends from the site goes here. */
+export const CONTACT_EMAIL = 'aymis.dev@gmail.com';
+
 interface ContactHandlerProps {
   name: string;
   email: string;
@@ -23,7 +26,7 @@ export const handleContactSubmit = (e: React.FormEvent, props: ContactHandlerPro
   // 2. Prepare Mailto Link
   const subject = `[QA Portfolio] Transmission from ${name}`;
   const body = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-  const mailtoLink = `mailto:aymis.dev@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailtoLink = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
   // 3. Open Email Client
   window.location.href = mailtoLink;

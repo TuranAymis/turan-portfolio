@@ -2,7 +2,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT, SKILLS } from '../../data/content';
 import { PRODUCTS, RULE_IDS } from '../../lab/catalog';
-import { DECISIONS, LEAD_DECISIONS } from '../../lab/progress';
+import { DECISIONS, LEAD_DECISIONS, SEVERITIES } from '../../lab/progress';
+import { PICK_FIELDS } from '../../lab/release';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
 import { TASK_IDS } from '../../lab/tasks';
 import { CHECK_IDS } from '../../lab/testRunner';
@@ -35,6 +36,10 @@ describe('translations', () => {
         [t.subRoleHints, subRoles],
         [t.tasks, TASK_IDS],
         [t.decisions, new Set([...DECISIONS, ...LEAD_DECISIONS])],
+        [t.outcomes, new Set([...DECISIONS, ...LEAD_DECISIONS])],
+        [t.leadOptions, LEAD_DECISIONS],
+        [t.severities, SEVERITIES],
+        [t.decisionPicks, Object.keys(PICK_FIELDS)],
       ] as const) {
         expect(Object.keys(labels).sort()).toEqual([...ids].sort());
         for (const label of Object.values(labels)) expect(label.trim()).not.toBe('');
@@ -52,6 +57,37 @@ describe('translations', () => {
         expect(Object.keys(labels)).toEqual([...ids]);
         for (const label of Object.values(labels)) expect(label.trim()).not.toBe('');
       }
+    }
+  });
+
+  it('asks every role the question written in the spec, in both languages', () => {
+    const spec = readFileSync('docs/specs/001-qa-lab.md', 'utf-8');
+    const questions = Object.entries(tr.translations.decisionQuestions);
+    expect(questions).toHaveLength(6);
+    for (const [role, question] of questions) expect(spec, role).toContain(question);
+    expect(en.translations.decisionQuestions).toEqual({
+      qa: 'Would you approve the release with this evidence?',
+      dev: 'Which bug would you fix first?',
+      analyst: 'Which broken rule stops the release?',
+      po: 'Which one hurts users the most?',
+      pm: 'Do you keep the date, or wait for the fix?',
+      lead: 'Rollback, hotfix or keep it live?',
+    });
+  });
+
+  it('tells what a decision leads to without judging it', () => {
+    const judging = /doğru|yanlış|hatalı karar|\b(right|wrong|correct|incorrect|mistake|should have|Turan)\b/i;
+    for (const { translations: t } of [en, tr]) {
+      const texts = [
+        ...Object.values(t.outcomes),
+        ...Object.values(t.missedReleased),
+        ...Object.values(t.missedStopped),
+        t.liveNews,
+        t.liveNewsQuestion,
+      ];
+      for (const text of texts) expect(text).not.toMatch(judging);
+      expect(t.missedReleased.other).toContain('{count}');
+      expect(t.missedStopped.other).toContain('{count}');
     }
   });
 

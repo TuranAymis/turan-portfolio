@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { open, trackErrors } from './helpers';
 
 const main = (page: Page) => page.locator('#main-scroll');
-const button = (page: Page, name: string | RegExp) => main(page).getByRole('button', { name });
+const button = (page: Page, name: string | RegExp, exact = false) => main(page).getByRole('button', { name, exact });
 const add = (page: Page, product: string) => button(page, `Add to cart: ${product}`).click();
 const remove = (page: Page, product: string) => button(page, `Remove: ${product}`).click();
 const total = (page: Page) => main(page).getByTestId('lab-total');
@@ -12,7 +12,7 @@ const findings = (page: Page) => main(page).locator('[data-finding]');
 
 async function report(page: Page, rule: string) {
   await main(page).getByRole('radio', { name: rule }).check();
-  await button(page, 'Report').click();
+  await button(page, 'Report', true).click();
 }
 
 /** The panel is always on screen on desktop; on a phone it opens from the top button. */
@@ -94,10 +94,10 @@ test('all four bugs are created, reported and kept after a refresh', async ({ pa
 
 test('a wrong report and a repeated report do not change the findings', async ({ page }) => {
   await open(page, '/qa-lab');
-  await expect(button(page, 'Report')).toBeDisabled();
+  await expect(button(page, 'Report', true)).toBeDisabled();
   await add(page, 'Mouse');
   await report(page, 'stock check');
-  await button(page, 'Report').click();
+  await button(page, 'Report', true).click();
   await expect(status(page)).toHaveText('Already in the report: stock check');
   await expect(findings(page)).toHaveCount(1);
 
@@ -140,7 +140,7 @@ test('a hint points only to a bug that is not found yet', async ({ page }) => {
 test('a bug is found and reported with the keyboard only', async ({ page }) => {
   await open(page, '/qa-lab');
   const tabTo = async (name: string | RegExp, role: 'button' | 'radio' = 'button') => {
-    const target = main(page).getByRole(role, { name });
+    const target = main(page).getByRole(role, { name, exact: name === 'Report' });
     for (let i = 0; i < 40; i++) {
       if (await target.evaluate((element) => element === document.activeElement)) break;
       await page.keyboard.press('Tab');
@@ -192,6 +192,13 @@ test('the page fits a 360 px phone in Turkish, with a full cart and all findings
   await button(page, /YENIYIL10/).click();
   await button(page, 'Testleri Çalıştır').click();
   await expect(findings(page)).toHaveCount(4);
+  await main(page).getByRole('textbox', { name: 'Neden (isteğe bağlı)' }).fill('ş'.repeat(300));
+  for (const select of await main(page).getByRole('combobox', { name: /^Önem/ }).all()) await select.selectOption('critical');
+  await button(page, 'Yayınla').click();
+  await expect(main(page).getByTestId('lab-live-news')).toBeVisible();
+  await button(page, 'Raporu gör').click();
+  await expect(main(page).getByTestId('lab-report')).toContainText('ş'.repeat(300));
+  await expect(main(page).getByText('e-postada kısa hali var')).toBeVisible();
   expect(await main(page).evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
 });
 

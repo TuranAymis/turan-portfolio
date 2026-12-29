@@ -10,6 +10,7 @@ import type { CheckResult } from './testRunner';
 export const PROGRESS_KEY = 'qa-lab-progress';
 export const PROGRESS_VERSION = 1;
 export const NAME_MAX_LENGTH = 40;
+export const REASON_MAX_LENGTH = 300;
 
 export const SEVERITIES = ['critical', 'medium', 'low'] as const;
 export type Severity = (typeof SEVERITIES)[number];
@@ -55,12 +56,18 @@ export interface Progress {
   decision: Decision | null;
   /** The Lead scenario has its own release, so its decision never touches the visitor's own one. */
   leadDecision: LeadDecision | null;
+  /** The finding a DEV would fix first. */
+  fixFirst: RuleId | null;
+  /** The finding an analyst would stop the release for. */
+  releaseBlocker: RuleId | null;
   /** The finding a PO picks as the most harmful one. */
   mostHarmful: RuleId | null;
   /** The finding a PM wants fixed before the release. */
   mustFix: RuleId | null;
   steps: Step[];
   reason: string;
+  /** Kept apart from `reason` for the same reason as `leadDecision`. */
+  leadReason: string;
 }
 
 export const EMPTY_PROGRESS: Progress = {
@@ -73,17 +80,22 @@ export const EMPTY_PROGRESS: Progress = {
   testResults: null,
   decision: null,
   leadDecision: null,
+  fixFirst: null,
+  releaseBlocker: null,
   mostHarmful: null,
   mustFix: null,
   steps: [],
   reason: '',
+  leadReason: '',
 };
 
 /** Reading `window.localStorage` can itself throw, so storage is passed as a getter. */
 export type StorageGetter = () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** Counts characters, not UTF-16 units, so an emoji is never cut in half. */
-export const limitName = (name: string) => Array.from(name).slice(0, NAME_MAX_LENGTH).join('');
+const limitText = (text: string, max: number) => Array.from(text).slice(0, max).join('');
+export const limitName = (name: string) => limitText(name, NAME_MAX_LENGTH);
+export const limitReason = (reason: string) => limitText(reason, REASON_MAX_LENGTH);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -145,10 +157,13 @@ function readProgress(record: Record<string, unknown>): Progress {
     testResults: readTestResults(record['testResults']),
     decision: oneOf(DECISIONS, record['decision']),
     leadDecision: oneOf(LEAD_DECISIONS, record['leadDecision']),
+    fixFirst: oneOf(RULE_IDS, record['fixFirst']),
+    releaseBlocker: oneOf(RULE_IDS, record['releaseBlocker']),
     mostHarmful: oneOf(RULE_IDS, record['mostHarmful']),
     mustFix: oneOf(RULE_IDS, record['mustFix']),
     steps: listOf(STEPS, record['steps']),
-    reason: asText(record['reason']),
+    reason: limitReason(asText(record['reason'])),
+    leadReason: limitReason(asText(record['leadReason'])),
   };
 }
 

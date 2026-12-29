@@ -5,6 +5,7 @@ import {
   PROGRESS_VERSION,
   clearProgress,
   limitName,
+  limitReason,
   loadProgress,
   saveProgress,
 } from '../../lab/progress';
@@ -39,10 +40,13 @@ const FULL: Progress = {
   testResults: runStoreTests(store).results,
   decision: 'stop',
   leadDecision: 'keep_live',
+  fixFirst: 'minimum',
+  releaseBlocker: 'discount',
   mostHarmful: 'stock',
   mustFix: 'expiry',
   steps: ['root_cause_shown', 'report_seen'],
   reason: 'Sold-out product can be bought.',
+  leadReason: 'Too many refund requests.',
 };
 
 describe('saved progress', () => {
@@ -89,10 +93,13 @@ describe('saved progress', () => {
         triedRole: 'hr',
         decision: 'maybe',
         leadDecision: 'publish',
+        fixFirst: 'nope',
+        releaseBlocker: ['stock'],
         mostHarmful: 'nope',
         mustFix: 3,
         steps: ['nope', 4],
         reason: 5,
+        leadReason: null,
       }),
     ).toEqual({ ...EMPTY_PROGRESS, name: 'Ayşe', openedRules: ['stock'], findings: [{ rule: 'stock', severity: null }] });
   });
@@ -110,14 +117,17 @@ describe('saved progress', () => {
   });
 
   it('fills in the fields that a record saved before them does not have', () => {
-    const { triedRole, leadDecision, mostHarmful, mustFix, steps, ...older } = FULL;
+    const { triedRole, leadDecision, fixFirst, releaseBlocker, mostHarmful, mustFix, steps, leadReason, ...older } = FULL;
     expect(load({ version: PROGRESS_VERSION, ...older })).toEqual({
       ...FULL,
       triedRole: null,
       leadDecision: null,
+      fixFirst: null,
+      releaseBlocker: null,
       mostHarmful: null,
       mustFix: null,
       steps: [],
+      leadReason: '',
     });
   });
 
@@ -149,5 +159,15 @@ describe('visitor name', () => {
 
   it('keeps markup as plain text', () => {
     expect(load({ version: PROGRESS_VERSION, name: '<b>x</b>' }).name).toBe('<b>x</b>');
+  });
+});
+
+describe('reason of a decision', () => {
+  it('is cut at 300 characters, also when loaded, and never in the middle of an emoji', () => {
+    expect(limitReason('ş'.repeat(301))).toBe('ş'.repeat(300));
+    expect(limitReason(`${'a'.repeat(299)}🙂b`)).toBe(`${'a'.repeat(299)}🙂`);
+    const long = 'a'.repeat(400);
+    const { reason, leadReason } = load({ version: PROGRESS_VERSION, reason: long, leadReason: long });
+    expect([reason, leadReason]).toEqual(['a'.repeat(300), 'a'.repeat(300)]);
   });
 });
