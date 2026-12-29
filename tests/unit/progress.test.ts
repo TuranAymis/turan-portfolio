@@ -30,6 +30,7 @@ const FULL: Progress = {
   name: 'Ayşe',
   character: 'qa',
   subRole: 'automation',
+  triedRole: 'dev',
   openedRules: ['stock', 'discount'],
   findings: [
     { rule: 'stock', severity: 'critical' },
@@ -37,6 +38,10 @@ const FULL: Progress = {
   ],
   testResults: runStoreTests(store).results,
   decision: 'stop',
+  leadDecision: 'keep_live',
+  mostHarmful: 'stock',
+  mustFix: 'expiry',
+  steps: ['root_cause_shown', 'report_seen'],
   reason: 'Sold-out product can be bought.',
 };
 
@@ -81,10 +86,27 @@ describe('saved progress', () => {
         openedRules: ['stock', 'nope', 7],
         findings: [null, { rule: 'nope' }, { rule: 'stock', severity: 'huge' }, { rule: 'stock', severity: 'low' }],
         testResults: [{ id: 'in_stock_product_added', status: 'pass' }],
+        triedRole: 'hr',
         decision: 'maybe',
+        leadDecision: 'publish',
+        mostHarmful: 'nope',
+        mustFix: 3,
+        steps: ['nope', 4],
         reason: 5,
       }),
     ).toEqual({ ...EMPTY_PROGRESS, name: 'Ayşe', openedRules: ['stock'], findings: [{ rule: 'stock', severity: null }] });
+  });
+
+  it('fills in the fields that a record saved before them does not have', () => {
+    const { triedRole, leadDecision, mostHarmful, mustFix, steps, ...older } = FULL;
+    expect(load({ version: PROGRESS_VERSION, ...older })).toEqual({
+      ...FULL,
+      triedRole: null,
+      leadDecision: null,
+      mostHarmful: null,
+      mustFix: null,
+      steps: [],
+    });
   });
 
   it('works without storage', () => {
