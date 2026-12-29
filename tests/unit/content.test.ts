@@ -71,6 +71,39 @@ describe('projects', () => {
   });
 });
 
+describe('content stays accurate', () => {
+  const all = JSON.stringify({ CONTENT, SKILLS });
+
+  it('does not claim BrowserStack experience', () => {
+    expect(all).not.toMatch(/browserstack/i);
+  });
+
+  it('names Doğuş Technology in full', () => {
+    expect(all).not.toMatch(/\bDou\b/);
+    expect(en.experience.find((e) => e.id === 'dogus')?.company).toContain('Doğuş Technology');
+    expect(tr.experience.find((e) => e.id === 'dogus')?.company).toContain('Doğuş Teknoloji');
+  });
+
+  it('does not pin an app version that goes stale', () => {
+    expect(JSON.stringify([en.projects, tr.projects])).not.toMatch(/v\d+\.\d+\.\d+/);
+  });
+
+  it('lists the live web products with their own domains', () => {
+    const site = (id: string) => en.projects.find((p) => p.id === id)?.links[0]?.url;
+    expect(site('devtoolbox')).toBe('https://dev-toolbox.site/');
+    expect(site('kurala')).toBe('https://kurala.fun/');
+    expect(site('todo-quest')).toBe('https://todoquest.fun/');
+  });
+
+  it('links only to repositories visitors can open', () => {
+    const repos = en.projects.flatMap((p) => p.links).filter((l) => l.type === 'github').map((l) => l.url);
+    expect(repos).toEqual([
+      'https://github.com/TuranAymis/llm-judge-chatbot-testing',
+      'https://github.com/TuranAymis/ai-assisted-playwright-qa-framework',
+    ]);
+  });
+});
+
 describe('skills', () => {
   it('has unique ids and levels between 0 and 100', () => {
     const ids = SKILLS.map((s) => s.id);
@@ -106,5 +139,13 @@ describe('static assets', () => {
 
   it('does not ship a static canonical that would conflict with per-page SEO tags', () => {
     expect(readFileSync('index.html', 'utf-8')).not.toMatch(/rel="canonical"/);
+  });
+
+  it('ships static link-preview tags that Helmet can replace', () => {
+    const html = readFileSync('index.html', 'utf-8');
+    for (const tag of ['property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:card"']) {
+      expect(html).toContain(`<meta data-rh="true" ${tag}`);
+    }
+    expect(existsSync('public/og-preview.png')).toBe(true);
   });
 });

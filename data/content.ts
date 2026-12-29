@@ -6,7 +6,6 @@ export const SKILLS: Skill[] = [
     { id: 'manualtesting', name: 'Manual Testing', level: 95, category: 'testing', icon: 'ClipboardCheck', isMastered: true },
     { id: 'appium', name: 'Appium', level: 90, category: 'automation', icon: 'Smartphone', isMastered: true },
     { id: 'testinium', name: 'Testinium', level: 85, category: 'automation', icon: 'TestTube', isMastered: false },
-    { id: 'browserstack', name: 'Browserstack', level: 85, category: 'automation', icon: 'Globe', isMastered: false },
 
     // Languages & Frameworks
     { id: 'java', name: 'Java', level: 90, category: 'languages', icon: 'Coffee', isMastered: true },
@@ -70,6 +69,9 @@ export const CONTENT: Record<string, ContentData> = {
             cs50Desc: 'Harvard University (edX) — 2025',
             linkedinLearning: 'LinkedIn Learning Courses',
             linkedinLearningDesc: 'Test Management · Test Automation Foundations · BDD · APIs and Web Services — 2025',
+            writing: 'Technical Writing',
+            writingDesc: '25+ articles on software testing in Turkish and English: test design, bug reports, API testing, SQL for QA, Selenium, Playwright and BDD',
+            writingCta: 'Read on Medium',
             skillsTitle: 'Test Specifications (Skills)',
             suiteStability: 'Suite Stability',
             lastRun: 'Last Run: PASS',
@@ -94,9 +96,11 @@ export const CONTENT: Record<string, ContentData> = {
             featuredLabel: 'Featured',
             viewCode: 'View Code',
             liveReport: 'Live Report',
+            website: 'Website',
+            projectsUnit: 'PROJECTS',
             viewProjects: 'View Projects',
             projectsSeoTitle: 'Projects | AI-Assisted QA & Test Automation',
-            projectsSeoDesc: "Selected projects by Turan Aymis: an LLM-as-a-Judge AI chatbot test framework, an AI-assisted Playwright QA framework, the Vento production mobile app, and the Orbit community platform.",
+            projectsSeoDesc: "Selected projects by Turan Aymis: an LLM-as-a-Judge AI chatbot test framework, an AI-assisted Playwright QA framework, the Vento mobile app, and the live web products DevToolbox, Kurala and To-Do: Quest.",
             extDeps: 'External Dependencies',
             serverOnline: 'Server: Online',
             termReady: 'Ready',
@@ -169,18 +173,18 @@ export const CONTENT: Record<string, ContentData> = {
                 role: 'Senior Software QA Engineer',
                 company: 'Monster Notebook',
                 period: 'Sep 2021 – Present',
-                location: 'Istanbul, Turkey',
+                location: 'Istanbul, Türkiye',
                 description: [
                     "QA ownership for an e-commerce platform covering 4 country sites and iOS/Android applications.",
-                    "Rebuilt the web test automation as a TypeScript + Playwright framework and migrated execution to an in-house server behind the corporate VPN, modernizing the previous Testinium / Java / Selenium / Gauge setup.",
+                    "Leading the ongoing modernization of the company's web test automation from Testinium / Java / Selenium / Gauge to a TypeScript + Playwright framework that runs on an in-house server behind the corporate VPN.",
                     "Designed and built a production AI chatbot test automation system from scratch with Python + Playwright: 400+ predefined questions, actual-vs-expected evaluation through an LLM-as-a-Judge layer (OpenAI/Gemini), reasoned pass/fail verdicts, Allure HTML reporting, screenshots and Excel export.",
                     "Run the Playwright suite every day on an internal Windows Server behind the corporate VPN: it tests all company websites and an internal IT service screen, emails the results and publishes the latest status on an internal web portal.",
                     "Built an internal availability monitoring system for 14 domains: hourly checks, email alerts when a domain is down, and a live status dashboard inside the company network.",
                     "Performance testing with Python, Locust, PageSpeed and Lighthouse to evaluate load behaviour and front-end performance.",
                     "Previously established the company's first web test automation — first with TestProject, then with Java, Selenium and Gauge on Testinium infrastructure.",
                     "Own test planning, test case design and end-to-end scenarios from user stories; execute REST API testing with Postman across platform services.",
-                    "Manage functional, regression and E2E testing of iOS/Android apps on real devices and BrowserStack; track defects and documentation in Azure DevOps within Agile/Scrum delivery cycles.",
-                    "Use Cursor, Claude and ChatGPT as engineering assistants during framework design, debugging and refactoring while retaining technical review and decision ownership."
+                    "Manage functional, regression and E2E testing of iOS/Android apps on real devices; track defects and documentation in Azure DevOps within Agile/Scrum delivery cycles.",
+                    "Use Claude Code, Cursor and ChatGPT as engineering assistants during framework design, debugging and refactoring while retaining technical review and decision ownership."
                 ],
                 techStack: ['Playwright', 'TypeScript', 'Python', 'Selenium', 'Appium', 'Java', 'Azure', 'Postman'],
                 projects: [
@@ -190,8 +194,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Streamlined collaboration using Azure remote repository.",
                         testStrategy: {
                             automationFramework: 'Selenium & Appium',
-                            testScope: 'E2E + Regression',
-                            testCoverage: 92
+                            testScope: 'E2E + Regression'
                         }
                     },
                     {
@@ -200,8 +203,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Authored detailed documentation for software defects to ensure quality.",
                         testStrategy: {
                             automationFramework: 'Postman (API) / Manual',
-                            testScope: 'API Integration',
-                            testCoverage: 85
+                            testScope: 'API Integration'
                         }
                     }
                 ]
@@ -209,11 +211,11 @@ export const CONTENT: Record<string, ContentData> = {
             {
                 id: 'dogus',
                 role: 'QA Team Lead',
-                company: 'Dou Technology (via Quality Museum)',
+                company: 'Doğuş Technology (via Quality Museum)',
                 period: 'May 2021 – Sep 2021',
-                location: 'Istanbul, Turkey',
+                location: 'Istanbul, Türkiye',
                 description: [
-                    "Led a 4-person QA team for Zubizu, Dou Group's iOS/Android loyalty application (fixed-term project).",
+                    "Led a 4-person QA team for Zubizu, Doğuş Group's iOS/Android loyalty application (fixed-term project).",
                     "Created the project's master test plan and structured the testing processes.",
                     "Built the standard test case template used across the team.",
                     "Set up tracking of test scenarios and tasks in Azure DevOps.",
@@ -228,8 +230,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Delivered seamless testing processes and quality deliverables.",
                         testStrategy: {
                             automationFramework: 'Azure DevOps',
-                            testScope: 'Process Management',
-                            testCoverage: 100
+                            testScope: 'Process Management'
                         }
                     },
                     {
@@ -238,8 +239,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Supported backlog refinement with actionable test items.",
                         testStrategy: {
                             automationFramework: 'Manual / Azure',
-                            testScope: 'Documentation',
-                            testCoverage: 88
+                            testScope: 'Documentation'
                         }
                     }
                 ]
@@ -249,7 +249,7 @@ export const CONTENT: Record<string, ContentData> = {
                 role: 'Software QA Engineer',
                 company: 'Akbank via Netaş',
                 period: 'Sep 2018 – Apr 2021',
-                location: 'Istanbul, Turkey',
+                location: 'Istanbul, Türkiye',
                 description: [
                     "Worked as a QA Engineer on mobile banking projects at Akbank (Akbank Mobile and Axess iOS/Android apps).",
                     "Performed UI and E2E integration testing of the mobile applications.",
@@ -265,9 +265,8 @@ export const CONTENT: Record<string, ContentData> = {
                         desc: "Performed manual and regression testing for mobile applications and maintained datasets.",
                         impact: "Maintained functionality and usability across Akbank mobile apps.",
                         testStrategy: {
-                            automationFramework: 'UFT / Manual',
-                            testScope: 'Functional / UAT',
-                            testCoverage: 91
+                            automationFramework: 'Manual',
+                            testScope: 'Functional / UAT'
                         }
                     },
                     {
@@ -276,8 +275,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Integrated test scenarios based on analysis documents into TFS.",
                         testStrategy: {
                             automationFramework: 'SOAP UI',
-                            testScope: 'Backend API',
-                            testCoverage: 94
+                            testScope: 'Backend API'
                         }
                     }
                 ]
@@ -287,7 +285,7 @@ export const CONTENT: Record<string, ContentData> = {
             {
                 id: 'llm-judge',
                 name: 'LLM-as-a-Judge — AI Chatbot Test Framework',
-                description: 'Open-source version of a system I built to test a production AI chatbot agent. Reads 400+ Q&A pairs from a JSON dataset, automatically queries the chatbot, evaluates responses using an LLM-as-a-Judge approach, and delivers pass/fail verdicts with reasoning. Provider-agnostic judge layer (OpenAI/Gemini), Allure reporting with screenshots, Excel export.',
+                description: 'Open-source version of the approach I use to test a production AI chatbot with 400+ scenarios, published with safe mock data and no company code. Reads Q&A pairs from JSON, queries the chatbot through the browser and lets a second LLM judge each answer with a reasoned pass/fail verdict. Provider-agnostic judge layer (OpenAI/Gemini) and Allure reporting.',
                 tags: ['Playwright', 'Pytest', 'Python', 'OpenAI', 'Gemini', 'Allure'],
                 links: [
                     { type: 'github', url: 'https://github.com/TuranAymis/llm-judge-chatbot-testing' }
@@ -305,26 +303,42 @@ export const CONTENT: Record<string, ContentData> = {
                 ]
             },
             {
+                id: 'devtoolbox',
+                name: 'DevToolbox — Developer & QA Tools',
+                description: "36 free tools for developers and testers, most of them running entirely in the browser: regex and XPath testers, image diff, webhook catcher, mock data, JSON and JWT tools. Built with AI-assisted development; I own the scope, test approach and releases. Unit tests with Vitest, E2E with Playwright and CI on GitHub Actions.",
+                tags: ['Next.js', 'TypeScript', 'Vitest', 'Playwright', 'CI/CD'],
+                links: [
+                    { type: 'website', url: 'https://dev-toolbox.site/' }
+                ]
+            },
+            {
                 id: 'vento',
                 name: 'Vento: Riding Conditions',
-                description: "Production mobile app I built and shipped from idea to App Store and Google Play; v1.0.3 is live on both stores. React Native, Expo and TypeScript with third-party APIs, RevenueCat, location and notifications. The product evaluates wind, precipitation, temperature, visibility, ice and route conditions to assess riding risk for motorcyclists. Covered product definition, development, QA, release management and store submission.",
+                description: "Production mobile app I built and shipped from idea to App Store and Google Play, live on both stores. React Native, Expo and TypeScript with third-party APIs, RevenueCat, location and notifications. The product evaluates wind, precipitation, temperature, visibility, ice and route conditions to assess riding risk for motorcyclists. Covered product definition, development, QA, release management and store submission.",
                 tags: ['React Native', 'Expo', 'TypeScript', 'RevenueCat', 'iOS', 'Android'],
                 links: [
                     { type: 'ios', url: 'https://apps.apple.com/us/app/vento-riding-conditions/id6762660260' },
                     { type: 'android', url: 'https://play.google.com/store/apps/details?id=com.galamor.VentoAntigravity' },
-                    { type: 'website', url: 'https://ventoride.com/' },
-                    { type: 'github', url: 'https://github.com/TuranAymis/VentoRideSafety' }
+                    { type: 'website', url: 'https://ventoride.com/' }
                 ],
                 featured: true
             },
             {
-                id: 'orbit',
-                name: 'Orbit — Local Community & Event Platform',
-                description: "Full-stack platform for local communities and events: a FastAPI backend (JWT auth, SQLAlchemy 2.0, Alembic migrations, PostgreSQL) and a React + TypeScript web client with protected routes and Vitest coverage.",
-                tags: ['FastAPI', 'Python', 'PostgreSQL', 'React', 'TypeScript', 'Vitest'],
+                id: 'kurala',
+                name: 'Kurala — Picker Wheel & Name Draw',
+                description: "Free picker wheel and name draw tools in six languages. Lists stay in the visitor's browser and can be imported from CSV or Excel. Built with AI-assisted development and covered by Vitest unit tests, Playwright E2E tests with page objects, and CI on GitHub Actions.",
+                tags: ['React', 'TypeScript', 'i18n', 'Vitest', 'Playwright'],
                 links: [
-                    { type: 'github', label: 'Backend', url: 'https://github.com/TuranAymis/orbit-backend' },
-                    { type: 'github', label: 'Web', url: 'https://github.com/TuranAymis/orbit-web' }
+                    { type: 'website', url: 'https://kurala.fun/' }
+                ]
+            },
+            {
+                id: 'todo-quest',
+                name: 'To-Do: Quest — Gamified To-Do App',
+                description: "To-do and focus app that turns tasks into quests with XP, gold and character progress. Works offline and syncs between devices. Built with AI-assisted development, with Vitest unit tests, Playwright E2E tests and CI on GitHub Actions.",
+                tags: ['React', 'TypeScript', 'Cloudflare Workers', 'PWA', 'Playwright'],
+                links: [
+                    { type: 'website', url: 'https://todoquest.fun/' }
                 ]
             }
         ],
@@ -420,6 +434,9 @@ export const CONTENT: Record<string, ContentData> = {
             cs50Desc: 'Harvard Üniversitesi (edX) — 2025',
             linkedinLearning: 'LinkedIn Learning Eğitimleri',
             linkedinLearningDesc: 'Test Yönetimi · Test Otomasyonu Temelleri · BDD · API ve Web Servisleri — 2025',
+            writing: 'Teknik Yazılar',
+            writingDesc: "Yazılım testi üzerine Türkçe ve İngilizce 25'ten fazla yazı: test tasarımı, hata raporu, API testi, QA için SQL, Selenium, Playwright ve BDD",
+            writingCta: "Medium'da oku",
             skillsTitle: 'Test Spesifikasyonları (Yetenekler)',
             suiteStability: 'Paket Kararlılığı',
             lastRun: 'Son Koşu: BAŞARILI',
@@ -444,9 +461,11 @@ export const CONTENT: Record<string, ContentData> = {
             featuredLabel: 'Öne Çıkan',
             viewCode: 'Kodu Gör',
             liveReport: 'Canlı Rapor',
+            website: 'Web Sitesi',
+            projectsUnit: 'PROJE',
             viewProjects: 'Projeleri Gör',
             projectsSeoTitle: 'Projeler | AI Destekli QA ve Test Otomasyonu',
-            projectsSeoDesc: "Turan Aymis'in seçili projeleri: LLM-as-a-Judge AI chatbot test framework'ü, AI destekli Playwright QA framework'ü Vento canlı mobil uygulaması ve Orbit topluluk platformu.",
+            projectsSeoDesc: "Turan Aymis'in seçili projeleri: LLM-as-a-Judge AI chatbot test framework'ü, AI destekli Playwright QA framework'ü, Vento mobil uygulaması ve yayındaki web ürünleri DevToolbox, Kurala ve To-Do: Quest.",
             extDeps: 'Harici Bağımlılıklar',
             serverOnline: 'Sunucu: Çevrimiçi',
             termReady: 'Hazır',
@@ -522,15 +541,15 @@ export const CONTENT: Record<string, ContentData> = {
                 location: 'İstanbul, Türkiye',
                 description: [
                     "4 ülke sitesi ve iOS/Android uygulamalarından oluşan e-ticaret platformunun kalite sorumluluğunu üstleniyorum.",
-                    "Web test otomasyonunu TypeScript + Playwright framework'ü olarak yeniden kurdum ve çalıştırmayı kurumsal VPN arkasındaki kurum içi bir sunucuya taşıdım; önceki Testinium / Java / Selenium / Gauge yapısını modernize ettim.",
+                    "Şirketin web test otomasyonunun Testinium / Java / Selenium / Gauge yapısından TypeScript + Playwright framework'üne geçişine liderlik ediyorum; geçiş sürüyor ve yeni sistem kurumsal VPN arkasındaki kurum içi bir sunucuda çalışıyor.",
                     "Python + Playwright ile üretimdeki AI chatbot için test otomasyon sistemini sıfırdan tasarlayıp geliştirdim: 400+ önceden tanımlı soru, LLM-as-a-Judge katmanı (OpenAI/Gemini) ile gerçekleşen-beklenen karşılaştırması, gerekçeli pass/fail kararları, Allure HTML raporlama, ekran görüntüleri ve Excel çıktısı.",
                     "Test paketini her gün kurum içi bir Windows Server'da, kurumsal VPN arkasında çalıştırıyorum: tüm şirket sitelerini ve kurum içi bir IT servis ekranını test ediyor, sonuçları e-postayla gönderiyor ve güncel durumu kurum içi bir web portalında yayınlıyor.",
                     "14 domain için kurum içi erişilebilirlik izleme sistemi kurdum: saatlik kontroller, bir domain kapandığında e-posta uyarısı ve kurum ağında canlı durum paneli.",
                     "Python, Locust, PageSpeed ve Lighthouse ile yük davranışını ve front-end performansını ölçen performans testleri yaptım.",
                     "Daha önce şirketin ilk web test otomasyonunu kurdum: önce TestProject ile, ardından Testinium altyapısında Java, Selenium ve Gauge ile.",
                     "Kullanıcı hikayelerinden test planlama, test case tasarımı ve uçtan uca senaryoları yönetiyorum; platform servislerinde Postman ile REST API testleri yürütüyorum.",
-                    "iOS/Android uygulamalarının fonksiyonel, regresyon ve E2E testlerini gerçek cihazlar ve BrowserStack üzerinde yönetiyorum; hata ve dokümantasyon takibini Agile/Scrum döngülerinde Azure DevOps ile yapıyorum.",
-                    "Framework tasarımı, hata ayıklama ve refactoring süreçlerinde Cursor, Claude ve ChatGPT'yi mühendislik asistanı olarak kullanıyorum; teknik inceleme ve karar sorumluluğu bende kalıyor."
+                    "iOS/Android uygulamalarının fonksiyonel, regresyon ve E2E testlerini gerçek cihazlarda yönetiyorum; hata ve dokümantasyon takibini Agile/Scrum döngülerinde Azure DevOps ile yapıyorum.",
+                    "Framework tasarımı, hata ayıklama ve refactoring süreçlerinde Claude Code, Cursor ve ChatGPT'yi mühendislik asistanı olarak kullanıyorum; teknik inceleme ve karar sorumluluğu bende kalıyor."
                 ],
                 techStack: ['Playwright', 'TypeScript', 'Python', 'Selenium', 'Appium', 'Java', 'Azure', 'Postman'],
                 projects: [
@@ -540,8 +559,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Azure uzak deposu kullanılarak işbirliği kolaylaştırıldı.",
                         testStrategy: {
                             automationFramework: 'Selenium & Appium',
-                            testScope: 'E2E + Regression',
-                            testCoverage: 92
+                            testScope: 'E2E + Regression'
                         }
                     },
                     {
@@ -550,8 +568,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Kaliteyi sağlamak için yazılım hatalarına dair detaylı dokümantasyon hazırladı.",
                         testStrategy: {
                             automationFramework: 'Postman (API) / Manual',
-                            testScope: 'API Integration',
-                            testCoverage: 85
+                            testScope: 'API Integration'
                         }
                     }
                 ]
@@ -559,11 +576,11 @@ export const CONTENT: Record<string, ContentData> = {
             {
                 id: 'dogus',
                 role: 'QA Takım Lideri',
-                company: 'Dou Teknoloji (via Quality Museum)',
+                company: 'Doğuş Teknoloji (via Quality Museum)',
                 period: 'May 2021 – Eyl 2021',
                 location: 'İstanbul, Türkiye',
                 description: [
-                    "Dou Grubu'nun Zubizu sadakat uygulamasında (iOS/Android) 4 kişilik QA ekibine QA Team Lead olarak liderlik ettim (süreli proje).",
+                    "Doğuş Grubu'nun Zubizu sadakat uygulamasında (iOS/Android) 4 kişilik QA ekibine QA Team Lead olarak liderlik ettim (süreli proje).",
                     "Projenin master test planını oluşturdum ve test süreçlerini yapılandırdım.",
                     "Ekipçe kullanılan standart test case şablonunu hazırladım.",
                     "Azure DevOps üzerinde test senaryolarının ve görevlerin takibini kurdum.",
@@ -578,8 +595,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Sorunsuz test süreçleri ve kaliteli teslimatlar sağladı.",
                         testStrategy: {
                             automationFramework: 'Azure DevOps',
-                            testScope: 'Process Management',
-                            testCoverage: 100
+                            testScope: 'Process Management'
                         }
                     },
                     {
@@ -588,8 +604,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "İşleme alınabilir test öğeleri ile backlog iyileştirmesini destekledi.",
                         testStrategy: {
                             automationFramework: 'Manual / Azure',
-                            testScope: 'Documentation',
-                            testCoverage: 88
+                            testScope: 'Documentation'
                         }
                     }
                 ]
@@ -615,9 +630,8 @@ export const CONTENT: Record<string, ContentData> = {
                         desc: "Mobil uygulamalar için manuel ve regresyon testleri gerçekleştirdi ve veri setlerini korudu.",
                         impact: "Akbank mobil uygulamalarında işlevsellik ve kullanılabilirliği sürdürdü.",
                         testStrategy: {
-                            automationFramework: 'UFT / Manual',
-                            testScope: 'Functional / UAT',
-                            testCoverage: 91
+                            automationFramework: 'Manual',
+                            testScope: 'Functional / UAT'
                         }
                     },
                     {
@@ -626,8 +640,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Analiz belgelerine dayalı test senaryolarını TFS'e entegre etti.",
                         testStrategy: {
                             automationFramework: 'SOAP UI',
-                            testScope: 'Backend API',
-                            testCoverage: 94
+                            testScope: 'Backend API'
                         }
                     }
                 ]
@@ -637,7 +650,7 @@ export const CONTENT: Record<string, ContentData> = {
             {
                 id: 'llm-judge',
                 name: 'LLM-as-a-Judge — AI Chatbot Test Framework',
-                description: "Üretimdeki bir AI chatbot agent'ını test etmek için geliştirdiğim sistemin açık kaynak versiyonu. 400+ soru-cevap çiftini JSON veri setinden okuyup chatbot'a otomatik soran, yanıtları LLM-as-a-Judge yöntemiyle değerlendirip pass/fail kararını gerekçesiyle veren framework. Sağlayıcı-bağımsız yargıç katmanı (OpenAI/Gemini), ekran görüntülü Allure raporlama, Excel çıktısı.",
+                description: "Üretimdeki bir AI chatbot'u 400+ senaryoyla test ederken kullandığım yaklaşımın açık kaynak sürümü; şirket kodu içermez, güvenli örnek verilerle yayınlanır. Soru-cevap çiftlerini JSON'dan okur, chatbot'a tarayıcı üzerinden sorar ve her yanıtı ikinci bir LLM'e gerekçeli pass/fail kararıyla değerlendirtir. Sağlayıcı-bağımsız yargıç katmanı (OpenAI/Gemini) ve Allure raporlama.",
                 tags: ['Playwright', 'Pytest', 'Python', 'OpenAI', 'Gemini', 'Allure'],
                 links: [
                     { type: 'github', url: 'https://github.com/TuranAymis/llm-judge-chatbot-testing' }
@@ -655,26 +668,42 @@ export const CONTENT: Record<string, ContentData> = {
                 ]
             },
             {
+                id: 'devtoolbox',
+                name: 'DevToolbox — Geliştirici ve QA Araçları',
+                description: "Yazılımcılar ve testçiler için 36 ücretsiz araç; çoğu tamamen tarayıcıda çalışıyor: regex ve XPath denemesi, görsel karşılaştırma, webhook yakalayıcı, örnek veri, JSON ve JWT araçları. Yapay zekâ destekli geliştirdim; kapsam, test yaklaşımı ve yayın bende. Vitest birim testleri, Playwright E2E testleri ve GitHub Actions CI var.",
+                tags: ['Next.js', 'TypeScript', 'Vitest', 'Playwright', 'CI/CD'],
+                links: [
+                    { type: 'website', url: 'https://dev-toolbox.site/' }
+                ]
+            },
+            {
                 id: 'vento',
                 name: 'Vento: Riding Conditions',
-                description: "Fikirden App Store ve Google Play yayınına kadar geliştirdiğim canlı mobil uygulama; v1.0.3 her iki mağazada da yayında. React Native, Expo ve TypeScript ile; üçüncü parti API'ler, RevenueCat, konum ve bildirimler. Rüzgar, yağış, sıcaklık, görüş mesafesi, buzlanma ve rota koşullarını değerlendirerek motosikletçiler için sürüş riskini hesaplıyor. Ürün tanımı, geliştirme, QA, sürüm yönetimi ve mağaza yayını süreçlerini kapsıyor.",
+                description: "Fikirden App Store ve Google Play yayınına kadar geliştirdiğim mobil uygulama; iki mağazada da yayında. React Native, Expo ve TypeScript ile; üçüncü parti API'ler, RevenueCat, konum ve bildirimler. Rüzgar, yağış, sıcaklık, görüş mesafesi, buzlanma ve rota koşullarını değerlendirerek motosikletçiler için sürüş riskini hesaplıyor. Ürün tanımı, geliştirme, QA, sürüm yönetimi ve mağaza yayını süreçlerini kapsıyor.",
                 tags: ['React Native', 'Expo', 'TypeScript', 'RevenueCat', 'iOS', 'Android'],
                 links: [
                     { type: 'ios', url: 'https://apps.apple.com/us/app/vento-riding-conditions/id6762660260' },
                     { type: 'android', url: 'https://play.google.com/store/apps/details?id=com.galamor.VentoAntigravity' },
-                    { type: 'website', url: 'https://ventoride.com/' },
-                    { type: 'github', url: 'https://github.com/TuranAymis/VentoRideSafety' }
+                    { type: 'website', url: 'https://ventoride.com/' }
                 ],
                 featured: true
             },
             {
-                id: 'orbit',
-                name: 'Orbit — Local Community & Event Platform',
-                description: "Yerel topluluklar ve etkinlikler için full-stack platform: FastAPI backend (JWT kimlik doğrulama, SQLAlchemy 2.0, Alembic migration'ları, PostgreSQL) ve korumalı route'lar ile Vitest kapsamı olan React + TypeScript web istemcisi.",
-                tags: ['FastAPI', 'Python', 'PostgreSQL', 'React', 'TypeScript', 'Vitest'],
+                id: 'kurala',
+                name: 'Kurala — Karar Çarkı ve Kura Çekme',
+                description: "Altı dilde, ücretsiz karar çarkı ve kura çekme araçları. Listeler ziyaretçinin tarayıcısında kalıyor, CSV ya da Excel'den aktarılabiliyor. Yapay zekâ destekli geliştirdim; Vitest birim testleri, page object yapısında Playwright E2E testleri ve GitHub Actions CI ile korunuyor.",
+                tags: ['React', 'TypeScript', 'i18n', 'Vitest', 'Playwright'],
                 links: [
-                    { type: 'github', label: 'Backend', url: 'https://github.com/TuranAymis/orbit-backend' },
-                    { type: 'github', label: 'Web', url: 'https://github.com/TuranAymis/orbit-web' }
+                    { type: 'website', url: 'https://kurala.fun/' }
+                ]
+            },
+            {
+                id: 'todo-quest',
+                name: 'To-Do: Quest — Oyunlaştırılmış Yapılacaklar',
+                description: "Görevleri XP, altın ve karakter gelişimiyle oyuna çeviren yapılacaklar ve odak uygulaması. Çevrimdışı çalışıyor, cihazlar arasında eşitleniyor. Yapay zekâ destekli geliştirdim; Vitest birim testleri, Playwright E2E testleri ve GitHub Actions CI var.",
+                tags: ['React', 'TypeScript', 'Cloudflare Workers', 'PWA', 'Playwright'],
+                links: [
+                    { type: 'website', url: 'https://todoquest.fun/' }
                 ]
             }
         ],

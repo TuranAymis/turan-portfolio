@@ -2,7 +2,7 @@ import React from 'react';
 import { useGame } from '../context/GameContext';
 import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
-import { CheckCircle, Brain, Scroll, Users, Zap, Dna, Package, Download } from 'lucide-react';
+import { CheckCircle, Brain, Scroll, Users, Zap, Dna, Package, Download, BookOpen } from 'lucide-react';
 
 const FileTextIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -24,7 +24,7 @@ const AboutPage: React.FC = () => {
     <div className="max-w-6xl mx-auto animate-in fade-in duration-700 px-2 md:px-0">
       <SEO
         title="About Turan Aymis | QA Automation Expert"
-        description="Learn more about Turan Aymis, a level 10 QA Engineer with a background in Electronics Teaching and a passion for bug hunting."
+        description="About Turan Aymis: Senior Software QA Engineer with 8+ years in banking, e-commerce and mobile testing. Education, certifications and technical writing."
       />
       <div className="flex items-center gap-2 mb-6 text-slate-500 font-mono text-sm border-b border-ide-border pb-2">
         <FileTextIcon /> <span>{t.charSheet}</span>
@@ -160,6 +160,22 @@ const AboutPage: React.FC = () => {
                   <span className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">Rarity: Uncommon</span>
                 </div>
               </div>
+
+              <a
+                href="https://medium.com/@turanaymis"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-slate-900 border border-slate-700 rounded-lg p-4 flex gap-4 items-center hover:border-amber-500 transition-colors group md:col-span-2"
+              >
+                <div className="w-12 h-12 bg-slate-800 rounded flex items-center justify-center border border-slate-600 group-hover:border-amber-500 shrink-0">
+                  <BookOpen className="text-amber-500" size={24} />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-white group-hover:text-amber-400">{t.writing}</h4>
+                  <p className="text-xs text-slate-500">{t.writingDesc}</p>
+                  <span className="text-[10px] text-amber-500 uppercase font-mono mt-1 block">{t.writingCta} →</span>
+                </div>
+              </a>
             </div>
           </div>
         </div>

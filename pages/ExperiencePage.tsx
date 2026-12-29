@@ -43,8 +43,8 @@ const ExperiencePage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-2 md:px-0">
       <SEO
-        title="Work Experience | Monster Notebook, Dogus Technology"
-        description="Detailed work history of Turan Aymis, contributing to high-profile projects at Monster Notebook, Dogus Technology, and Akbank."
+        title="Work Experience | Monster Notebook, Doğuş Technology, Akbank"
+        description="Work history of Turan Aymis: Senior Software QA Engineer at Monster Notebook, QA Team Lead at Doğuş Technology and Software QA Engineer at Akbank."
         structuredData={projectsSchema}
       />
       <div className="flex items-center gap-2 mb-8 text-slate-500 font-mono text-sm border-b border-ide-border pb-2">
@@ -108,18 +108,8 @@ const ExperiencePage: React.FC = () => {
                     </div>
 
                     {job.projects.map((proj, idx) => {
-                      const hasHighCoverage = proj.testStrategy && proj.testStrategy.testCoverage > 90;
-
                       return (
-                        <div key={idx} className={`p-4 rounded border transition-all hover:bg-slate-800/80 group/proj relative overflow-hidden ${hasHighCoverage ? 'bg-slate-800/40 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.1)]' : 'bg-[#0b1120] border-slate-800'
-                          }`}>
-                          {/* Success Stamp for High Coverage */}
-                          {hasHighCoverage && (
-                            <div className="absolute top-2 right-2 border border-emerald-500 text-emerald-500 text-[9px] font-bold px-1.5 py-0.5 rounded rotate-12 opacity-80 select-none">
-                              PASSED
-                            </div>
-                          )}
-
+                        <div key={idx} className="p-4 rounded border transition-all hover:bg-slate-800/80 group/proj relative overflow-hidden bg-[#0b1120] border-slate-800">
                           <h5 className="font-bold text-blue-400 text-sm mb-1 group-hover/proj:text-blue-300 transition-colors">{proj.title}</h5>
                           <p className="text-xs text-slate-400 mb-2 leading-relaxed">{proj.desc}</p>
 
@@ -130,7 +120,7 @@ const ExperiencePage: React.FC = () => {
 
                           {/* Test Strategy Section */}
                           {proj.testStrategy && (
-                            <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] font-mono border-t border-slate-700/50 pt-2">
+                            <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] font-mono border-t border-slate-700/50 pt-2">
                               <div className="flex flex-col">
                                 <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">Framework</span>
                                 <span className="text-blue-300">{proj.testStrategy.automationFramework}</span>
@@ -138,12 +128,6 @@ const ExperiencePage: React.FC = () => {
                               <div className="flex flex-col border-l border-slate-700/50 pl-2">
                                 <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">Scope</span>
                                 <span className="text-purple-300">{proj.testStrategy.testScope}</span>
-                              </div>
-                              <div className="flex flex-col border-l border-slate-700/50 pl-2">
-                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">Coverage</span>
-                                <span className={`${hasHighCoverage ? 'text-emerald-400' : 'text-yellow-400'} font-bold`}>
-                                  {proj.testStrategy.testCoverage}%
-                                </span>
                               </div>
                             </div>
                           )}

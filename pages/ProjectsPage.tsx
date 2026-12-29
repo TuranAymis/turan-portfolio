@@ -14,15 +14,19 @@ const ProjectsPage: React.FC = () => {
 
   const projects = getProjects(language);
 
-  // Structured Data for Projects
-  const projectsSchema = projects.map((proj) => ({
-    "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": proj.name,
-    "description": proj.description,
-    "keywords": proj.tags.join(', '),
-    "codeRepository": proj.links.find((l) => l.type === 'github')?.url,
-  }));
+  // Structured Data for Projects: repositories as source code, live products as applications.
+  const projectsSchema = projects.map((proj) => {
+    const repo = proj.links.find((l) => l.type === 'github')?.url;
+    const site = proj.links.find((l) => l.type === 'website')?.url;
+    return {
+      "@context": "https://schema.org",
+      "@type": repo ? "SoftwareSourceCode" : "SoftwareApplication",
+      "name": proj.name,
+      "description": proj.description,
+      "keywords": proj.tags.join(', '),
+      ...(repo ? { "codeRepository": repo } : { "url": site }),
+    };
+  });
 
   return (
     <div className="max-w-5xl mx-auto px-2 md:px-0">
@@ -38,7 +42,7 @@ const ProjectsPage: React.FC = () => {
           <h2 className="text-xl font-bold">{t.projectsTitle}</h2>
         </div>
         <span className="text-xs font-mono bg-emerald-500/10 text-emerald-500 px-2 py-1 rounded border border-emerald-500/20 animate-pulse">
-          {projects.length} REPOS
+          {projects.length} {t.projectsUnit}
         </span>
       </div>
 
@@ -100,7 +104,7 @@ const ProjectsPage: React.FC = () => {
                         : link.type === 'android'
                           ? 'Google Play'
                           : link.type === 'website'
-                            ? 'Website'
+                            ? t.website
                             : t.viewCode);
                   return (
                     <a
