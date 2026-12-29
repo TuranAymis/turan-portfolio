@@ -42,7 +42,7 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
       <button
         autoFocus // only on screen after the terminal was closed, so it takes over the lost focus
         onClick={toggleOpen}
-        className="fixed bottom-0 left-0 right-0 md:left-64 lg:right-72 bg-ide-border text-ide-text text-xs px-4 py-1 flex items-center gap-2 hover:bg-slate-600 transition-colors z-50 border-t border-ide-bg shadow-lg"
+        className="fixed bottom-0 left-0 right-0 md:left-64 lg:right-72 bg-ide-border text-ide-text text-xs px-4 py-1 flex items-center gap-2 hover:bg-slate-600 transition-colors z-40 border-t border-ide-bg shadow-lg"
       >
         <TerminalIcon size={12} />
         <span>{t.termOpen}</span>

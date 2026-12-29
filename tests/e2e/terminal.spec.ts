@@ -106,6 +106,30 @@ test('the start-up lines do not push the choices out of view', async ({ page }) 
   for (const rule of RULES) await expect(page.getByRole('button', { name: `inspect ${rule}`, exact: true })).toBeInViewport({ ratio: 1 });
 });
 
+test('the lines the page writes by itself follow the language', async ({ page }) => {
+  await open(page, '/');
+  const lines = (language: 'en' | 'tr') => [...CONTENT[language].logs, CONTENT[language].translations.termNavigating.replace('{value}', 'overview')];
+  for (const [language, other] of [['tr', 'en'], ['en', 'tr']] as const) {
+    await page.locator('select:visible').first().selectOption(language);
+    for (const line of lines(language)) await expect(output(page).getByText(line, { exact: true })).toHaveCount(1);
+    for (const line of lines(other)) await expect(output(page).getByText(line, { exact: true })).toHaveCount(0);
+  }
+});
+
+test('clear also stops the start-up lines that are still on their way', async ({ page }) => {
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.goto('/');
+  await page.clock.runFor(2_500); // the intro takes 2 s, the last line comes after 3 s
+  const lines = CONTENT.en.logs.map((line) => output(page).getByText(line, { exact: true }));
+  await expect(lines[0]!).toHaveCount(1);
+  await expect(lines.at(-1)!).toHaveCount(0);
+  await type(page, 'clear');
+  await expect(lines[0]!).toHaveCount(0);
+  await page.clock.runFor(5_000);
+  for (const line of lines) await expect(line).toHaveCount(0);
+});
+
 test('whoami knows the name, the role and the sub-role', async ({ page }) => {
   await startWith(page, { name: 'Ayşe', character: 'qa', subRole: 'automation' });
   await open(page, '/');

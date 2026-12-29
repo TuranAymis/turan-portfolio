@@ -10,6 +10,7 @@ import { useGame } from '../context/GameContext';
 import { useTerminalContext } from '../context/TerminalContext';
 import PerformanceMonitor from './PerformanceMonitor';
 import FeedbackModal from './FeedbackModal';
+import { TRANSLATIONS } from '../constants';
 import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -76,7 +77,7 @@ function markIntroSeen(): void {
 }
 
 const MainLayout: React.FC = () => {
-    const { registerNavigate, registerRunTests } = useAppContext();
+    const { registerNavigate, registerRunTests, isFeedbackOpen } = useAppContext();
     const { language, setLanguage, t } = useLocaleContext();
     const location = useLocation();
     const navigate = useNavigate();
@@ -103,7 +104,7 @@ const MainLayout: React.FC = () => {
     const { updateProgress } = useGame();
 
     useEffect(() => {
-        addLog(t.termNavigating.replace('{value}', currentView), 'INFO');
+        addLog((lang) => TRANSLATIONS[lang].termNavigating.replace('{value}', currentView), 'INFO');
     }, [currentView]);
 
     // Handle Programmatic Navigation (from Terminal)
@@ -158,6 +159,8 @@ const MainLayout: React.FC = () => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
+                // The palette would open under the feedback form and take the keyboard; closing the form is the visitor's choice.
+                if (isFeedbackOpen) return;
                 // The palette replaces the phone panel and the phone menu.
                 setIsProfileOpen(false);
                 setIsMobileMenuOpen(false);
@@ -166,7 +169,7 @@ const MainLayout: React.FC = () => {
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
+    }, [isFeedbackOpen]);
 
     if (showIntro) {
         return <MatrixIntro />;

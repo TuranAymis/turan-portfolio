@@ -1,12 +1,12 @@
 
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useTerminal } from '../hooks/useTerminal';
-import type { TerminalPanelState } from '../hooks/useTerminal';
+import type { LogMessage, TerminalPanelState } from '../hooks/useTerminal';
 import { LogEntry, ViewState, Language } from '../types';
 
 interface TerminalContextType {
     logs: LogEntry[];
-    addLog: (message: string, level?: LogEntry['level']) => void;
+    addLog: (message: LogMessage, level?: LogEntry['level']) => void;
     handleCommand: (cmd: string) => void;
     clearLogs: () => void;
     panel: TerminalPanelState | null;

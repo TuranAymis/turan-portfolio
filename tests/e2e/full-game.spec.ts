@@ -316,10 +316,27 @@ test('the panel opens at every width, from phone to desktop', async ({ page, isM
   // A tablet is turned while the panel is open: the keyboard must not stay in the hidden one.
   await page.getByRole('button', { name: 'Open profile' }).press('Enter');
   await page.setViewportSize({ width: 1024, height: 800 });
+  // Not only hidden but gone: until then its focus trap still takes the Tab.
+  await expect(page.locator('aside').filter({ has: page.getByTestId('profile-name') })).toHaveCount(1);
   await expect(panelOf(page)).toHaveCount(1);
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus:visible')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Open profile' })).toHaveCount(0);
+});
+
+test('the closed terminal does not cover the end of the panel', async ({ page, isMobile }) => {
+  await page.setViewportSize({ width: isMobile ? 360 : 900, height: 740 });
+  await open(page, '/qa-lab');
+  await page.getByRole('button', { name: 'Minimize the terminal' }).click();
+  const reset = (await openPanel(page)).getByRole('button', { name: 'Reset progress' });
+  // Wait for the slide-in, then for the end of the panel.
+  await reset.click({ trial: true });
+  await panelOf(page).evaluate((panel) => panel.scrollTo(0, panel.scrollHeight));
+  const isOnTop = await reset.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 2));
+  });
+  expect(isOnTop).toBe(true);
 });
 
 test.describe('focus', () => {
@@ -355,6 +372,24 @@ test.describe('focus', () => {
     await page.keyboard.press('Escape');
     await expect(palette).toHaveCount(0);
     await expect(button(page, 'Store rules')).toBeFocused();
+  });
+
+  test('Ctrl+K leaves an open feedback form and its text alone', async ({ page, isMobile }) => {
+    await open(page, '/qa-lab');
+    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).press('Enter');
+    await page.getByRole('button', { name: en.reportIssue }).filter({ visible: true }).press('Enter');
+    const name = page.getByPlaceholder('Agent Name');
+    const palette = page.getByRole('dialog', { name: 'Command palette' });
+    await name.fill('Ayşe');
+    await page.keyboard.press('Control+k');
+    await page.keyboard.press('Tab');
+    await expect(page.getByPlaceholder('agent@hq.com')).toBeFocused();
+    await expect(palette).toHaveCount(0);
+    await expect(name).toHaveValue('Ayşe');
+    await page.keyboard.press('Escape');
+    await expect(name).toHaveCount(0);
+    await page.keyboard.press('Control+k');
+    await expect(palette.getByRole('textbox')).toBeFocused();
   });
 
   test('the terminal can be closed and opened with the keyboard', async ({ page }) => {
