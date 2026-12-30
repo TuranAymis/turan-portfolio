@@ -90,14 +90,10 @@ test.describe('profile panel', () => {
     await expect(name.locator('b')).toHaveCount(0);
   });
 
-  test('downloads the CV and opens the contact page', async ({ page }) => {
+  test('opens the contact page, and the panel has no CV link', async ({ page }) => {
     await open(page, '/');
     const panel = await openPanel(page);
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      panel.getByRole('link', { name: 'Download CV' }).click(),
-    ]);
-    expect(download.suggestedFilename()).toBe('resume.pdf');
+    await expect(panel.locator('a[href="/resume.pdf"]')).toHaveCount(0);
     await panel.getByRole('link', { name: 'Contact' }).click();
     await expect(page).toHaveURL(/\/contact$/);
   });
