@@ -4,7 +4,7 @@ import { useTerminalContext } from '../context/TerminalContext';
 import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { Terminal as TermIcon, ChevronDown, ChevronUp, FolderOpen, Zap } from 'lucide-react';
-import { getExperience } from '../constants';
+import { getExperience, TRANSLATIONS } from '../constants';
 
 import SEO from '../components/SEO';
 
@@ -34,8 +34,8 @@ const ExperiencePage: React.FC = () => {
       next.delete(id);
     } else {
       next.add(id);
-      onSpawnFloatText('Opening Log...', e.clientX, e.clientY, 'text-blue-300');
-      onAddLog(`Expanding details for job: ${id}`, 'COMMAND');
+      onSpawnFloatText(t.openingLogText, e.clientX, e.clientY, 'text-blue-300');
+      onAddLog((lang) => TRANSLATIONS[lang].expandingJobLog.replace('{value}', id), 'COMMAND');
     }
     setExpandedJobIds(next);
   };
