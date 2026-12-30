@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Circle, Download, Mail, RotateCcw, User, X } from 'lucide-react';
+import { CheckCircle2, Circle, Mail, RotateCcw, User, X } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from '../lab/roles';
@@ -186,14 +186,6 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) 
                 </dl>
             </section>
 
-            <a
-                href="/resume.pdf"
-                download
-                className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-sm font-semibold transition-colors"
-            >
-                <Download size={16} />
-                {t.downloadCV}
-            </a>
             <Link
                 to="/contact"
                 onClick={onClose}

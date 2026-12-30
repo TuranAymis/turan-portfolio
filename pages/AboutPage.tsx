@@ -83,7 +83,7 @@ const AboutPage: React.FC = () => {
             </div>
 
             {/* Download CV CTA */}
-            <div className="mt-6 flex justify-center">
+            <div className="mt-6 flex justify-center md:hidden">
               <a
                 href="/resume.pdf"
                 download
