@@ -167,13 +167,26 @@ function readProgress(record: Record<string, unknown>): Progress {
   };
 }
 
+/** The saved text as it is, to tell whether another tab changed it; null when there is none or it cannot be read. */
+export function readRecord(getStorage: StorageGetter): string | null {
+  try {
+    return getStorage().getItem(PROGRESS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** True when another tab deleted the record, alone or with the whole storage (`key` is then null). */
+export const isResetEvent = ({ key, newValue }: Pick<StorageEvent, 'key' | 'newValue'>) =>
+  newValue === null && (key === PROGRESS_KEY || key === null);
+
 export function loadProgress(getStorage: StorageGetter): Progress {
   try {
-    const record: unknown = JSON.parse(getStorage().getItem(PROGRESS_KEY) ?? 'null');
+    const record: unknown = JSON.parse(readRecord(getStorage) ?? 'null');
     if (!isRecord(record) || record['version'] !== PROGRESS_VERSION) return EMPTY_PROGRESS;
     return readProgress(record);
   } catch {
-    // Storage is unavailable or the record is not JSON.
+    // The record is not JSON.
     return EMPTY_PROGRESS;
   }
 }

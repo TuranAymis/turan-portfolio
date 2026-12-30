@@ -4,9 +4,11 @@ import {
   PROGRESS_KEY,
   PROGRESS_VERSION,
   clearProgress,
+  isResetEvent,
   limitName,
   limitReason,
   loadProgress,
+  readRecord,
   saveProgress,
 } from '../../lab/progress';
 import type { Progress, StorageGetter } from '../../lab/progress';
@@ -143,9 +145,21 @@ describe('saved progress', () => {
       removeItem: () => undefined,
     });
     expect(loadProgress(denied)).toEqual(EMPTY_PROGRESS);
+    expect(readRecord(denied)).toBeNull();
     expect(() => saveProgress(denied, FULL)).not.toThrow();
     expect(() => clearProgress(denied)).not.toThrow();
     expect(() => saveProgress(full, FULL)).not.toThrow();
+  });
+});
+
+describe('reset in another tab', () => {
+  it.each([
+    ['the record is deleted', PROGRESS_KEY, null, true],
+    ['the whole storage is cleared', null, null, true],
+    ['the record is changed', PROGRESS_KEY, '{"version":1}', false],
+    ['another key is deleted', 'site-language', null, false],
+  ])('when %s', (_name, key, newValue, expected) => {
+    expect(isResetEvent({ key, newValue })).toBe(expected);
   });
 });
 

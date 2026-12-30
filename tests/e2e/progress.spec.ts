@@ -131,6 +131,104 @@ test.describe('profile panel', () => {
   });
 });
 
+test.describe('two tabs', () => {
+  const record = async (page: Page) => JSON.parse((await savedRecord(page)) ?? 'null');
+
+  async function reset(page: Page) {
+    await (await openPanel(page)).getByRole('button', { name: 'Reset progress' }).click();
+    expect(await savedRecord(page)).toBeNull();
+  }
+
+  /** What the browser does when a page comes back from the back/forward cache. */
+  const wakeUp = (page: Page) =>
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+
+  async function reportBug(page: Page, product: string, coupon: string | null, rule: string) {
+    const main = page.locator('#main-scroll');
+    await main.getByRole('button', { name: `Add to cart: ${product}` }).click();
+    if (coupon) await main.getByRole('button', { name: coupon }).click();
+    await main.getByRole('radio', { name: rule }).check();
+    await main.getByRole('button', { name: 'Report', exact: true }).click();
+    await expect(main.getByTestId('lab-report-status')).toHaveText(`Added to the report: ${rule}`);
+  }
+
+  test('a change in the other open tab does not bring a reset record back', async ({ page, context }) => {
+    await open(page, '/');
+    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+    const other = await context.newPage();
+    await open(other, '/');
+    const panel = await openPanel(other);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+
+    await reset(page);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    expect(await record(other)).toMatchObject({ name: '', character: 'qa' });
+  });
+
+  test('a reset also clears the QA Lab page in the other open tab', async ({ page, context }) => {
+    const errors = trackErrors(page);
+    await open(page, '/');
+    const other = await context.newPage();
+    const otherErrors = trackErrors(other);
+    await open(other, '/qa-lab');
+    const main = other.locator('#main-scroll');
+    await reportBug(other, 'Mouse', null, 'stock check');
+    await expect(main.locator('[data-finding]')).toHaveCount(1);
+
+    await reset(page);
+    await expect(main.locator('[data-finding]')).toHaveCount(0);
+    await expect(main.getByTestId('lab-cart-items')).toHaveText('Your cart is empty.');
+    expect(await savedRecord(other)).toBeNull();
+
+    await reportBug(other, 'Keyboard', 'ESKI20', 'coupon expiry');
+    expect((await record(other)).findings.map((finding: { rule: string }) => finding.rule)).toEqual(['expiry']);
+    expect([...errors, ...otherErrors]).toEqual([]);
+  });
+
+  // A page restored from the back/forward cache never receives the storage events it slept through.
+  test('a tab that slept through a reset and a new start does not bring the old record back', async ({ page, context }) => {
+    await open(page, '/');
+    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+    const other = await context.newPage();
+    await other.addInitScript(() => window.addEventListener('storage', (event) => event.stopImmediatePropagation()));
+    await open(other, '/');
+    const panel = await openPanel(other);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+
+    await reset(page);
+    await (await openPanel(page)).locator('label', { hasText: /^DEV$/ }).click();
+    await wakeUp(other);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
+    await panel.getByLabel('Your specialty (optional)').selectOption({ index: 1 });
+    expect(await record(other)).toMatchObject({ name: '', character: 'dev' });
+  });
+
+  test('a return to the tab keeps the cart when nothing changed', async ({ page }) => {
+    await open(page, '/qa-lab');
+    await reportBug(page, 'Mouse', null, 'stock check');
+    await wakeUp(page);
+    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+    await expect(page.getByTestId('lab-cart-items')).toHaveText('Mouse');
+    await expect(page.locator('[data-finding]')).toHaveCount(1);
+  });
+
+  test('progress that could not be saved survives a return to the tab', async ({ page }) => {
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('full', 'QuotaExceededError');
+      };
+    });
+    await open(page, '/');
+    const panel = await openPanel(page);
+    await panel.getByLabel('Your name').fill('Ayşe');
+    await wakeUp(page);
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    await expect(panel.getByTestId('profile-role')).toHaveText('QA');
+    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+  });
+});
+
 test.describe('character and tasks', () => {
   const taskState = (panel: Locator, id: string) => panel.locator(`[data-task="${id}"]`);
 
