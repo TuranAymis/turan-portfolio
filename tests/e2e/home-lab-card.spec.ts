@@ -56,15 +56,6 @@ test.describe('QA Lab card on a desktop', () => {
       });
     }
   }
-
-  test('the card comes before the CV button on screen and for the keyboard', async ({ page }) => {
-    await open(page, '/');
-    const cv = page.locator('#main-scroll a[href="/resume.pdf"]');
-    expect(await bottomOf(page, card(page))).toBeLessThan((await cv.boundingBox())!.y);
-    await card(page).focus();
-    await page.keyboard.press('Tab');
-    await expect(cv).toBeFocused();
-  });
 });
 
 test.describe('QA Lab card on a phone', () => {
@@ -97,7 +88,7 @@ test.describe('home actions', () => {
     const main = page.locator('#main-scroll');
 
     const download = page.waitForEvent('download');
-    await main.locator('a[href="/resume.pdf"]').click();
+    await page.locator('a[href="/resume.pdf"]:visible').click();
     expect((await download).url()).toContain('/resume.pdf');
 
     await main.getByRole('button', { name: 'View Specs' }).click();

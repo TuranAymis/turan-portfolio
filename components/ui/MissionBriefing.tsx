@@ -42,7 +42,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
             <a
               href="/resume.pdf"
               download
-              className="relative overflow-hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-8 rounded clip-path-polygon transition-all hover:translate-x-1 group/btn w-full sm:w-auto"
+              className="md:hidden relative overflow-hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-8 rounded clip-path-polygon transition-all hover:translate-x-1 group/btn w-full sm:w-auto"
             >
               <div className="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-300"></div>
               <div className="flex items-center justify-center gap-3 relative z-10">
