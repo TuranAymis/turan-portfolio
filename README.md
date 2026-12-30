@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Panel özeti, rolün görev listesinde olmayan adımı eksik göstermiyor (önizlemede, 30 Aralık 2026).
 - Ürün analizi QA Lab'ı anlatıyor; kaldırılan oyunlaştırma arşiv kaydı olarak işaretlendi (30 Aralık 2026).
 - Bir sekmede sıfırlanan QA Lab ilerlemesi, açık kalan öteki sekmeden geri gelmiyor (önizlemede, 30 Aralık 2026).
 - Seçilen dil sayfa yenilenince korunuyor (30 Aralık 2026).
