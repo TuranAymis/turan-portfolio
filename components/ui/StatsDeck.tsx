@@ -41,7 +41,7 @@ const StatsDeck: React.FC<StatsDeckProps> = () => {
           <Users size={16} className="text-amber-500" />
         </div>
         <div className="text-2xl font-bold text-white group-hover:text-amber-400 transition-colors">{t.agileLabel}</div>
-        <div className="text-xs text-slate-500 mt-2 font-mono">SYNCED: 100%</div>
+        <div className="text-xs text-slate-500 mt-2 font-mono">{t.syncedLabel}: 100%</div>
       </div>
     </div>
   );

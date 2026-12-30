@@ -32,6 +32,15 @@ describe('translations', () => {
     expect([...trTexts.keys()].sort()).toEqual([...enTexts.keys()].sort());
   });
 
+  it('translates the feedback window, intro, contact log and page texts outside the game', () => {
+    const paths = ['feedback.title', 'feedback.submit', 'feedback.types.bug', 'contactUplinkLog', 'syncedLabel', 'expandingJobLog', 'introBoot', 'introInit'];
+    for (const path of paths) {
+      expect(enTexts.has(path), path).toBe(true);
+      expect(trTexts.get(path), path).not.toBe(enTexts.get(path));
+    }
+    expect(trTexts.get('expandingJobLog')).toContain('{value}');
+  });
+
   it('keeps the same placeholders in both languages', () => {
     const placeholders = (text: string | undefined) => (text?.match(/\{\w+\}/g) ?? []).sort();
     for (const [path, text] of enTexts) expect(placeholders(trTexts.get(path)), path).toEqual(placeholders(text));

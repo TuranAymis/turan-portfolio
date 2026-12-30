@@ -1,5 +1,7 @@
+import type { LogMessage } from '../hooks/useTerminal';
 import { LogEntry, ToastNotification } from '../types';
 import { TranslationDictionary } from '../types';
+import { TRANSLATIONS } from '../constants';
 
 /** Every message a visitor sends from the site goes here. */
 export const CONTACT_EMAIL = 'aymis.dev@gmail.com';
@@ -8,7 +10,7 @@ interface ContactHandlerProps {
   name: string;
   email: string;
   message: string;
-  addLog: (message: string, level: LogEntry['level']) => void;
+  addLog: (message: LogMessage, level: LogEntry['level']) => void;
   spawnToast: (title: string, subtitle: string, type: ToastNotification['type']) => void;
   t: TranslationDictionary;
   onClearForm: () => void;
@@ -20,7 +22,7 @@ export const handleContactSubmit = (e: React.FormEvent, props: ContactHandlerPro
   const { name, email, message, addLog, spawnToast, t, onClearForm } = props;
   
   // 1. Confirmation
-  addLog('Uplink established. Data transmitted.', 'SUCCESS');
+  addLog((lang) => TRANSLATIONS[lang].contactUplinkLog, 'SUCCESS');
   spawnToast('Uplink Successful', t.sentSuccess, 'success');
   
   // 2. Prepare Mailto Link
