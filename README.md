@@ -1,8 +1,9 @@
 ## Canlı Proje Özeti
 
-**Durum (29 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab yenilemesi `qa-lab` dalında tamamlandı ve uçtan uca denendi; canlı siteye henüz çıkmadı, `main`'e geçiş onayını bekliyor. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
+**Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Ürün analizi QA Lab'ı anlatıyor; kaldırılan oyunlaştırma arşiv kaydı olarak işaretlendi (30 Aralık 2026).
 - Bir sekmede sıfırlanan QA Lab ilerlemesi, açık kalan öteki sekmeden geri gelmiyor (önizlemede, 30 Aralık 2026).
 - Seçilen dil sayfa yenilenince korunuyor (önizlemede, 30 Aralık 2026).
 - Ana sayfadaki QA Lab kartı masaüstünde kaydırmadan görünüyor (önizlemede, 30 Aralık 2026).
@@ -14,7 +15,6 @@
 - Açılış (boot) animasyonu yalnızca ilk ziyarette gösteriliyor (1 Ekim 2026).
 
 **Senden Beklenenler:**
-- QA Lab'ı önizleme adresinde denemen ve `main`'e geçişini onaylaman.
 - İçerik güncellemesi olduğunda `data/content.ts` (TR ve EN birlikte) ve `public/resume.pdf` güncellenir.
 - `main`'e merge canlı siteyi günceller: PR'ları sen onaylayıp merge edersin.
 
