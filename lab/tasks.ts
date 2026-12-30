@@ -114,3 +114,14 @@ export function getTaskList(progress: Progress): TaskList {
   const tasks = taskIdsFor(progress.character).map((id): Task => ({ id, done: isDone(id, progress) }));
   return { tasks, doneCount: tasks.filter((task) => task.done).length };
 }
+
+export type ReportPart = 'tests' | 'decision';
+
+/** What the panel summary calls missing: only steps that are on the role's own task list. */
+export function getMissingReportParts(progress: Progress): ReportPart[] {
+  const open = getTaskList(progress).tasks.filter((task) => !task.done).map((task) => task.id);
+  const parts: ReportPart[] = [];
+  if (open.includes('run_tests')) parts.push('tests');
+  if (open.includes('decide_release') || open.includes('decide_live_release')) parts.push('decision');
+  return parts;
+}
