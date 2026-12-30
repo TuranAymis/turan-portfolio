@@ -4,6 +4,32 @@
 > **Arşiv tarihi:** 2026-12-02. Ana sayfa özeti 28 Kasım 2026; "Güncel Durum — 16.10.2026" alt belgesi 16 Ekim 2026 tarihli.
 > **Kural:** Bu dosya yeni iş analizinin tek kaynağıdır. Notion sayfaları salt okunur arşiv olarak kalır.
 
+## Güncel ürün (30 Aralık 2026)
+
+Turan Aymış'ın Software QA portfolyosu: profil, deneyim, yetkinlikler, projeler ve iletişim; Türkçe ve İngilizce. Terminal, Ctrl+K komut paleti ve IDE görünümü vardır.
+
+Etkileşimli bölüm **QA Lab ("Yayın Kararı")**, `/qa-lab` sayfasındadır. Amaç, site sahibinin QA becerisini anlatmak yerine göstermektir:
+
+- Ziyaretçi bilerek hatalı bir deneme mağazasında (gerçek satış yok) kurala uymayan davranışları bulup bildirir.
+- Testleri tarayıcıda gerçekten çalıştırır, bulgulara önem verir, sürüm için yayın kararını verir ve raporu görür. Sonuç "doğru" ya da "yanlış" demez, puan yoktur.
+- Görev listesi seçilen karaktere göre değişir. Lider mağazayı oynamadan hazır bulgular üzerinden karar verir; İK öne çıkan bir projeye ve örnek rapora bakar.
+- Hesap yoktur; ilerleme yalnız tarayıcıda (`localStorage`) durur. CV ve iletişim oyundan bağımsız açıktır.
+
+Eski oyunlaştırma (XP, level, rozet, kapsam yüzdesi, sayfalardaki hata ikonları) kaldırılmıştır; yerini QA Lab almıştır. Kurallar, karakterler, görevler ve kapsam dışı işler: [`docs/specs/001-qa-lab.md`](specs/001-qa-lab.md).
+
+Yayın: Cloudflare Pages, git bağlantılı. `main`'e birleşme turanaymis.com'u günceller.
+
+## Bakım notları
+
+- İçerik değişikliği `data/content.ts` üzerinden, TR ve EN birlikte
+- CV değişikliği: `public/resume.pdf`; yeni sayfada `sitemap.xml` ve canonical güncellenir
+
+---
+
+# Arşiv (geçmiş kayıt)
+
+Aşağıdaki bölümler yazıldıkları tarihin durumunu anlatır; güncel ürün yukarıdadır. Oyunlaştırma ve Netlify yayını gibi ifadeler artık geçerli değildir.
+
 ## Notion ana sayfa özeti (28 Kasım 2026, arşiv)
 
 - **Durum:** Yayında.
@@ -56,7 +82,7 @@ Arşivlenen kart sayısı: 9. Kaynak: Trello Web and Games, DONE sütunu; son ak
 
 - Repo: TuranAymis/turan-portfolio (21 commit, son 01.10.2026)
 - React 19 + TypeScript, Vite 6, Tailwind 3, React Router 7, SEO (react-helmet-async); Netlify yayını
-- Terminal, komut paleti, oyunlaştırma ve TR/EN içerik
+- Terminal, komut paleti, oyunlaştırma (sonradan kaldırıldı, yerine QA Lab geldi) ve TR/EN içerik
 
 ### Son yapılanlar
 
@@ -67,6 +93,6 @@ Arşivlenen kart sayısı: 9. Kaynak: Trello Web and Games, DONE sütunu; son ak
 
 ### Bakım notları
 
-- İçerik değişikliği `data/content.ts` üzerinden, TR ve EN birlikte
-- CV değişikliği: `public/resume.pdf`; yeni sayfada `sitemap.xml` ve canonical güncellenir
+Geçerli bakım notları yukarıdaki "Bakım notları" bölümündedir.
+
 - Bu projenin Trello kartları artık Project Lab board'unda görünmüyor
