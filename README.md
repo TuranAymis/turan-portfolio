@@ -3,6 +3,7 @@
 **Durum (29 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab yenilemesi `qa-lab` dalında tamamlandı ve uçtan uca denendi; canlı siteye henüz çıkmadı, `main`'e geçiş onayını bekliyor. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Bir sekmede sıfırlanan QA Lab ilerlemesi, açık kalan öteki sekmeden geri gelmiyor (önizlemede, 30 Aralık 2026).
 - Seçilen dil sayfa yenilenince korunuyor (önizlemede, 30 Aralık 2026).
 - Ana sayfadaki QA Lab kartı masaüstünde kaydırmadan görünüyor (önizlemede, 30 Aralık 2026).
 - QA Lab, "Yayın Kararı" oyunu oldu (önizlemede): bilerek hatalı deneme mağazası, tarayıcıda gerçekten çalışan testler, karaktere göre görev listesi, terminal, yayın kararı ve rapor (29 Aralık 2026).

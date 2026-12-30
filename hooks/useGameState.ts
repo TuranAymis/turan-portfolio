@@ -1,6 +1,15 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { FloatingText, ToastNotification } from '../types';
-import { EMPTY_PROGRESS, clearProgress, limitName, limitReason, loadProgress, saveProgress } from '../lab/progress';
+import {
+  EMPTY_PROGRESS,
+  clearProgress,
+  isResetEvent,
+  limitName,
+  limitReason,
+  loadProgress,
+  readRecord,
+  saveProgress,
+} from '../lab/progress';
 import type { Progress } from '../lab/progress';
 
 const getStorage = () => window.localStorage;
@@ -8,6 +17,9 @@ const getStorage = () => window.localStorage;
 export const useGameState = () => {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(getStorage));
   const progressRef = useRef(progress);
+  // The record this tab last saw in storage; a different one there was written by another tab.
+  const [initialRecord] = useState(() => readRecord(getStorage));
+  const recordRef = useRef(initialRecord);
   const [resetCount, setResetCount] = useState(0);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
@@ -21,14 +33,39 @@ export const useGameState = () => {
     progressRef.current = next;
     setProgress(next);
     saveProgress(getStorage, next);
+    recordRef.current = readRecord(getStorage);
+  }, []);
+
+  /** Starts this tab over from what is in storage, without writing to it. */
+  const restart = useCallback((next: Progress) => {
+    recordRef.current = readRecord(getStorage);
+    progressRef.current = next;
+    setProgress(next);
+    setResetCount((count) => count + 1);
   }, []);
 
   const resetProgress = useCallback(() => {
     clearProgress(getStorage);
-    progressRef.current = EMPTY_PROGRESS;
-    setProgress(EMPTY_PROGRESS);
-    setResetCount((count) => count + 1);
-  }, []);
+    restart(EMPTY_PROGRESS);
+  }, [restart]);
+
+  // Without this, the next change here would write the progress that another tab reset back.
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (isResetEvent(event)) restart(EMPTY_PROGRESS);
+    };
+    // A page in the back/forward cache gets no storage events, so it looks for itself when it returns.
+    // Comparing records keeps progress that could not be saved, and the cart when nothing changed.
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && readRecord(getStorage) !== recordRef.current) restart(loadProgress(getStorage));
+    };
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, [restart]);
 
   const spawnFloatText = useCallback((text: string, x: number, y: number, color = 'text-white') => {
     const id = Date.now() + Math.random();
