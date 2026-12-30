@@ -361,6 +361,23 @@ test.describe('focus', () => {
     await expect(page.getByRole('dialog', { name: 'Command palette' }).getByRole('textbox')).toBeFocused();
   });
 
+  test('the profile panel is a dialog only where it covers the page', async ({ page, isMobile }) => {
+    await open(page, '/');
+    const dialog = page.getByRole('dialog', { name: en.profileTitle });
+    if (!isMobile) {
+      await expect(panelOf(page)).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      return;
+    }
+    await expect(dialog).toHaveCount(0);
+    await openPanel(page);
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await expect(dialog.getByTestId('profile-name')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
   test('the command palette keeps the focus and gives it back', async ({ page }) => {
     await open(page, '/qa-lab');
     await button(page, 'Store rules').focus();
