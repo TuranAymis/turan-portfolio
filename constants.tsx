@@ -1,5 +1,5 @@
 
-import { Skill, ExperienceItem, Language, TranslationDictionary, Quest, Project } from './types';
+import { Skill, ExperienceItem, Language, TranslationDictionary, Project } from './types';
 import { CONTENT, SKILLS as STATIC_SKILLS } from './data/content';
 
 // --- TRANSLATIONS ---
@@ -20,10 +20,6 @@ export const getExperience = (lang: Language): ExperienceItem[] => {
 
 export const getProjects = (lang: Language): Project[] => {
   return CONTENT[lang]?.projects || CONTENT['en'].projects;
-};
-
-export const getQuests = (lang: Language): Quest[] => {
-  return CONTENT[lang]?.quests || CONTENT['en'].quests;
 };
 
 export const getInitialLogs = (lang: Language): string[] => {

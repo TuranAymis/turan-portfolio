@@ -1,21 +1,19 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useGameState } from '../hooks/useGameState';
-import { Achievement, FloatingText, ToastNotification } from '../types';
+import { FloatingText, ToastNotification } from '../types';
+import type { Progress } from '../lab/progress';
 
 interface GameContextType {
-    xp: number;
-    level: number;
-    coverage: number;
-    setCoverage: (coverage: number) => void;
-    unlockedAchievements: Achievement[];
-    setUnlockedAchievements: React.Dispatch<React.SetStateAction<Achievement[]>>;
+    progress: Progress;
+    updateProgress: (changes: Partial<Progress>) => void;
+    resetProgress: () => void;
+    /** Changes on every reset: a `key` for what a page keeps on screen but does not save. */
+    resetCount: number;
     floatingTexts: FloatingText[];
     toasts: ToastNotification[];
     spawnFloatText: (text: string, x: number, y: number, color?: string) => void;
     spawnToast: (title: string, subtitle: string, type: ToastNotification['type']) => void;
     dismissToast: (id: number) => void;
-    gainXp: (amount: number, x?: number, y?: number, onLevelUp?: (newLevel: number) => void) => void;
-    triggerAchievement: (title: string, xpReward: number, onLog?: (message: string, level: string) => void) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);

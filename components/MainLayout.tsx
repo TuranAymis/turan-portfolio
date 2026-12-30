@@ -1,34 +1,33 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Terminal from './Terminal';
-import GamificationBar from './Gamification';
+import ProfilePanel from './ProfilePanel';
 import GameOverlay from './GameOverlay';
 import CommandPalette from './CommandPalette';
 import MatrixIntro from './MatrixIntro';
-import { useQuestSystem } from '../hooks/useQuestSystem';
-// import { useBugs } from '../hooks/useBugs'; // Replaced by BugContext
 import { useGame } from '../context/GameContext';
 import { useTerminalContext } from '../context/TerminalContext';
-import { useBugContext } from '../context/BugContext';
-import BugLayer from './BugLayer';
 import PerformanceMonitor from './PerformanceMonitor';
 import FeedbackModal from './FeedbackModal';
+import { TRANSLATIONS } from '../constants';
 import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { ViewState, type Language } from '../types';
-import { getQuests } from '../constants';
-import { handleRunTestSuite } from '../utils/testSuiteHandler';
+import { store } from '../lab/store';
+import { runStoreTests } from '../lab/testRunner';
+import type { CommandId } from '../utils/terminalCommands';
+import { formatTestRun } from '../utils/testRunReport';
 import {
     Globe,
     Terminal as TermIcon,
     Code,
     AlertCircle,
+    FlaskConical,
     Menu,
-    Trophy,
-    Bug,
+    User,
     FolderGit2,
-    X,
     Command
 } from 'lucide-react';
 
@@ -55,6 +54,7 @@ const VIEW_PATH_MAP: Record<string, ViewState> = {
     '/skills': ViewState.SKILLS,
     '/experience': ViewState.EXPERIENCE,
     '/projects': ViewState.PROJECTS,
+    '/qa-lab': ViewState.QA_LAB,
     '/contact': ViewState.CONTACT
 };
 
@@ -77,7 +77,7 @@ function markIntroSeen(): void {
 }
 
 const MainLayout: React.FC = () => {
-    const { registerNavigate, registerRunTests, registerUpdateQuest } = useAppContext();
+    const { registerNavigate, registerRunTests, isFeedbackOpen } = useAppContext();
     const { language, setLanguage, t } = useLocaleContext();
     const location = useLocation();
     const navigate = useNavigate();
@@ -87,88 +87,25 @@ const MainLayout: React.FC = () => {
     const currentView = VIEW_PATH_MAP[currentPath] || ViewState.HOME;
 
     // --- STATE ---
-    const [visitedViews, setVisitedViews] = useState<Set<ViewState>>(new Set());
     // The boot animation plays on the first visit only; afterwards visitors go straight to the content.
     const [showIntro, setShowIntro] = useState(() => !hasSeenIntro());
     const [showCmdPalette, setShowCmdPalette] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isStatsOpen, setIsStatsOpen] = useState(false);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isTerminalOpen, setIsTerminalOpen] = useState(true);
 
+    const closeMenu = () => setIsMobileMenuOpen(false);
+    const closeProfile = () => setIsProfileOpen(false);
+    const menuRef = useDialogFocus<HTMLDivElement>(isMobileMenuOpen, closeMenu);
+    const profileRef = useDialogFocus<HTMLDivElement>(isProfileOpen, closeProfile);
+
     // Logic from Contexts
-    const { addLog } = useTerminalContext();
-    const gameState = useGame();
-    // const bugs = useBugs(); // OLD HOOK REPLACED
-    const { setCurrentView: setBugView } = useBugContext();
+    const { addLog, handleCommand } = useTerminalContext();
+    const { updateProgress } = useGame();
 
-
-    // Sync View with BugContext
     useEffect(() => {
-        setBugView(currentView);
-    }, [currentView, setBugView]);
-
-    // Initialize Quest System
-    const questSystem = useQuestSystem({
-        initialQuests: getQuests(language),
-        onQuestComplete: () => { },
-        onGainXp: (amount) => {
-            gameState.gainXp(amount, undefined, undefined, (newLevel) => {
-                gameState.spawnToast(`${t.levelUp} ${newLevel}`, '', 'level-up');
-                addLog(`LEVEL UP! You are now Level ${newLevel}`, 'SUCCESS');
-            });
-        },
-        onSpawnToast: gameState.spawnToast,
-        onLog: addLog,
-        t,
-    });
-
-    // Re-initialize quests when language changes
-    useEffect(() => {
-        const localizedQuests = getQuests(language);
-        questSystem.reinitializeQuests(localizedQuests);
-    }, [language, t]);
-
-    // Track Visited Views & Navigation Effects
-    useEffect(() => {
-        addLog(`Navigating to ./${currentView}`, 'INFO');
-
-        if (!visitedViews.has(currentView)) {
-            const newVisited = new Set(visitedViews);
-            newVisited.add(currentView);
-            setVisitedViews(newVisited);
-
-            const newCoverage = (newVisited.size / 6) * 100;
-            gameState.setCoverage(newCoverage);
-            gameState.gainXp(50);
-            questSystem.updateQuest('q1', 1); // Cypress Scout: Visit pages
-
-            if (newVisited.size === 6) {
-                gameState.triggerAchievement("Full Coverage", 500, addLog);
-            }
-        }
+        addLog((lang) => TRANSLATIONS[lang].termNavigating.replace('{value}', currentView), 'INFO');
     }, [currentView]);
-
-    // Sync 'Grand Master' Quest with Achievements
-    const unlockedCount = gameState.unlockedAchievements.length;
-    useEffect(() => {
-        if (questSystem.activeQuest?.id === 'q4') {
-            // Check if current progress matches unlocked achievements
-            const discrepancy = unlockedCount - questSystem.activeQuest.current;
-            if (discrepancy > 0) {
-                questSystem.updateQuest('q4', discrepancy);
-            }
-        }
-    }, [unlockedCount, questSystem.activeQuest, questSystem.updateQuest]);
-
-    // Polyglot Tester Quest: Track language changes
-    const languageChangedRef = useRef(false);
-    useEffect(() => {
-        // Complete quest on first language change (from default 'en')
-        if (!languageChangedRef.current && language !== 'en') {
-            languageChangedRef.current = true;
-            questSystem.updateQuest('q4', 1); // Polyglot Tester quest
-        }
-    }, [language, questSystem.updateQuest]);
 
     // Handle Programmatic Navigation (from Terminal)
     const handleProgrammaticNavigate = (view: ViewState) => {
@@ -180,30 +117,32 @@ const MainLayout: React.FC = () => {
             case ViewState.SKILLS: path = '/skills'; break;
             case ViewState.EXPERIENCE: path = '/experience'; break;
             case ViewState.PROJECTS: path = '/projects'; break;
+            case ViewState.QA_LAB: path = '/qa-lab'; break;
             case ViewState.CONTACT: path = '/contact'; break;
         }
         navigate(path);
     };
 
-    // Main Test Handler
-    const handleRunTests = (e?: React.MouseEvent) => {
-        handleRunTestSuite(e, {
-            addLog: addLog,
-            spawnFloatText: gameState.spawnFloatText,
-            triggerAchievement: (title, xpReward) => gameState.triggerAchievement(title, xpReward, addLog),
-            t,
-            setIsTerminalOpen,
-            isTerminalOpen,
-        });
+    // Runs the demo store's real checks and shows the result in the terminal.
+    const handleRunTests = () => {
+        const run = runStoreTests(store);
+        setIsTerminalOpen(true);
+        formatTestRun(run, t).forEach(({ message, level }) => addLog(message, level));
+        updateProgress({ testResults: run.results });
     };
 
-    // Register Handlers for TerminalProvider
+    const handlePaletteCommand = (command: CommandId) => {
+        setShowCmdPalette(false);
+        // The report opens on the page; everything else is answered in the terminal.
+        if (command !== 'report') setIsTerminalOpen(true);
+        handleCommand(command);
+    };
+
+    // No dependency list: the handlers must always see the current language.
     useEffect(() => {
         registerNavigate(handleProgrammaticNavigate);
-        registerRunTests(() => handleRunTests());
-        registerUpdateQuest(questSystem.updateQuest);
-    }, [navigate, questSystem.updateQuest]);
-
+        registerRunTests(handleRunTests);
+    });
 
     // Intro Timer
     useEffect(() => {
@@ -220,12 +159,17 @@ const MainLayout: React.FC = () => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
+                // The palette would open under the feedback form and take the keyboard; closing the form is the visitor's choice.
+                if (isFeedbackOpen) return;
+                // The palette replaces the phone panel and the phone menu.
+                setIsProfileOpen(false);
+                setIsMobileMenuOpen(false);
                 setShowCmdPalette(prev => !prev);
             }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
+    }, [isFeedbackOpen]);
 
     if (showIntro) {
         return <MatrixIntro />;
@@ -237,13 +181,8 @@ const MainLayout: React.FC = () => {
             {/* Intro Animation */}
             {showIntro && <MatrixIntro />}
 
-            {/* BUG HUNT OVERLAY FRAME (Global) */}
-            <BugLayer />
-
-            {/* GAME VISUAL LAYER */}
-            <GameOverlay
-                onToastClick={(id) => gameState.toasts.find(toast => toast.id === id)?.type === 'quest' ? setIsStatsOpen(true) : null}
-            />
+            {/* Toasts and floating texts */}
+            <GameOverlay />
             <FeedbackModal />
 
             {/* PERFORMANCE MONITORING (Headless) */}
@@ -252,7 +191,12 @@ const MainLayout: React.FC = () => {
             {/* Mobile Header Bar */}
             <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-[#0f172a] border-b border-ide-border z-30 flex items-center justify-between px-4">
                 <div className="flex items-center gap-3">
-                    <button onClick={() => setIsMobileMenuOpen(true)} className="text-slate-400 hover:text-white">
+                    <button
+                        onClick={() => setIsMobileMenuOpen(true)}
+                        title={t.menuOpen}
+                        aria-label={t.menuOpen}
+                        className="text-slate-400 hover:text-white"
+                    >
                         <Menu size={24} />
                     </button>
                     <span className="font-bold text-sm tracking-tight text-white">{t.workspaceTitle}</span>
@@ -263,7 +207,7 @@ const MainLayout: React.FC = () => {
                     <div className="flex items-center gap-1">
                         <Globe size={14} className="text-slate-500" />
                         <select
-                            aria-label="Language"
+                            aria-label={t.languageLabel}
                             value={language}
                             onChange={(e) => setLanguage(e.target.value as Language)}
                             className="bg-slate-800 text-slate-300 text-xs border border-slate-700 rounded px-1.5 py-0.5 outline-none focus:border-blue-500"
@@ -280,34 +224,41 @@ const MainLayout: React.FC = () => {
                     >
                         <Command size={20} />
                     </button>
-                    <button onClick={() => setIsStatsOpen(true)} className="text-yellow-500 hover:text-yellow-400 relative">
-                        <Trophy size={20} />
-                        {questSystem.activeQuest && !questSystem.activeQuest.isCompleted && (
-                            <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                        )}
+                    <button
+                        onClick={() => setIsProfileOpen(true)}
+                        title={t.profileOpen}
+                        aria-label={t.profileOpen}
+                        className="text-slate-400 hover:text-white"
+                    >
+                        <User size={20} />
                     </button>
                 </div>
             </div>
 
             {/* Mobile Sidebar Overlay */}
             {isMobileMenuOpen && (
-                <div className="fixed inset-0 z-50 md:hidden flex">
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}></div>
+                <div
+                    ref={menuRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={t.workspaceTitle}
+                    className="fixed inset-0 z-50 md:hidden flex"
+                >
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeMenu}></div>
                     <Sidebar
                         className="w-[80%] max-w-[300px] h-full relative z-10 shadow-2xl animate-in slide-in-from-left duration-200"
-                        onClose={() => setIsMobileMenuOpen(false)}
+                        onClose={closeMenu}
                     />
                 </div>
             )}
 
-            {/* Mobile Stats Overlay */}
-            {isStatsOpen && (
-                <div className="fixed inset-0 z-50 md:hidden flex justify-end">
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsStatsOpen(false)}></div>
-                    <GamificationBar
-                        activeQuest={questSystem.activeQuest}
+            {/* Profile Overlay (phone and tablet; from lg on the panel is a column) */}
+            {isProfileOpen && (
+                <div ref={profileRef} className="fixed inset-0 z-50 lg:hidden flex justify-end">
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeProfile}></div>
+                    <ProfilePanel
                         className="w-[85%] max-w-[320px] h-full relative z-10 animate-in slide-in-from-right duration-200 bg-slate-900 border-l border-ide-border"
-                        onClose={() => setIsStatsOpen(false)}
+                        onClose={closeProfile}
                     />
                 </div>
             )}
@@ -330,8 +281,9 @@ const MainLayout: React.FC = () => {
                                 {currentView === ViewState.SKILLS && <Code size={12} />}
                                 {currentView === ViewState.EXPERIENCE && <TermIcon size={12} />}
                                 {currentView === ViewState.PROJECTS && <FolderGit2 size={12} />}
+                                {currentView === ViewState.QA_LAB && <FlaskConical size={12} />}
                                 {currentView === ViewState.CONTACT && <AlertCircle size={12} />}
-                                {t[`nav${currentView === 'overview' ? 'Overview' : currentView === 'about.md' ? 'About' : currentView === 'skills.spec.ts' ? 'Skills' : currentView === 'history.log' ? 'History' : currentView === 'projects.json' ? 'Projects' : 'Contact'}`]}
+                                {t[`nav${currentView === 'overview' ? 'Overview' : currentView === 'about.md' ? 'About' : currentView === 'skills.spec.ts' ? 'Skills' : currentView === 'history.log' ? 'History' : currentView === 'projects.json' ? 'Projects' : currentView === ViewState.QA_LAB ? 'QaLab' : 'Contact'}`]}
                             </div>
                             <span className="absolute right-2 top-2 hover:bg-slate-700 rounded p-0.5 cursor-pointer text-slate-500">
                                 <XCircleIcon />
@@ -359,6 +311,7 @@ const MainLayout: React.FC = () => {
                         <div className="flex items-center gap-1">
                             <Globe size={14} className="text-slate-500 mr-1" />
                         <select
+                            aria-label={t.languageLabel}
                             value={language}
                             onChange={(e) => setLanguage(e.target.value as any)}
                             className="bg-slate-800 text-slate-300 text-xs border border-slate-700 rounded px-2 py-0.5 outline-none focus:border-blue-500"
@@ -367,6 +320,16 @@ const MainLayout: React.FC = () => {
                             <option value="tr">Türkçe</option>
                         </select>
                         </div>
+
+                        {/* Tablet widths have neither the phone header nor the panel column */}
+                        <button
+                            onClick={() => setIsProfileOpen(true)}
+                            title={t.profileOpen}
+                            aria-label={t.profileOpen}
+                            className="lg:hidden text-slate-400 hover:text-white hover:bg-[#1e293b] rounded px-2 py-1 transition-colors"
+                        >
+                            <User size={14} />
+                        </button>
                     </div>
                 </div>
 
@@ -376,7 +339,7 @@ const MainLayout: React.FC = () => {
                 </div>
 
                 {/* Viewport */}
-                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-48 md:pb-80' : 'pb-20 md:pb-24'}`} id="main-scroll">
+                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-60 md:pb-80 scroll-pb-64 md:scroll-pb-80' : 'pb-20 md:pb-24 scroll-pb-10'}`} id="main-scroll">
                     <div className="animate-in fade-in duration-500 slide-in-from-bottom-2">
                         <Outlet />
                     </div>
@@ -389,11 +352,9 @@ const MainLayout: React.FC = () => {
                 />
             </div>
 
-            {/* Desktop Gamification Sidebar (HUD) */}
+            {/* Desktop Profile Panel */}
             <div className="hidden lg:block w-72 shrink-0">
-                {/* Gamification Bar */}
-                <GamificationBar
-                    activeQuest={questSystem.activeQuest}
+                <ProfilePanel
                     className="h-full border-r border-[#1e293b]"
                 />
             </div>
@@ -402,6 +363,7 @@ const MainLayout: React.FC = () => {
             <CommandPalette
                 isOpen={showCmdPalette}
                 onClose={() => setShowCmdPalette(false)}
+                onCommand={handlePaletteCommand}
             />
         </div>
     );

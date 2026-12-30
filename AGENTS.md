@@ -1,26 +1,28 @@
 # turan-portfolio
 
-Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, deneyim, yetkinlikler, projeler, iletişim. TR/EN içerik, terminal/komut paleti/oyunlaştırma gibi etkileşimli öğeler. Canlı: https://www.turanaymis.com — Repo: https://github.com/TuranAymis/turan-portfolio
+Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, deneyim, yetkinlikler, projeler, iletişim. TR/EN içerik, terminal, komut paleti ve QA Lab gibi etkileşimli öğeler. Canlı: https://www.turanaymis.com — Repo: https://github.com/TuranAymis/turan-portfolio
 
 ## Stack
 - Dil/framework: React 19 + TypeScript 5.8, Vite 6, Tailwind CSS 3 (PostCSS), React Router 7 (BrowserRouter), react-helmet-async (SEO), lucide-react
 - Paket yöneticisi: npm (`.npmrc`: `legacy-peer-deps=true`); Node 22 ile doğrulandı (`nvm use 22`)
-- Yayın: Netlify (`public/_redirects` ile SPA yönlendirmesi)
+- Yayın: Cloudflare Pages, git bağlantılı (ayar panelde, repo içinde deploy adımı yok). `main` canlı siteyi, `qa-lab` dalı yalnız https://qa-lab.turan-portfolio.pages.dev önizlemesini günceller
 
 ## Komutlar
 - Kurulum: `npm ci`
 - Çalıştır: `npm run dev`
 - Test: `npm test` (Vitest birim testleri, `tests/unit`), `npm run test:e2e` (Playwright, `tests/e2e`; production build'i kendisi derleyip 4173'te sunar; ilk kurulumda `npx playwright install chromium`)
 - Typecheck/build: `npm run typecheck`, `npm run build` (çıktı `dist/`), `npm run preview`. Lint script'i yok.
-- CI: `.github/workflows/ci.yml` (push/PR: typecheck, unit, build, E2E). Yayın Netlify'dan ayrıca yapılır.
+- CI: `.github/workflows/ci.yml` (push/PR: typecheck, unit, build, E2E). CI yayın yapmaz; `main`'e her birleşme Cloudflare Pages'te canlıya çıkar.
 
 ## Yapı
 Kök dizinde düz yapı (`src/` yok):
-- `pages/` — Home, About, Experience, Skills, Projects, Contact sayfaları
-- `components/` — Terminal, CommandPalette, Sidebar, MainLayout, SEO, oyun/bug katmanları, `ui/`
-- `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game, Bug) ve ilgili hook'lar
+- `pages/` — Home, About, Experience, Skills, Projects, QaLab, Contact sayfaları
+- `components/` — Terminal (komut düğmeleri, `inspect` kodu: TerminalPanel), CommandPalette, Sidebar, MainLayout, SEO, FeedbackModal, ProfilePanel (ad, karakter, görev listesi, CV, iletişim, sıfırlama), QA Lab'ın karar ekranı (ReleaseDecision), Lider senaryosu (LeadScenario) ve raporu (ReleaseReport), `ui/`
+- `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game) ve ilgili hook'lar. Üstte açılan her pencere ve menü klavye odağını `useDialogFocus` ile tutar
 - `data/content.ts` — TR/EN içerik verisi (metin değişiklikleri buradan)
-- `utils/` — iletişim formu ve test-suite işleyicileri
+- `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`), karakterler (`roles.ts`), görev listesi (`tasks.ts`), hata bildirme ve ipucu (`findings.ts`), yayın kararı ve Lider senaryosu (`release.ts`), `inspect`in gösterdiği gerçek kod (`ruleSource.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
+- `utils/` — terminal komutları (`terminalCommands.ts`; yardım, düğmeler ve palet bu listeyi kullanır), iletişim formu, test çıktısı, bulgu kanıtı (`cartEvidence.ts`) ve yayın raporu ile e-posta bağlantısı (`releaseReport.ts`) metinleri
+- `tests/` — `unit/` (Vitest) ve `e2e/` (Playwright, masaüstü ve telefon); `e2e/full-game.spec.ts` oyunu QA, Lider, İK olarak ve karaktersiz (yalnız klavyeyle) baştan sona oynar
 - `public/` — favicon, og görseli, `resume.pdf` (CV), `sitemap.xml`, `robots.txt`, `_redirects`
 
 ## Konvansiyonlar

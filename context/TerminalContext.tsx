@@ -1,13 +1,18 @@
 
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useTerminal } from '../hooks/useTerminal';
+import type { LogMessage, TerminalPanelState } from '../hooks/useTerminal';
 import { LogEntry, ViewState, Language } from '../types';
 
 interface TerminalContextType {
     logs: LogEntry[];
-    addLog: (message: string, level?: LogEntry['level']) => void;
+    addLog: (message: LogMessage, level?: LogEntry['level']) => void;
     handleCommand: (cmd: string) => void;
     clearLogs: () => void;
+    panel: TerminalPanelState | null;
+    /** `report` was typed or pressed and the report has not opened yet. */
+    isReportRequested: boolean;
+    clearReportRequest: () => void;
     onNavigate: (view: ViewState) => void;
     onRunTests: () => void;
 }
@@ -27,17 +32,15 @@ interface TerminalProviderProps {
     language: Language;
     onNavigate: (view: ViewState) => void;
     onRunTests: () => void;
-    updateQuest?: (questId: string, amount?: number) => void;
 }
 
 export const TerminalProvider: React.FC<TerminalProviderProps> = ({
     children,
     language,
     onNavigate,
-    onRunTests,
-    updateQuest
+    onRunTests
 }) => {
-    const terminalState = useTerminal({ language, onNavigate, onRunTests, updateQuest });
+    const terminalState = useTerminal({ language, onNavigate, onRunTests });
 
     return (
         <TerminalContext.Provider value={{ ...terminalState, onNavigate, onRunTests }}>

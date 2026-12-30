@@ -1,0 +1,195 @@
+// The visitor's QA Lab progress: one versioned localStorage record that holds identifiers and the
+// visitor's own text. Anything unreadable falls back to empty progress, so the site always opens.
+import { COUPONS, PRODUCTS, RULE_IDS } from './catalog';
+import type { RuleId } from './catalog';
+import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from './roles';
+import type { CharacterId, SubRoleId, TaskRole } from './roles';
+import { CHECK_IDS } from './testRunner';
+import type { CheckResult } from './testRunner';
+
+export const PROGRESS_KEY = 'qa-lab-progress';
+export const PROGRESS_VERSION = 1;
+export const NAME_MAX_LENGTH = 40;
+export const REASON_MAX_LENGTH = 300;
+
+export const SEVERITIES = ['critical', 'medium', 'low'] as const;
+export type Severity = (typeof SEVERITIES)[number];
+
+export const DECISIONS = ['publish', 'stop', 'rollback', 'hotfix'] as const;
+export type Decision = (typeof DECISIONS)[number];
+
+export const LEAD_DECISIONS = ['rollback', 'hotfix', 'keep_live'] as const;
+export type LeadDecision = (typeof LEAD_DECISIONS)[number];
+
+/** Things the visitor did that no other field shows. */
+export const STEPS = [
+  'root_cause_shown',
+  'ready_findings_reviewed',
+  'report_seen',
+  'featured_project_opened',
+  'sample_report_seen',
+] as const;
+export type Step = (typeof STEPS)[number];
+
+/** The cart a bug was reported in; the expected and shown results are worked out from it. */
+export interface SavedCart {
+  productIds: string[];
+  couponCode: string | null;
+}
+
+export interface Finding {
+  rule: RuleId;
+  severity: Severity | null;
+  /** Missing only when the saved cart could not be read. */
+  cart?: SavedCart;
+}
+
+export interface Progress {
+  name: string;
+  character: CharacterId | null;
+  subRole: SubRoleId | null;
+  /** The role whose task the "other" character tries. */
+  triedRole: TaskRole | null;
+  openedRules: RuleId[];
+  findings: Finding[];
+  testResults: CheckResult[] | null;
+  decision: Decision | null;
+  /** The Lead scenario has its own release, so its decision never touches the visitor's own one. */
+  leadDecision: LeadDecision | null;
+  /** The finding a DEV would fix first. */
+  fixFirst: RuleId | null;
+  /** The finding an analyst would stop the release for. */
+  releaseBlocker: RuleId | null;
+  /** The finding a PO picks as the most harmful one. */
+  mostHarmful: RuleId | null;
+  /** The finding a PM wants fixed before the release. */
+  mustFix: RuleId | null;
+  steps: Step[];
+  reason: string;
+  /** Kept apart from `reason` for the same reason as `leadDecision`. */
+  leadReason: string;
+}
+
+export const EMPTY_PROGRESS: Progress = {
+  name: '',
+  character: null,
+  subRole: null,
+  triedRole: null,
+  openedRules: [],
+  findings: [],
+  testResults: null,
+  decision: null,
+  leadDecision: null,
+  fixFirst: null,
+  releaseBlocker: null,
+  mostHarmful: null,
+  mustFix: null,
+  steps: [],
+  reason: '',
+  leadReason: '',
+};
+
+/** Reading `window.localStorage` can itself throw, so storage is passed as a getter. */
+export type StorageGetter = () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** Counts characters, not UTF-16 units, so an emoji is never cut in half. */
+const limitText = (text: string, max: number) => Array.from(text).slice(0, max).join('');
+export const limitName = (name: string) => limitText(name, NAME_MAX_LENGTH);
+export const limitReason = (reason: string) => limitText(reason, REASON_MAX_LENGTH);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const oneOf = <T extends string>(allowed: readonly T[], value: unknown): T | null =>
+  allowed.find((item) => item === value) ?? null;
+
+const listOf = <T extends string>(allowed: readonly T[], value: unknown): T[] =>
+  Array.isArray(value) ? allowed.filter((item) => value.includes(item)) : [];
+
+const asText = (value: unknown) => (typeof value === 'string' ? value : '');
+
+/** All or nothing: a cart with a part left out would show the wrong evidence. */
+function readCart(value: unknown): SavedCart | null {
+  if (!isRecord(value) || !Array.isArray(value['productIds'])) return null;
+  const productIds = listOf(PRODUCTS.map((product) => product.id), value['productIds']);
+  if (productIds.length === 0 || productIds.length !== value['productIds'].length) return null;
+  const couponCode = oneOf(COUPONS.map((coupon) => coupon.code), value['couponCode']);
+  if (couponCode === null && value['couponCode'] !== null) return null;
+  return { productIds, couponCode };
+}
+
+function readFindings(value: unknown): Finding[] {
+  if (!Array.isArray(value)) return [];
+  const findings: Finding[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const rule = oneOf(RULE_IDS, item['rule']);
+    if (rule === null || findings.some((finding) => finding.rule === rule)) continue;
+    const cart = readCart(item['cart']);
+    findings.push({ rule, severity: oneOf(SEVERITIES, item['severity']), ...(cart && { cart }) });
+  }
+  return findings;
+}
+
+/** A run counts only when every check has a result. */
+function readTestResults(value: unknown): CheckResult[] | null {
+  if (!Array.isArray(value)) return null;
+  const results: CheckResult[] = [];
+  for (const id of CHECK_IDS) {
+    const saved: unknown = value.find((item) => isRecord(item) && item['id'] === id);
+    const status = isRecord(saved) ? oneOf(['pass', 'fail'] as const, saved['status']) : null;
+    if (status === null) return null;
+    results.push({ id, status });
+  }
+  return results;
+}
+
+function readProgress(record: Record<string, unknown>): Progress {
+  const character = oneOf(CHARACTER_IDS, record['character']);
+  const subRoles: readonly SubRoleId[] = character === null ? [] : CHARACTER_SUB_ROLES[character];
+  return {
+    name: limitName(asText(record['name'])),
+    character,
+    subRole: oneOf(subRoles, record['subRole']),
+    triedRole: oneOf(TASK_ROLES, record['triedRole']),
+    openedRules: listOf(RULE_IDS, record['openedRules']),
+    findings: readFindings(record['findings']),
+    testResults: readTestResults(record['testResults']),
+    decision: oneOf(DECISIONS, record['decision']),
+    leadDecision: oneOf(LEAD_DECISIONS, record['leadDecision']),
+    fixFirst: oneOf(RULE_IDS, record['fixFirst']),
+    releaseBlocker: oneOf(RULE_IDS, record['releaseBlocker']),
+    mostHarmful: oneOf(RULE_IDS, record['mostHarmful']),
+    mustFix: oneOf(RULE_IDS, record['mustFix']),
+    steps: listOf(STEPS, record['steps']),
+    reason: limitReason(asText(record['reason'])),
+    leadReason: limitReason(asText(record['leadReason'])),
+  };
+}
+
+export function loadProgress(getStorage: StorageGetter): Progress {
+  try {
+    const record: unknown = JSON.parse(getStorage().getItem(PROGRESS_KEY) ?? 'null');
+    if (!isRecord(record) || record['version'] !== PROGRESS_VERSION) return EMPTY_PROGRESS;
+    return readProgress(record);
+  } catch {
+    // Storage is unavailable or the record is not JSON.
+    return EMPTY_PROGRESS;
+  }
+}
+
+export function saveProgress(getStorage: StorageGetter, progress: Progress): void {
+  try {
+    getStorage().setItem(PROGRESS_KEY, JSON.stringify({ version: PROGRESS_VERSION, ...progress }));
+  } catch {
+    // Storage is unavailable or full; progress then lasts until the page is closed.
+  }
+}
+
+export function clearProgress(getStorage: StorageGetter): void {
+  try {
+    getStorage().removeItem(PROGRESS_KEY);
+  } catch {
+    // Nothing could have been saved.
+  }
+}

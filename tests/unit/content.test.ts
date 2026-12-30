@@ -1,22 +1,125 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT, SKILLS } from '../../data/content';
+import { PRODUCTS, RULE_IDS } from '../../lab/catalog';
+import { DECISIONS, LEAD_DECISIONS, SEVERITIES } from '../../lab/progress';
+import { PICK_FIELDS } from '../../lab/release';
+import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
+import { TASK_IDS } from '../../lab/tasks';
+import { CHECK_IDS } from '../../lab/testRunner';
 
 const en = CONTENT.en;
 const tr = CONTENT.tr;
 
+/** Every text with its full path, for example `labRules.stock`. */
+const collectTexts = (value: unknown, path = ''): [string, string][] =>
+  typeof value === 'object' && value !== null
+    ? Object.entries(value).flatMap(([key, child]) => collectTexts(child, path ? `${path}.${key}` : key))
+    : [[path, String(value)]];
+
+const enTexts = new Map(collectTexts(en.translations));
+const trTexts = new Map(collectTexts(tr.translations));
+
+/** Names, abbreviations and terms that are written the same way in Turkish. */
+const SAME_IN_BOTH = new Set([
+  'Agile / Scrum', 'qa_lab', 'QA Lab', 'Rollback', 'Hotfix', 'Mouse',
+  'DEV', 'QA', 'PM', 'PO', 'CTO', 'FE', 'BE', 'FS', 'DevOps', 'Business', 'Data',
+  'Tech Lead', 'Team Lead', 'QA Lead', 'Engineering Manager', 'Scrum Master',
+]);
+
 describe('translations', () => {
-  it('has the same keys in English and Turkish', () => {
-    expect(Object.keys(tr.translations).sort()).toEqual(Object.keys(en.translations).sort());
+  it('has the same keys in English and Turkish, at every depth', () => {
+    expect([...trTexts.keys()].sort()).toEqual([...enTexts.keys()].sort());
+  });
+
+  it('keeps the same placeholders in both languages', () => {
+    const placeholders = (text: string | undefined) => (text?.match(/\{\w+\}/g) ?? []).sort();
+    for (const [path, text] of enTexts) expect(placeholders(trTexts.get(path)), path).toEqual(placeholders(text));
+  });
+
+  it('leaves no English text in Turkish', () => {
+    const same = [...enTexts].filter(([path, text]) => trTexts.get(path) === text).map(([, text]) => text);
+    expect(same.filter((text) => !SAME_IN_BOTH.has(text))).toEqual([]);
+  });
+
+  it('names every store check and rule in both languages', () => {
+    for (const { translations } of [en, tr]) {
+      expect(Object.keys(translations.testChecks)).toEqual([...CHECK_IDS]);
+      expect(Object.keys(translations.testRules)).toEqual([...RULE_IDS]);
+      for (const label of [...Object.values(translations.testChecks), ...Object.values(translations.testRules)]) {
+        expect(label.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('names every character, sub-role, task and decision in both languages', () => {
+    const subRoles = Object.values(CHARACTER_SUB_ROLES).flat();
+    for (const { translations: t } of [en, tr]) {
+      for (const [labels, ids] of [
+        [t.characters, CHARACTER_IDS],
+        [t.characterHints, CHARACTER_IDS],
+        [t.subRoles, subRoles],
+        [t.subRoleHints, subRoles],
+        [t.tasks, TASK_IDS],
+        [t.decisions, new Set([...DECISIONS, ...LEAD_DECISIONS])],
+        [t.outcomes, new Set([...DECISIONS, ...LEAD_DECISIONS])],
+        [t.leadOptions, LEAD_DECISIONS],
+        [t.severities, SEVERITIES],
+        [t.decisionPicks, Object.keys(PICK_FIELDS)],
+      ] as const) {
+        expect(Object.keys(labels).sort()).toEqual([...ids].sort());
+        for (const label of Object.values(labels)) expect(label.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('names every product, rule text and hint of the QA Lab in both languages', () => {
+    for (const { translations: t } of [en, tr]) {
+      for (const [labels, ids] of [
+        [t.labProducts, PRODUCTS.map((product) => product.id)],
+        [t.labRules, RULE_IDS],
+        [t.labHints, RULE_IDS],
+      ] as const) {
+        expect(Object.keys(labels)).toEqual([...ids]);
+        for (const label of Object.values(labels)) expect(label.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('asks every role the question written in the spec, in both languages', () => {
+    const spec = readFileSync('docs/specs/001-qa-lab.md', 'utf-8');
+    const questions = Object.entries(tr.translations.decisionQuestions);
+    expect(questions).toHaveLength(6);
+    for (const [role, question] of questions) expect(spec, role).toContain(question);
+    expect(en.translations.decisionQuestions).toEqual({
+      qa: 'Would you approve the release with this evidence?',
+      dev: 'Which bug would you fix first?',
+      analyst: 'Which broken rule stops the release?',
+      po: 'Which one hurts users the most?',
+      pm: 'Do you keep the date, or wait for the fix?',
+      lead: 'Rollback, hotfix or keep it live?',
+    });
+  });
+
+  it('tells what a decision leads to without judging it', () => {
+    const judging = /doğru|yanlış|hatalı karar|\b(right|wrong|correct|incorrect|mistake|should have|Turan)\b/i;
+    for (const { translations: t } of [en, tr]) {
+      const texts = [
+        ...Object.values(t.outcomes),
+        ...Object.values(t.missedReleased),
+        ...Object.values(t.missedStopped),
+        t.liveNews,
+        t.liveNewsQuestion,
+      ];
+      for (const text of texts) expect(text).not.toMatch(judging);
+      expect(t.missedReleased.other).toContain('{count}');
+      expect(t.missedStopped.other).toContain('{count}');
+    }
   });
 
   it('has no empty translation values', () => {
-    for (const [lang, data] of Object.entries(CONTENT)) {
-      for (const [key, value] of Object.entries(data.translations)) {
-        if (typeof value === 'string') {
-          expect(value.trim(), `${lang}.${key}`).not.toBe('');
-        }
-      }
+    for (const texts of [enTexts, trTexts]) {
+      for (const [path, text] of texts) expect(text.trim(), path).not.toBe('');
     }
   });
 
@@ -132,7 +235,7 @@ describe('static assets', () => {
 
   it('lists every route in the sitemap', () => {
     const sitemap = readFileSync('public/sitemap.xml', 'utf-8');
-    for (const path of ['', 'about', 'skills', 'experience', 'projects', 'contact']) {
+    for (const path of ['', 'about', 'skills', 'experience', 'projects', 'qa-lab', 'contact']) {
       expect(sitemap).toContain(`<loc>https://turanaymis.com/${path}</loc>`);
     }
   });

@@ -1,13 +1,34 @@
-import { useState, useCallback } from 'react';
-import { Achievement, FloatingText, ToastNotification } from '../types';
+import { useState, useCallback, useRef } from 'react';
+import { FloatingText, ToastNotification } from '../types';
+import { EMPTY_PROGRESS, clearProgress, limitName, limitReason, loadProgress, saveProgress } from '../lab/progress';
+import type { Progress } from '../lab/progress';
+
+const getStorage = () => window.localStorage;
 
 export const useGameState = () => {
-  const [xp, setXp] = useState(0);
-  const [level, setLevel] = useState(1);
-  const [coverage, setCoverage] = useState(0);
-  const [unlockedAchievements, setUnlockedAchievements] = useState<Achievement[]>([]);
+  const [progress, setProgress] = useState<Progress>(() => loadProgress(getStorage));
+  const progressRef = useRef(progress);
+  const [resetCount, setResetCount] = useState(0);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
+
+  // Saved here rather than in an effect: an effect would write the record back right after a reset.
+  const updateProgress = useCallback((changes: Partial<Progress>) => {
+    const next = { ...progressRef.current, ...changes };
+    next.name = limitName(next.name);
+    next.reason = limitReason(next.reason);
+    next.leadReason = limitReason(next.leadReason);
+    progressRef.current = next;
+    setProgress(next);
+    saveProgress(getStorage, next);
+  }, []);
+
+  const resetProgress = useCallback(() => {
+    clearProgress(getStorage);
+    progressRef.current = EMPTY_PROGRESS;
+    setProgress(EMPTY_PROGRESS);
+    setResetCount((count) => count + 1);
+  }, []);
 
   const spawnFloatText = useCallback((text: string, x: number, y: number, color = 'text-white') => {
     const id = Date.now() + Math.random();
@@ -29,60 +50,15 @@ export const useGameState = () => {
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
-  const gainXp = useCallback((amount: number, x?: number, y?: number, onLevelUp?: (newLevel: number) => void) => {
-    setXp(prev => {
-      const newXp = prev + amount;
-      const threshold = level * 1000;
-      if (newXp >= threshold) {
-        const newLevel = level + 1;
-        setLevel(newLevel);
-        if (onLevelUp) {
-          onLevelUp(newLevel);
-        }
-      }
-      return newXp;
-    });
-    
-    if (x && y) {
-      spawnFloatText(`+${amount} XP`, x, y, 'text-emerald-400');
-    }
-  }, [level, spawnFloatText]);
-
-  const triggerAchievement = useCallback((title: string, xpReward: number, onLog?: (message: string, level: string) => void) => {
-    setUnlockedAchievements(prev => {
-      if (prev.some(a => a.title === title)) return prev;
-      
-      if (onLog) {
-        onLog(`ACHIEVEMENT UNLOCKED: ${title}`, 'SUCCESS');
-      }
-      
-      return [...prev, { 
-        id: Date.now().toString(), 
-        title, 
-        description: '', 
-        icon: null, 
-        unlocked: true, 
-        xpValue: xpReward 
-      }];
-    });
-    
-    gainXp(xpReward);
-  }, [gainXp]);
-
   return {
-    xp,
-    level,
-    coverage,
-    setCoverage,
-    unlockedAchievements,
-    setUnlockedAchievements,
+    progress,
+    updateProgress,
+    resetProgress,
+    resetCount,
     floatingTexts,
     toasts,
     spawnFloatText,
     spawnToast,
     dismissToast,
-    gainXp,
-    triggerAchievement,
   };
 };
-

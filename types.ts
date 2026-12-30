@@ -1,5 +1,14 @@
 
-import React from 'react';
+import type { RuleId } from './lab/catalog';
+import type { Decision, LeadDecision, Severity } from './lab/progress';
+import type { NotLiveReason, PickRole, QuestionRole } from './lab/release';
+import type { CharacterId, SubRoleId } from './lab/roles';
+import type { TaskId } from './lab/tasks';
+import type { CheckId } from './lab/testRunner';
+import type { CommandId } from './utils/terminalCommands';
+
+/** `{count}` in `other` is replaced with the number. */
+export type CountText = Record<'one' | 'other', string>;
 
 export type SkillCategory = 'automation' | 'languages' | 'api' | 'devops' | 'tracking' | 'testing';
 
@@ -49,6 +58,7 @@ export interface TranslationDictionary {
   navHistory: string;
   navContact: string;
   navProjects: string;
+  navQaLab: string;
   // Projects
   projectsTitle: string;
   featuredLabel: string;
@@ -67,21 +77,37 @@ export interface TranslationDictionary {
   termPlaceholder: string;
   // Terminal Help
   termHelpIntro: string;
-  termHelpRunTests: string;
-  termHelpGoto: string;
-  termHelpWhoami: string;
-  termHelpClear: string;
+  commandHelp: Record<CommandId, string>;
+  termNavigating: string;
+  termOpen: string;
+  termMinimize: string;
+  termClose: string;
+  termPrompt: string;
+  termSimulationOff: string;
+  termCommands: string;
+  termUnknownCommand: string;
+  termUnknownBug: string;
+  termUnknownPage: string;
+  termUsage: string;
+  termWords: Record<'inspect' | 'goto', string>;
+  termRulesHint: string;
+  termReportOpened: string;
+  termNotLive: Record<NotLiveReason, string>;
+  // Code shown by `inspect`
+  inspectHelp: string;
+  inspectWrongLine: string;
+  inspectFound: string;
+  inspectCauses: Record<RuleId, string>;
   // Test Suite (run-tests)
-  testLLMJudgeRun: string;
-  testLLMJudgePass: string;
-  // System Commands Panel
-  cmdRunTestsDesc: string;
-  cmdGotoDesc: string;
-  cmdWhoamiDesc: string;
-  cmdHelpDesc: string;
-  // Hints
-  hints: string[];
+  testChecks: Record<CheckId, string>;
+  testsPassed: string;
+  testsFailed: string;
+  testsOutOfScope: string;
+  testRules: Record<RuleId, string>;
   // Sidebar
+  languageLabel: string;
+  menuOpen: string;
+  menuClose: string;
   workspaceTitle: string;
   portfolioProject: string;
   downloadCV: string;
@@ -89,21 +115,139 @@ export interface TranslationDictionary {
   reportIssue: string;
   // Command Palette
   openCmdPalette: string;
+  cmdPaletteTitle: string;
   cmdPalettePlaceholder: string;
   cmdPaletteHelp: string;
-  // Gamification
-  level: string;
-  activeQuest: string;
-  allComplete: string;
-  coverage: string;
-  badges: string;
-  sysCmds: string;
-  hintSys: string;
-  // Game Overlay
-  achUnlocked: string;
-  levelUp: string;
-  questComp: string;
-  clickDismiss: string;
+  cmdPalettePages: Record<'home' | 'skills' | 'projects' | 'qa-lab', string>;
+  // Profile Panel
+  profileTitle: string;
+  profileOpen: string;
+  profileClose: string;
+  profileNameLabel: string;
+  profileGuest: string;
+  profilePrivacy: string;
+  profileContact: string;
+  profileReset: string;
+  profileCharacter: string;
+  profileSubRole: string;
+  profileSubRoleNone: string;
+  profileTriedRole: string;
+  profileTriedRoleNone: string;
+  profileHint: string;
+  profileTasks: string;
+  profileTasksDone: string; // Follows the counter: "4/7 done"
+  profileTaskDone: string;
+  profileTaskNotDone: string;
+  profileSummary: string;
+  profileFindings: string;
+  profileDecision: string;
+  profileNoDecision: string;
+  profileReport: string;
+  profileReportReady: string;
+  profileReportMissing: string;
+  profileReportNeedsTests: string;
+  profileReportNeedsDecision: string;
+  characters: Record<CharacterId, string>;
+  characterHints: Record<CharacterId, string>;
+  subRoles: Record<SubRoleId, string>;
+  subRoleHints: Record<SubRoleId, string>;
+  tasks: Record<TaskId, string>;
+  decisions: Record<Decision | LeadDecision, string>;
+  // QA Lab
+  labSeoTitle: string;
+  labSeoDesc: string;
+  labCardTitle: string;
+  labCardDesc: string;
+  labTitle: string;
+  labIntro: string;
+  labNotice: string;
+  labRulesTitle: string;
+  labRules: Record<RuleId, string>;
+  labStoreTitle: string;
+  labProducts: Record<string, string>;
+  labInStock: string;
+  labSoldOut: string;
+  labAdd: string;
+  labRemove: string;
+  labCartTitle: string;
+  labCartEmpty: string;
+  labCoupon: string;
+  labCouponDisabled: string;
+  labCouponValid: string;
+  labCouponExpired: string;
+  labSubtotal: string;
+  labShipping: string;
+  labDiscount: string;
+  labTotal: string;
+  labReportTitle: string;
+  labReportHelp: string;
+  labReportRule: string;
+  labReport: string;
+  labReportAdded: string;
+  labReportAlready: string;
+  labReportNotInCart: string;
+  labHint: string;
+  labHints: Record<RuleId, string>;
+  labAllFound: string;
+  labFindingsTitle: string;
+  labFindingsEmpty: string;
+  labFindingCart: string;
+  labExpected: string;
+  labShown: string;
+  // Parts of a finding's expected and shown results: "Mouse added, total 300 TL"
+  labProductAdded: string;
+  labProductRefused: string;
+  labCouponAccepted: string;
+  labCouponRejected: string;
+  labEvidenceTotal: string;
+  labTestsTitle: string;
+  labTestsHelp: string;
+
+  // QA Lab decision and report
+  severities: Record<Severity, string>;
+  severityLabel: string;
+  severityNone: string;
+  decisionQuestions: Record<QuestionRole, string>;
+  decisionHelp: string;
+  decisionNoFindings: string;
+  decisionPicks: Record<PickRole, string>;
+  decisionPickNone: string;
+  decisionReason: string;
+  liveNewsTitle: string;
+  liveNews: string;
+  liveNewsQuestion: string;
+  leadIntro: string;
+  leadFindings: string;
+  leadOptions: Record<LeadDecision, string>;
+  outcomeTitle: string;
+  outcomes: Record<Decision | LeadDecision, string>;
+  missedReleased: CountText;
+  missedStopped: CountText;
+  reportTitle: string;
+  reportHelp: string;
+  reportShow: string;
+  reportHide: string;
+  reportName: string;
+  reportRole: string;
+  reportNoRole: string;
+  reportNoFindings: string;
+  reportNoTests: string;
+  reportNoDecision: string;
+  reportReason: string;
+  reportNoReason: string;
+  reportCopy: string;
+  reportCopied: string;
+  reportCopyFailed: string;
+  reportSend: string;
+  reportSendHelp: string;
+  reportSendShortened: string;
+  reportMailShortened: string;
+  reportMailNoReason: string;
+  reportProjects: string;
+  reportSampleTitle: string;
+  reportSampleHelp: string;
+  reportSampleName: string;
+  reportSampleReason: string;
   // RPG Stats
   charSheet: string;
   stats: string;
@@ -117,7 +261,6 @@ export interface TranslationDictionary {
     dex: string;
   };
   // Game Dashboard
-  missionStart: string;
   missionBrief: string;
   sysStatus: string;
   playerReady: string;
@@ -140,15 +283,6 @@ export interface Skill {
   category: SkillCategory;
   icon: string;
   isMastered: boolean;
-}
-
-export interface Achievement {
-  id: string;
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  unlocked: boolean;
-  xpValue: number;
 }
 
 export interface ProjectDetail {
@@ -204,43 +338,8 @@ export enum ViewState {
   SKILLS = 'skills.spec.ts',
   EXPERIENCE = 'history.log',
   PROJECTS = 'projects.json',
+  QA_LAB = 'qa_lab.test.ts',
   CONTACT = 'report_bug.form'
-}
-
-// --- BUG HUNT TYPES ---
-export type BugType = 'visual' | 'functional' | 'console' | 'security';
-export type BugDifficulty = 'easy' | 'medium' | 'hard';
-
-export interface Bug {
-  id: string;
-  type: BugType;
-  difficulty: BugDifficulty;
-  title: string;
-  description: string;
-  location: ViewState | 'global'; // Where it appears
-  isCaught: boolean;
-  xpReward: number;
-
-  // Positioning for Visual Bugs
-  top?: string;
-  left?: string;
-  style?: React.CSSProperties;
-
-  // Interaction
-  glitchEffect?: string; // CSS class for animation
-}
-
-// --- GAME TYPES ---
-
-export interface Quest {
-  id: string;
-  title: string;
-  description: string;
-  target: number;
-  current: number;
-  rewardXp: number;
-  isCompleted: boolean;
-  objectives?: string[]; // Optional sub-objectives
 }
 
 export interface FloatingText {
@@ -255,5 +354,5 @@ export interface ToastNotification {
   id: number;
   title: string;
   subtitle: string;
-  type: 'achievement' | 'level-up' | 'quest';
+  type: 'success' | 'info';
 }

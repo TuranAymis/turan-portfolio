@@ -7,6 +7,7 @@ import {
   Terminal as TerminalIcon,
   PlayCircle,
   Bug,
+  FlaskConical,
   Layout,
   ChevronRight,
   ChevronDown,
@@ -24,7 +25,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
-  const { setFeedbackOpen, triggerUpdateQuest } = useAppContext();
+  const { setFeedbackOpen } = useAppContext();
   const { t } = useLocaleContext();
 
   if (!t) {
@@ -64,7 +65,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
           <span className="font-bold text-sm tracking-tight text-white">{t.workspaceTitle}</span>
         </div>
         {onClose && (
-          <button onClick={onClose} className="md:hidden text-slate-400 hover:text-white">
+          <button onClick={onClose} title={t.menuClose} aria-label={t.menuClose} className="md:hidden text-slate-400 hover:text-white">
             <X size={18} />
           </button>
         )}
@@ -90,6 +91,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
               <NavItem to="/skills" label={t.navSkills} icon={PlayCircle} extension=".spec.ts" />
               <NavItem to="/experience" label={t.navHistory} icon={FileCode} extension=".log" />
               <NavItem to="/projects" label={t.navProjects} icon={FolderGit2} extension=".json" />
+              <NavItem to="/qa-lab" label={t.navQaLab} icon={FlaskConical} extension=".test.ts" />
               <NavItem to="/contact" label={t.navContact} icon={Bug} extension=".form" />
             </div>
           )}
@@ -111,9 +113,6 @@ const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
         <a
           href="/resume.pdf"
           download
-          onClick={(e) => {
-            triggerUpdateQuest('q5', 1);
-          }}
           className="w-full flex items-center gap-2 px-3 py-2 bg-blue-900/20 hover:bg-blue-900/40 text-blue-400 rounded text-xs transition-all border border-blue-500/50 hover:border-blue-400 hover:shadow-[0_0_15px_rgba(59,130,246,0.5)] group"
         >
           <Download size={12} className="group-hover:animate-bounce" />
@@ -122,7 +121,10 @@ const Sidebar: React.FC<SidebarProps> = ({ className, onClose }) => {
 
         {/* Feedback Trigger */}
         <button
-          onClick={() => setFeedbackOpen(true)}
+          onClick={() => {
+            onClose?.(); // the form replaces the phone menu
+            setFeedbackOpen(true);
+          }}
           className="w-full flex items-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors border border-slate-700"
         >
           <AlertTriangle size={12} className="text-yellow-500" />

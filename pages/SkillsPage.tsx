@@ -9,13 +9,12 @@ import SEO from '../components/SEO';
 
 const SkillsPage: React.FC = () => {
   const { t } = useLocaleContext();
-  const { spawnFloatText, gainXp } = useGame();
+  const { spawnFloatText } = useGame();
 
   if (!t) return null;
 
   const handleSkillClick = (e: React.MouseEvent, skillName: string) => {
     spawnFloatText(`Running ${skillName}...`, e.clientX, e.clientY, 'text-emerald-300');
-    gainXp(10, e.clientX, e.clientY - 20);
   };
   return (
     <div className="max-w-5xl mx-auto px-2 md:px-0">

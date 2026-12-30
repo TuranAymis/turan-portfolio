@@ -4,6 +4,7 @@ import { X, Send, AlertTriangle, Bug } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useGame } from '../context/GameContext';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 const FeedbackModal: React.FC = () => {
     const { isFeedbackOpen, setFeedbackOpen } = useAppContext();
@@ -18,6 +19,8 @@ const FeedbackModal: React.FC = () => {
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const dialogRef = useDialogFocus<HTMLDivElement>(isFeedbackOpen, () => setFeedbackOpen(false));
+
     if (!isFeedbackOpen) return null;
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -31,7 +34,7 @@ const FeedbackModal: React.FC = () => {
         window.location.href = `mailto:aymis.dev@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
         addLog('Mail draft opened. Send it from your mail app.', 'SUCCESS');
-        spawnToast('Mail Draft Ready', 'Send it from your mail app.', 'quest');
+        spawnToast('Mail Draft Ready', 'Send it from your mail app.', 'info');
 
         setFeedbackOpen(false);
         setFormData({ name: '', email: '', type: 'bug', message: '' });
@@ -39,7 +42,7 @@ const FeedbackModal: React.FC = () => {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setFeedbackOpen(false)}></div>
 
             <div lang="en" className="relative w-full max-w-md bg-slate-900 border border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.2)] rounded-lg overflow-hidden animate-in zoom-in-95 duration-200">
@@ -49,7 +52,7 @@ const FeedbackModal: React.FC = () => {
                         <Bug size={16} />
                         Feedback // Bug Report
                     </div>
-                    <button onClick={() => setFeedbackOpen(false)} className="text-slate-400 hover:text-white transition-colors">
+                    <button onClick={() => setFeedbackOpen(false)} aria-label="Close" className="text-slate-400 hover:text-white transition-colors">
                         <X size={18} />
                     </button>
                 </div>

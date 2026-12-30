@@ -1,12 +1,14 @@
 import { LogEntry, ToastNotification } from '../types';
 import { TranslationDictionary } from '../types';
 
+/** Every message a visitor sends from the site goes here. */
+export const CONTACT_EMAIL = 'aymis.dev@gmail.com';
+
 interface ContactHandlerProps {
   name: string;
   email: string;
   message: string;
   addLog: (message: string, level: LogEntry['level']) => void;
-  triggerAchievement: (title: string, xpReward: number) => void;
   spawnToast: (title: string, subtitle: string, type: ToastNotification['type']) => void;
   t: TranslationDictionary;
   onClearForm: () => void;
@@ -15,17 +17,16 @@ interface ContactHandlerProps {
 export const handleContactSubmit = (e: React.FormEvent, props: ContactHandlerProps) => {
   e.preventDefault();
   
-  const { name, email, message, addLog, triggerAchievement, spawnToast, t, onClearForm } = props;
+  const { name, email, message, addLog, spawnToast, t, onClearForm } = props;
   
-  // 1. Gamification Effects
+  // 1. Confirmation
   addLog('Uplink established. Data transmitted.', 'SUCCESS');
-  triggerAchievement('Social Butterfly', 100);
-  spawnToast('Uplink Successful', t.sentSuccess, 'achievement');
+  spawnToast('Uplink Successful', t.sentSuccess, 'success');
   
   // 2. Prepare Mailto Link
   const subject = `[QA Portfolio] Transmission from ${name}`;
   const body = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-  const mailtoLink = `mailto:aymis.dev@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailtoLink = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
   // 3. Open Email Client
   window.location.href = mailtoLink;
