@@ -1,6 +1,9 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useState, ReactNode } from 'react';
 import { Language, TranslationDictionary } from '../types';
 import { TRANSLATIONS } from '../constants';
+import { loadLanguage, saveLanguage } from '../utils/languagePreference';
+
+const getStorage = () => window.localStorage;
 
 interface LocaleContextType {
     language: Language;
@@ -23,7 +26,11 @@ interface LocaleProviderProps {
 }
 
 export const LocaleProvider: React.FC<LocaleProviderProps> = ({ children }) => {
-    const [language, setLanguage] = useState<Language>('en');
+    const [language, setCurrentLanguage] = useState<Language>(() => loadLanguage(getStorage));
+    const setLanguage = useCallback((lang: Language) => {
+        setCurrentLanguage(lang);
+        saveLanguage(getStorage, lang);
+    }, []);
     const t = TRANSLATIONS[language];
 
     return (
