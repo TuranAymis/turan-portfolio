@@ -24,7 +24,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
             <Target size={16} /> {t.missionBrief}
           </h3>
 
-          <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white mb-4 tracking-tighter uppercase glitch-effect break-words">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl min-[1366px]:text-6xl font-black text-white mb-4 tracking-tighter uppercase glitch-effect break-words">
             TURAN AYMIS
           </h1>
 
@@ -42,7 +42,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
             <a
               href="/resume.pdf"
               download
-              className="relative overflow-hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-8 rounded clip-path-polygon transition-all hover:translate-x-1 group/btn w-full sm:w-auto"
+              className="md:hidden relative overflow-hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-8 rounded clip-path-polygon transition-all hover:translate-x-1 group/btn w-full sm:w-auto"
             >
               <div className="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-300"></div>
               <div className="flex items-center justify-center gap-3 relative z-10">

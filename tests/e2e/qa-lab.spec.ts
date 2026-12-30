@@ -207,7 +207,7 @@ test.describe('ways in', () => {
     await open(page, '/');
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      main(page).getByRole('link', { name: 'Download CV' }).click(),
+      page.getByRole('link', { name: 'Download CV' }).locator('visible=true').click(),
     ]);
     expect(download.suggestedFilename()).toBe('resume.pdf');
     await main(page).getByRole('link', { name: /Make the release call, 3 minutes/ }).click();

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
+import { useLocaleContext } from '../context/LocaleContext';
 
 const MatrixIntro: React.FC = () => {
+  const { t } = useLocaleContext();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -70,10 +72,10 @@ const MatrixIntro: React.FC = () => {
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
       <div className="relative z-10 flex flex-col items-center gap-4">
          <div className="text-emerald-500 font-mono text-4xl md:text-6xl font-bold tracking-[0.2em] animate-pulse game-text-shadow">
-            SYSTEM BOOT
+            {t.introBoot}
          </div>
          <div className="text-emerald-500/70 font-mono text-sm tracking-widest">
-            INITIALIZING NEURAL LINK...
+            {t.introInit}
          </div>
       </div>
     </div>

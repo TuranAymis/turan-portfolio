@@ -120,6 +120,37 @@ test.describe('language switch', () => {
   });
 });
 
+test.describe('saved language', () => {
+  test('is English on the first visit and stays Turkish after a refresh', async ({ page }) => {
+    const errors = trackErrors(page);
+    await open(page, '/experience');
+    const select = page.locator('select:visible').first();
+    await expect(select).toHaveValue('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    await select.selectOption('tr');
+    await page.reload();
+    await expect(select).toHaveValue('tr');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+    await expect(page.locator('body')).toContainText('Nis 2021');
+
+    await select.selectOption('en');
+    await page.reload();
+    await expect(select).toHaveValue('en');
+    await expect(page.locator('body')).toContainText('Apr 2021');
+    expect(errors).toEqual([]);
+  });
+
+  test('opens in English when the saved value is broken', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.addInitScript(() => window.localStorage.setItem('site-language', '{"language":'));
+    await open(page, '/experience');
+    await expect(page.locator('select:visible').first()).toHaveValue('en');
+    await expect(page.locator('body')).toContainText('Apr 2021');
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('boot intro', () => {
   test('plays on the first visit only', async ({ page }) => {
     await page.goto('/about');

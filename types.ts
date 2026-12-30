@@ -51,6 +51,30 @@ export interface TranslationDictionary {
   message: string;
   submit: string;
   sentSuccess: string;
+  contactUplinkLog: string;
+  syncedLabel: string;
+  expandingJobLog: string; // {value} = job id
+  openingLogText: string;
+  introBoot: string;
+  introInit: string;
+  feedback: {
+    title: string;
+    reporter: string;
+    reporterPlaceholder: string;
+    email: string;
+    emailPlaceholder: string;
+    reportType: string;
+    types: Record<'bug' | 'feature' | 'other', string>;
+    message: string;
+    messagePlaceholder: string;
+    transmitting: string;
+    submit: string;
+    close: string;
+    openingMailLog: string;
+    mailOpenedLog: string;
+    toastTitle: string;
+    toastText: string;
+  };
   // Sidebar
   navOverview: string;
   navAbout: string;
