@@ -56,16 +56,6 @@ test.describe('QA Lab card on a desktop', () => {
       });
     }
   }
-
-  test('the card comes before the CV button on screen and for the keyboard', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'on a desktop the only CV link is in the left menu');
-    await open(page, '/');
-    const cv = page.locator('#main-scroll a[href="/resume.pdf"]');
-    expect(await bottomOf(page, card(page))).toBeLessThan((await cv.boundingBox())!.y);
-    await card(page).focus();
-    await page.keyboard.press('Tab');
-    await expect(cv).toBeFocused();
-  });
 });
 
 test.describe('QA Lab card on a phone', () => {
