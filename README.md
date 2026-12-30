@@ -5,9 +5,9 @@
 **Son Tamamlananlar:**
 - Ürün analizi QA Lab'ı anlatıyor; kaldırılan oyunlaştırma arşiv kaydı olarak işaretlendi (30 Aralık 2026).
 - Bir sekmede sıfırlanan QA Lab ilerlemesi, açık kalan öteki sekmeden geri gelmiyor (önizlemede, 30 Aralık 2026).
-- Seçilen dil sayfa yenilenince korunuyor (önizlemede, 30 Aralık 2026).
-- Ana sayfadaki QA Lab kartı masaüstünde kaydırmadan görünüyor (önizlemede, 30 Aralık 2026).
-- QA Lab, "Yayın Kararı" oyunu oldu (önizlemede): bilerek hatalı deneme mağazası, tarayıcıda gerçekten çalışan testler, karaktere göre görev listesi, terminal, yayın kararı ve rapor (29 Aralık 2026).
+- Seçilen dil sayfa yenilenince korunuyor (30 Aralık 2026).
+- Ana sayfadaki QA Lab kartı masaüstünde kaydırmadan görünüyor (30 Aralık 2026).
+- QA Lab, "Yayın Kararı" oyunu oldu: bilerek hatalı deneme mağazası, tarayıcıda gerçekten çalışan testler, karaktere göre görev listesi, terminal, yayın kararı ve rapor (29 Aralık 2026).
 - 2027 içerik güncellemesi: yayındaki web ürünleri (DevToolbox, Kurala, To-Do: Quest) ve Medium yazıları eklendi, eskiyen bilgi ve kapalı bağlantılar çıkarıldı, bağlantı önizlemesi JavaScript'siz çalışıyor (29 Aralık 2026).
 - İletişim adresi güncellendi (PR #2, 4 Aralık 2026).
 - Notion iş analizi repoya taşındı, canlı özet eklendi (PR #1, 2 Aralık 2026).
