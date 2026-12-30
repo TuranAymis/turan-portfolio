@@ -24,7 +24,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
             <Target size={16} /> {t.missionBrief}
           </h3>
 
-          <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white mb-4 tracking-tighter uppercase glitch-effect break-words">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl min-[1366px]:text-6xl font-black text-white mb-4 tracking-tighter uppercase glitch-effect break-words">
             TURAN AYMIS
           </h1>
 
