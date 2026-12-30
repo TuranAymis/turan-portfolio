@@ -11,6 +11,7 @@ import {
   saveProgress,
 } from '../lab/progress';
 import type { Progress } from '../lab/progress';
+import type { CharacterId, SubRoleId } from '../lab/roles';
 
 const getStorage = () => window.localStorage;
 
@@ -21,6 +22,8 @@ export const useGameState = () => {
   const [initialRecord] = useState(() => readRecord(getStorage));
   const recordRef = useRef(initialRecord);
   const [resetCount, setResetCount] = useState(0);
+  // The sub-role of each character the visitor has left. Kept in memory only, not saved.
+  const subRolesRef = useRef<Partial<Record<CharacterId, SubRoleId | null>>>({});
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
 
@@ -36,10 +39,18 @@ export const useGameState = () => {
     recordRef.current = readRecord(getStorage);
   }, []);
 
+  // Arrow keys select every radio they pass, so leaving a character must not lose its sub-role.
+  const chooseCharacter = useCallback((character: CharacterId) => {
+    const { character: previous, subRole } = progressRef.current;
+    if (previous) subRolesRef.current[previous] = subRole;
+    updateProgress({ character, subRole: subRolesRef.current[character] ?? null });
+  }, [updateProgress]);
+
   /** Starts this tab over from what is in storage, without writing to it. */
   const restart = useCallback((next: Progress) => {
     recordRef.current = readRecord(getStorage);
     progressRef.current = next;
+    subRolesRef.current = {};
     setProgress(next);
     setResetCount((count) => count + 1);
   }, []);
@@ -90,6 +101,7 @@ export const useGameState = () => {
   return {
     progress,
     updateProgress,
+    chooseCharacter,
     resetProgress,
     resetCount,
     floatingTexts,

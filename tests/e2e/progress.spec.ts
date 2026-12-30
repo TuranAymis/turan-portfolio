@@ -269,6 +269,34 @@ test.describe('character and tasks', () => {
     expect(errors).toEqual([]);
   });
 
+  test('gives each character its own sub-role back when arrow keys pass over it', async ({ page }) => {
+    await open(page, '/');
+    const panel = await openPanel(page);
+    const role = panel.getByTestId('profile-role');
+    const subRole = panel.getByLabel('Your specialty (optional)');
+    const radio = (name: string) => panel.getByRole('radio', { name, exact: true });
+
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    await subRole.selectOption('Automation');
+
+    await radio('QA').focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(radio('DEV')).toBeChecked();
+    await expect(role).toHaveText('DEV');
+    await expect(subRole).toHaveValue('');
+    await page.keyboard.press('ArrowDown');
+    await expect(radio('QA')).toBeChecked();
+    await expect(role).toHaveText('QA · Automation');
+    await expect(subRole).toHaveValue('automation');
+
+    // Reset forgets the remembered sub-roles too.
+    await page.keyboard.press('ArrowUp');
+    await panel.getByRole('button', { name: 'Reset progress' }).click();
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    await expect(role).toHaveText('QA');
+    await expect(subRole).toHaveValue('');
+  });
+
   test('keeps 3 of 7 tasks when QA becomes PM', async ({ page }) => {
     await open(page, '/');
     await page.evaluate(

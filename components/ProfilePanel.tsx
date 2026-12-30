@@ -19,7 +19,7 @@ const FIELD =
 
 const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) => {
     const { t } = useLocaleContext();
-    const { progress, updateProgress, resetProgress } = useGame();
+    const { progress, updateProgress, chooseCharacter, resetProgress } = useGame();
     const id = useId(); // The desktop and mobile panels can be mounted at the same time.
     const nameId = `${id}-name`;
     const subRoleId = `${id}-sub-role`;
@@ -86,7 +86,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) 
                                     name={`${id}-character`}
                                     value={option}
                                     checked={character === option}
-                                    onChange={() => updateProgress({ character: option, subRole: null })}
+                                    onChange={() => chooseCharacter(option)}
                                     className="peer sr-only"
                                 />
                                 <span className="block rounded border border-slate-700 bg-slate-950 px-2 py-2 text-center text-sm text-slate-300 transition-colors hover:border-slate-500 peer-checked:border-blue-500 peer-checked:bg-blue-600 peer-checked:font-semibold peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300">
