@@ -254,7 +254,13 @@ const MainLayout: React.FC = () => {
 
             {/* Profile Overlay (phone and tablet; from lg on the panel is a column) */}
             {isProfileOpen && (
-                <div ref={profileRef} className="fixed inset-0 z-50 lg:hidden flex justify-end">
+                <div
+                    ref={profileRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={t.profileTitle}
+                    className="fixed inset-0 z-50 lg:hidden flex justify-end"
+                >
                     <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeProfile}></div>
                     <ProfilePanel
                         className="w-[85%] max-w-[320px] h-full relative z-10 animate-in slide-in-from-right duration-200 bg-slate-900 border-l border-ide-border"
