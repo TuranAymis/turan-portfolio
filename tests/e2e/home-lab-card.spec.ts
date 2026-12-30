@@ -1,0 +1,109 @@
+import { expect, test, type Page } from '@playwright/test';
+import { open } from './helpers';
+
+const CARD_TITLE = { en: 'Make the release call, 3 minutes', tr: 'Yayın kararını sen ver, 3 dakika' } as const;
+const ROLE = '"Senior Software QA Engineer"';
+
+const DESKTOPS = [
+  { width: 1280, height: 720 },
+  { width: 1366, height: 768 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 950 },
+];
+const PHONES = [
+  { width: 360, height: 640 },
+  { width: 412, height: 839 },
+];
+
+const card = (page: Page) => page.locator('#main-scroll a[href="/qa-lab"]');
+
+/** Bottom edge of an element, after the page's entry animation has stopped moving it. */
+async function bottomOf(page: Page, selector: ReturnType<typeof card>): Promise<number> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
+  const box = await selector.boundingBox();
+  if (!box) throw new Error('element is not on screen');
+  return box.y + box.height;
+}
+
+const terminalTop = async (page: Page) => {
+  const header = page.getByRole('button', { name: /Minimize|küçült/i });
+  await expect(header).toBeVisible();
+  return header.evaluate((el) => el.closest('.fixed')!.getBoundingClientRect().top);
+};
+
+test.describe('QA Lab card on a desktop', () => {
+  test.skip(({ isMobile }) => isMobile, 'desktop sizes');
+
+  for (const viewport of DESKTOPS) {
+    for (const language of ['en', 'tr'] as const) {
+      test(`card and name need no scrolling at ${viewport.width}x${viewport.height} (${language})`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await open(page, '/');
+        await page.locator('select:visible').first().selectOption(language);
+
+        await expect(card(page)).toHaveCount(1);
+        await expect(card(page)).toContainText(CARD_TITLE[language]);
+        const top = await terminalTop(page);
+        expect(await bottomOf(page, card(page))).toBeLessThanOrEqual(top);
+        expect(await bottomOf(page, page.getByRole('heading', { name: 'TURAN AYMIS' }))).toBeLessThanOrEqual(top);
+      });
+    }
+  }
+
+  test('the card comes before the CV button on screen and for the keyboard', async ({ page }) => {
+    await open(page, '/');
+    const cv = page.locator('#main-scroll a[href="/resume.pdf"]');
+    expect(await bottomOf(page, card(page))).toBeLessThan((await cv.boundingBox())!.y);
+    await card(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(cv).toBeFocused();
+  });
+});
+
+test.describe('QA Lab card on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'phone sizes');
+
+  for (const viewport of PHONES) {
+    test(`name and title come first at ${viewport.width}x${viewport.height}, the card opens the lab`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page, '/');
+
+      await expect(card(page)).toHaveCount(1);
+      const name = page.getByRole('heading', { name: 'TURAN AYMIS' });
+      const role = page.locator('#main-scroll').getByText(ROLE, { exact: true });
+      expect(await bottomOf(page, name)).toBeLessThanOrEqual(viewport.height);
+      expect(await bottomOf(page, role)).toBeLessThanOrEqual(viewport.height);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, 'horizontal overflow').toBeLessThanOrEqual(0);
+
+      await card(page).click();
+      await expect(page).toHaveURL(/\/qa-lab$/);
+    });
+  }
+});
+
+test.describe('home actions', () => {
+  test('CV download and section buttons still work', async ({ page }) => {
+    await open(page, '/');
+    const main = page.locator('#main-scroll');
+
+    const download = page.waitForEvent('download');
+    await main.locator('a[href="/resume.pdf"]').click();
+    expect((await download).url()).toContain('/resume.pdf');
+
+    await main.getByRole('button', { name: 'View Specs' }).click();
+    await expect(page).toHaveURL(/\/skills$/);
+    await page.goBack();
+    await main.getByRole('button', { name: 'View Projects' }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+  });
+});
