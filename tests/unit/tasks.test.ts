@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_PROGRESS } from '../../lab/progress';
 import type { Finding, Progress } from '../../lab/progress';
 import { store } from '../../lab/store';
-import { getTaskList } from '../../lab/tasks';
+import { getMissingReportParts, getTaskList } from '../../lab/tasks';
 import type { TaskId } from '../../lab/tasks';
 import { runStoreTests } from '../../lab/testRunner';
 
@@ -111,6 +111,36 @@ describe('when a task is done', () => {
     expect(isDone('decide_release', { character: 'qa', leadDecision: 'rollback' })).toBe(false);
     expect(isDone('decide_live_release', { character: 'lead', decision: 'rollback' })).toBe(false);
   });
+});
+
+describe('what the panel summary calls missing', () => {
+  const testResults = runStoreTests(store).results;
+
+  it('misses nothing once the HR (3/3) or Lead (4/4) list is done', () => {
+    const hr = progress({ character: 'hr', steps: ['featured_project_opened', 'sample_report_seen'] });
+    const lead = progress({
+      character: 'lead',
+      leadDecision: 'keep_live',
+      steps: ['ready_findings_reviewed', 'report_seen'],
+    });
+    expect([getTaskList(hr).doneCount, getMissingReportParts(hr)]).toEqual([3, []]);
+    expect([getTaskList(lead).doneCount, getMissingReportParts(lead)]).toEqual([4, []]);
+  });
+
+  it('asks the Lead for the live release decision, not the visitor one', () => {
+    expect(getMissingReportParts(progress({ character: 'lead', decision: 'rollback' }))).toEqual(['decision']);
+  });
+
+  it.each([null, 'qa', 'dev', 'analyst', 'po', 'pm', 'other'] as const)(
+    'still asks %s for the test run and the decision',
+    (character) => {
+      const missing = (changes: Partial<Progress>) => getMissingReportParts(progress({ character, ...changes }));
+      expect(missing({})).toEqual(['tests', 'decision']);
+      expect(missing({ testResults })).toEqual(['decision']);
+      expect(missing({ decision: 'rollback' })).toEqual(['tests']);
+      expect(missing({ testResults, decision: 'rollback' })).toEqual([]);
+    },
+  );
 });
 
 it('keeps the shared progress when the role changes', () => {

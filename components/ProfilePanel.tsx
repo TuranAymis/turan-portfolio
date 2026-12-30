@@ -5,7 +5,7 @@ import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from '../lab/roles';
 import type { SubRoleId, TaskRole } from '../lab/roles';
-import { ROLE_TASKS, getTaskList } from '../lab/tasks';
+import { ROLE_TASKS, getMissingReportParts, getTaskList } from '../lab/tasks';
 
 interface ProfilePanelProps {
     className?: string; // Allow custom classes for mobile/desktop styling
@@ -29,10 +29,8 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) 
     const subRoles: readonly SubRoleId[] = character ? CHARACTER_SUB_ROLES[character] : [];
     const { tasks, doneCount } = getTaskList(progress);
     const decision = character === 'lead' ? progress.leadDecision : progress.decision;
-    const missingFromReport = [
-        ...(progress.testResults ? [] : [t.profileReportNeedsTests]),
-        ...(decision ? [] : [t.profileReportNeedsDecision]),
-    ];
+    const partLabels = { tests: t.profileReportNeedsTests, decision: t.profileReportNeedsDecision };
+    const missingFromReport = getMissingReportParts(progress).map((part) => partLabels[part]);
 
     return (
         <aside
