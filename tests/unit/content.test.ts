@@ -226,6 +226,14 @@ describe('skills', () => {
     }
   });
 
+  it('translates only the names that are not a tool or product, and keeps the English ones', () => {
+    for (const [id, name] of Object.entries(en.translations.skillNames)) {
+      expect(SKILLS.find((s) => s.id === id)?.name, id).toBe(name);
+    }
+    const testingAreas = SKILLS.filter((s) => s.name.endsWith('Testing')).map((s) => s.id);
+    expect(Object.keys(en.translations.skillNames)).toEqual(testingAreas);
+  });
+
   it('includes the skills listed on the CV', () => {
     const names = SKILLS.map((s) => s.name);
     for (const expected of ['Playwright', 'Selenium', 'Appium', 'Pytest', 'Allure Report', 'GitHub Actions', 'TypeScript']) {

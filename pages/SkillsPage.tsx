@@ -13,6 +13,8 @@ const SkillsPage: React.FC = () => {
 
   if (!t) return null;
 
+  const nameOf = (skill: { id: string; name: string }) => t.skillNames[skill.id] ?? skill.name;
+
   const handleSkillClick = (e: React.MouseEvent, skillName: string) => {
     spawnFloatText(t.runningSkill.replace('{value}', skillName), e.clientX, e.clientY, 'text-emerald-300');
   };
@@ -37,7 +39,7 @@ const SkillsPage: React.FC = () => {
           <div
             key={skill.id}
             className="group bg-[#0f172a] border border-slate-700 rounded-lg overflow-hidden hover:border-blue-500 transition-all duration-300 cursor-pointer relative flex flex-col shadow-md hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(59,130,246,0.4)]"
-            onClick={(e) => handleSkillClick(e, skill.name)}
+            onClick={(e) => handleSkillClick(e, nameOf(skill))}
           >
             {/* Test Card Header */}
             <div className="bg-slate-800 px-4 py-2 flex items-center justify-between border-b border-slate-700">
@@ -54,7 +56,7 @@ const SkillsPage: React.FC = () => {
             {/* Test Content (Mock Console): grows with wrapped lines, the stamp takes its own space */}
             <div data-testid="skill-console" className="p-4 font-mono text-xs bg-[#0a0f18] min-h-[8rem] flex-1">
               <div className="space-y-1 text-slate-400">
-                <div data-testid="skill-line"><span className="text-emerald-500">➜</span> exec <span className="text-yellow-400">{skill.name}</span>_suite</div>
+                <div data-testid="skill-line"><span className="text-emerald-500">➜</span> exec <span className="text-yellow-400">{nameOf(skill)}</span>_suite</div>
                 <div data-testid="skill-line"><span className="text-blue-500">INFO:</span> {t.consoleInit}</div>
                 <div data-testid="skill-line"><span className="text-blue-500">INFO:</span> {t.consoleMocks}</div>
                 <div data-testid="skill-line"><span className="text-emerald-500">SUCCESS:</span> {t.consoleDeps}</div>
