@@ -24,7 +24,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
             <Target size={16} /> {t.missionBrief}
           </h3>
 
-          <h1 className="text-2xl sm:text-3xl md:text-5xl min-[1366px]:text-6xl md:[@media(max-height:800px)]:text-5xl font-black text-white mb-4 tracking-tighter uppercase glitch-effect break-words">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl min-[1366px]:text-6xl font-black text-white mb-4 tracking-tighter uppercase glitch-effect break-words">
             TURAN AYMIS
           </h1>
 
@@ -70,7 +70,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
         </div>
 
         {/* PROFILE IMAGE */}
-        <div className="relative shrink-0 group/img w-32 h-32 md:w-48 md:h-48 md:[@media(max-height:800px)]:w-32 md:[@media(max-height:800px)]:h-32 mt-4 mx-auto md:mx-0">
+        <div className="relative shrink-0 group/img w-32 h-32 md:w-48 md:h-48 md:[@media(max-height:800px)_and_(max-width:1279px)]:w-32 md:[@media(max-height:800px)_and_(max-width:1279px)]:h-32 mt-4 mx-auto md:mx-0">
           <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg blur opacity-25 group-hover/img:opacity-50 transition duration-1000"></div>
           <img
             src="/profile.jpg"
