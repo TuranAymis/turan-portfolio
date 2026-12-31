@@ -159,7 +159,7 @@ for (const [language, texts] of [
     test('work history with the details open', async ({ page }) => {
       await open(page, '/experience');
       const content = page.locator('#main-scroll');
-      const closed = content.getByRole('button', { name: turkish ? 'Proje Ayrıntılarını Gör' : 'View Project Details' });
+      const closed = content.getByRole('button', { name: turkish ? 'Proje Detaylarını Gör' : 'View Project Details' });
       await expect(closed).toHaveCount(3);
       while (await closed.count()) await closed.first().click();
 
