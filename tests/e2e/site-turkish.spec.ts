@@ -95,3 +95,25 @@ test.describe('contact form', () => {
     });
   }
 });
+
+test('the feedback window opens a Turkish e-mail draft', async ({ page, isMobile }) => {
+  await open(page, '/');
+  await chooseLanguage(page, 'tr');
+  if (isMobile) await page.locator('button:has(svg.lucide-menu)').click();
+  await page.getByRole('button', { name: 'Sorun Bildir' }).locator('visible=true').click();
+  await page.getByPlaceholder('Ajan Adı').fill('Şule Işık');
+  await page.getByPlaceholder('ajan@merkez.com').fill('test@example.com');
+  await page.getByRole('button', { name: 'özellik', exact: true }).click();
+  await page.getByPlaceholder(/Anomaliyi/).fill('Çok güzel');
+
+  // The browser hands the link to an e-mail app; read it on its way out.
+  const client = await page.context().newCDPSession(page);
+  await client.send('Page.enable');
+  const requested = new Promise<string>((resolve) =>
+    client.on('Page.frameRequestedNavigation', ({ url }) => resolve(url)));
+  await page.getByRole('button', { name: 'Yüklemeyi Başlat' }).click();
+  const link = decodeURIComponent(await requested);
+  expect(link).toContain('subject=[QA Portfolio] ÖZELLİK isteği, gönderen: Şule Işık');
+  expect(link).toContain('body=Bildiren: Şule Işık\nE-posta: test@example.com\nTür: özellik\n\nMesaj:\nÇok güzel');
+  await expect(page.getByText('E-posta Taslağı Hazır')).toBeVisible();
+});
