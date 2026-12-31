@@ -33,7 +33,7 @@ const AboutPage: React.FC = () => {
           <div className="bg-slate-900 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl relative">
             <div className="bg-slate-800 p-4 border-b border-slate-700 flex flex-col items-center">
               <div className="w-24 h-24 bg-slate-700 rounded-full mb-3 flex items-center justify-center border-4 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)] overflow-hidden">
-                <img src="https://github.com/TuranAymis.png" alt={t.avatarAlt} className="w-full h-full object-cover" />
+                <img src="/profile.jpg" alt={t.avatarAlt} className="w-full h-full object-cover" />
               </div>
               <h2 className="text-xl font-bold text-white">Turan Aymis</h2>
               <span className="text-xs text-emerald-400 font-mono bg-emerald-900/30 px-2 py-0.5 rounded border border-emerald-500/30 mt-1">

@@ -73,7 +73,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
         <div className="relative shrink-0 group/img w-32 h-32 md:w-48 md:h-48 mt-4 mx-auto md:mx-0">
           <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg blur opacity-25 group-hover/img:opacity-50 transition duration-1000"></div>
           <img
-            src="https://github.com/TuranAymis.png"
+            src="/profile.jpg"
             alt={t.profilePhotoAlt}
             className="relative w-full h-full rounded-lg object-cover border-2 border-slate-700 shadow-2xl grayscale hover:grayscale-0 transition-all duration-500"
           />
