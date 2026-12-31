@@ -46,6 +46,8 @@ export interface TranslationDictionary {
   consoleDeps: string;
   passedStamp: string;
   runningSkill: string;
+  /** Skill names by skill id. Only names that are not a tool or product; the rest stay as in SKILLS. */
+  skillNames: Record<string, string>;
   testFrameworkLabel: string;
   testScopeLabel: string;
   cloningText: string;
@@ -264,6 +266,7 @@ export interface TranslationDictionary {
   labReportAdded: string;
   labReportAlready: string;
   labReportNotInCart: string;
+  labReportSoldOutInCart: string;
   labHint: string;
   labHints: Record<RuleId, string>;
   labAllFound: string;
@@ -280,6 +283,7 @@ export interface TranslationDictionary {
   labEvidenceTotal: string;
   labTestsTitle: string;
   labTestsHelp: string;
+  labTestsRerun: string;
 
   // QA Lab decision and report
   severities: Record<Severity, string>;

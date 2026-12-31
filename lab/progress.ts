@@ -26,6 +26,7 @@ export const STEPS = [
   'root_cause_shown',
   'ready_findings_reviewed',
   'report_seen',
+  'lead_report_seen',
   'featured_project_opened',
   'sample_report_seen',
 ] as const;
@@ -97,6 +98,13 @@ const limitText = (text: string, max: number) => Array.from(text).slice(0, max).
 export const limitName = (name: string) => limitText(name, NAME_MAX_LENGTH);
 export const limitReason = (reason: string) => limitText(reason, REASON_MAX_LENGTH);
 
+/** Cuts what was just written before the caret, so the text after it is not lost. */
+export function limitReasonAtCaret(text: string, caret: number) {
+  const tail = text.slice(caret);
+  const head = limitText(text.slice(0, caret), Math.max(0, REASON_MAX_LENGTH - Array.from(tail).length));
+  return { reason: head + tail, caret: head.length };
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -111,8 +119,11 @@ const asText = (value: unknown) => (typeof value === 'string' ? value : '');
 /** All or nothing: a cart with a part left out would show the wrong evidence. */
 function readCart(value: unknown): SavedCart | null {
   if (!isRecord(value) || !Array.isArray(value['productIds'])) return null;
-  const productIds = listOf(PRODUCTS.map((product) => product.id), value['productIds']);
+  // The saved order is the order the products were added in, so it is kept.
+  const known = PRODUCTS.map((product) => product.id);
+  const productIds: string[] = value['productIds'].flatMap((id) => oneOf(known, id) ?? []);
   if (productIds.length === 0 || productIds.length !== value['productIds'].length) return null;
+  if (new Set(productIds).size !== productIds.length) return null;
   const couponCode = oneOf(COUPONS.map((coupon) => coupon.code), value['couponCode']);
   if (couponCode === null && value['couponCode'] !== null) return null;
   return { productIds, couponCode };

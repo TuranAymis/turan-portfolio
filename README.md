@@ -3,6 +3,17 @@
 **Durum (31 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Aşağıda "önizlemede" yazan düzeltmeler canlıya #74'ün yayın PR'ıyla, site sahibinin yazılı onayından sonra çıkar. Önizleme: https://qa-lab.turan-portfolio.pages.dev/
 
 **Son Tamamlananlar:**
+- QA Lab karar ekranında Geliştirici ve Analist seçimleri arayüz testinde denetleniyor (31 Aralık 2026).
+- QA Lab karar ekranının Türkçe soruları testte role göre denetleniyor (31 Aralık 2026).
+- Türkçe seçiliyken araç ya da ürün adı olmayan yetenek adları (Manuel Test, API Testi, AI/LLM Testi) kartta ve tıklama iletisinde Türkçe (önizlemede, 31 Aralık 2026).
+- Yetenek kartlarında GEÇTİ damgası satırları kapatmıyor, satırlar geniş ekranda da kutunun içinde kalıyor (31 Aralık 2026).
+- Geri alınan sürüm "Yayınla" düğmesiyle tek adımda yeniden yayınlanıyor (önizlemede, 31 Aralık 2026).
+- Sınırdaki karar gerekçesine ortadan yazınca metnin sonu artık silinmiyor (önizlemede, 31 Aralık 2026).
+- Profil fotoğrafı GitHub yerine sitenin kendi dosyasından geliyor (önizlemede, 31 Aralık 2026).
+- Bulguyla kaydedilen sepet, sayfa yenilenince ürünleri eklenme sırasıyla gösteriyor (önizlemede, 31 Aralık 2026).
+- Testler yeniden çalıştırılınca bunu görünen ve ekran okuyucuya duyurulan bir bildirim söylüyor (önizlemede, 31 Aralık 2026).
+- Tükenen ürünlü karışık sepette yanlış bildirimin iletisi kanıt metniyle çelişmiyor (önizlemede, 31 Aralık 2026).
+- Lokal kurulum, başlatma, test ve sıfırlama adımları `docs/LOCAL_DEV.md` belgesinde (31 Aralık 2026).
 - Türkçe seçiliyken Yetenekler, İş geçmişi ve Projeler sayfalarındaki kart metinleri de Türkçe (önizlemede, 31 Aralık 2026).
 - Türkçe seçiliyken iletişim formunun ipuçları, bildirimi ve iki formun açtığı e-posta taslağı da Türkçe (önizlemede, 31 Aralık 2026).
 - Türkçe seçiliyken yükleme ekranı, Hakkında sayfası, sekme başlıkları ve hata ekranı da Türkçe (önizlemede, 31 Aralık 2026).

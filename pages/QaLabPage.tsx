@@ -17,6 +17,7 @@ import { getQuestionRole } from '../lab/release';
 import { store } from '../lab/store';
 import { runStoreTests, summarizeRun } from '../lab/testRunner';
 import { describeCart } from '../utils/cartEvidence';
+import { describeReport } from '../utils/reportMessage';
 import { formatTestRun } from '../utils/testRunReport';
 
 const LINE_COLORS = { SUCCESS: 'text-emerald-400', ERROR: 'text-red-400' } as Record<string, string>;
@@ -33,6 +34,7 @@ const QaLab: React.FC = () => {
   const [rule, setRule] = useState<RuleId | null>(null);
   const [reportStatus, setReportStatus] = useState<ReportStatus | null>(null);
   const [hint, setHint] = useState<RuleId | null>(null);
+  const [rerunCount, setRerunCount] = useState(0);
 
   const { findings, testResults } = progress;
   const percent = new Intl.NumberFormat(language, { style: 'percent' });
@@ -59,18 +61,18 @@ const QaLab: React.FC = () => {
     setAreRulesOpen(!areRulesOpen);
   };
 
+  // The same results do not change the list, so a rerun is announced on its own.
+  const handleRunTests = () => {
+    if (testResults) setRerunCount((count) => count + 1);
+    updateProgress({ testResults: runStoreTests(store).results });
+  };
+
   const handleReport = (e: React.FormEvent) => {
     e.preventDefault();
     if (!rule) return;
     const result = reportBug(findings, cart, rule);
     if (result.status === 'added') updateProgress({ findings: result.findings });
     setReportStatus(result.status);
-  };
-
-  const reportMessage = () => {
-    if (reportStatus === null || rule === null) return null;
-    if (reportStatus === 'not_in_cart') return t.labReportNotInCart;
-    return `${reportStatus === 'added' ? t.labReportAdded : t.labReportAlready}: ${t.testRules[rule]}`;
   };
 
   return (
@@ -236,7 +238,7 @@ const QaLab: React.FC = () => {
             </div>
           </form>
           <p role="status" data-testid="lab-report-status" className="min-h-5 text-sm font-semibold text-blue-300">
-            {reportMessage()}
+            {reportStatus !== null && rule !== null && describeReport(reportStatus, cart, rule, t)}
           </p>
           <p role="status" data-testid="lab-hint" className="text-sm text-amber-200">
             {areAllFound ? t.labAllFound : hint && !isFound(hint) && t.labHints[hint]}
@@ -265,12 +267,15 @@ const QaLab: React.FC = () => {
         <p className="text-sm text-slate-300">{t.labTestsHelp}</p>
         <button
           type="button"
-          onClick={() => updateProgress({ testResults: runStoreTests(store).results })}
+          onClick={handleRunTests}
           className={`flex items-center gap-2 ${PRIMARY}`}
         >
           <Play size={16} />
           {t.runTests}
         </button>
+        <p role="status" data-testid="lab-test-rerun" className="min-h-5 text-sm font-semibold text-blue-300">
+          {rerunCount > 0 && t.labTestsRerun.replace('{count}', String(rerunCount))}
+        </p>
         <ul data-testid="lab-test-results" aria-live="polite" className="space-y-1 font-mono text-xs">
           {testResults &&
             formatTestRun(summarizeRun(testResults), t).map(({ message, level }) => (

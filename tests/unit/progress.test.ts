@@ -7,6 +7,7 @@ import {
   isResetEvent,
   limitName,
   limitReason,
+  limitReasonAtCaret,
   loadProgress,
   readRecord,
   saveProgress,
@@ -118,6 +119,14 @@ describe('saved progress', () => {
     ]);
   });
 
+  it.each([
+    ['in the order they were added', ['mouse', 'keyboard', 'headphones']],
+    ['in catalog order, as earlier records did', ['headphones', 'keyboard', 'mouse']],
+  ])('opens a saved cart that lists the products %s', (_name, productIds) => {
+    const findings = [{ rule: 'stock', severity: 'low', cart: { productIds, couponCode: null } }];
+    expect(load({ version: PROGRESS_VERSION, findings }).findings).toEqual(findings);
+  });
+
   it('fills in the fields that a record saved before them does not have', () => {
     const { triedRole, leadDecision, fixFirst, releaseBlocker, mostHarmful, mustFix, steps, leadReason, ...older } = FULL;
     expect(load({ version: PROGRESS_VERSION, ...older })).toEqual({
@@ -131,6 +140,11 @@ describe('saved progress', () => {
       steps: [],
       leadReason: '',
     });
+  });
+
+  it('opens a record saved before the Lead report had its own step', () => {
+    const older = { ...FULL, character: 'lead', subRole: 'cto', steps: ['ready_findings_reviewed', 'report_seen'] };
+    expect(load({ version: PROGRESS_VERSION, ...older })).toEqual(older);
   });
 
   it('works without storage', () => {
@@ -183,5 +197,13 @@ describe('reason of a decision', () => {
     const long = 'a'.repeat(400);
     const { reason, leadReason } = load({ version: PROGRESS_VERSION, reason: long, leadReason: long });
     expect([reason, leadReason]).toEqual(['a'.repeat(300), 'a'.repeat(300)]);
+  });
+
+  it('cuts the new text before the caret, not the end of the reason', () => {
+    const full = `${'a'.repeat(297)}END`;
+    expect(limitReasonAtCaret(`XY${full}`, 2)).toEqual({ reason: full, caret: 0 });
+    expect(limitReasonAtCaret(`${full}XY`, 302)).toEqual({ reason: full, caret: 300 });
+    const almost = 'a'.repeat(299);
+    expect(limitReasonAtCaret(`🙂🙂${almost}`, 4)).toEqual({ reason: `🙂${almost}`, caret: 2 });
   });
 });

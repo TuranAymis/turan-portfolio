@@ -123,6 +123,8 @@ for (const [language, texts] of [
   ['en', {
     skills: ['PASSING: ', 'Initializing environment...', 'Loading mocks...', 'Dependencies loaded.', 'PASSED'],
     running: 'Running Selenium...',
+    areas: { manualtesting: 'Manual Testing', apitesting: 'API Testing', aitesting: 'AI/LLM Testing' },
+    runningArea: 'Running Manual Testing...',
     labels: ['Framework', 'Scope'],
     history: ['Software QA Engineer', 'via Quality Museum', 'Akbank via Netaş', 'API Integration', 'Process Management', 'Documentation', 'Functional / UAT', 'Manual', 'Mobile Testing', 'Test Management', 'Mobile Banking'],
     cloning: 'Cloning...',
@@ -131,6 +133,8 @@ for (const [language, texts] of [
   ['tr', {
     skills: ['GEÇEN: ', 'Ortam hazırlanıyor...', 'Sahte veriler yükleniyor...', 'Bağımlılıklar yüklendi.', 'GEÇTİ'],
     running: 'Selenium çalışıyor...',
+    areas: { manualtesting: 'Manuel Test', apitesting: 'API Testi', aitesting: 'AI/LLM Testi' },
+    runningArea: 'Manuel Test çalışıyor...',
     labels: ['Araç', 'Kapsam'],
     history: ['Yazılım KG Mühendisi', 'Quality Museum aracılığıyla', 'Akbank (Netaş aracılığıyla)', 'API Entegrasyonu', 'Süreç Yönetimi', 'Dokümantasyon', 'Fonksiyonel / UAT', 'Manuel', 'Mobil Test', 'Test Yönetimi', 'Mobil Bankacılık'],
     cloning: 'Kod açılıyor...',
@@ -152,8 +156,12 @@ for (const [language, texts] of [
           await expect(content).not.toContainText(english);
         }
       }
+      for (const name of Object.values(texts.areas)) await expect(content.getByText(name, { exact: true })).toBeVisible();
+      if (turkish) await expect(content).not.toContainText(/Manual Testing|API Testing|LLM Testing/);
       await content.getByText('selenium.spec.ts').click();
       await expect(page.getByText(texts.running, { exact: true })).toBeVisible();
+      await content.getByText('manualtesting.spec.ts').click();
+      await expect(page.getByText(texts.runningArea, { exact: true })).toBeVisible();
     });
 
     test('work history with the details open', async ({ page }) => {
@@ -188,32 +196,53 @@ for (const [language, texts] of [
   });
 }
 
-test('the Turkish skill cards fit a 360 px screen and the stamp covers no line', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.addInitScript(() => window.localStorage.setItem('site-language', 'tr'));
-  await open(page, '/skills');
-  await expect(page.locator('#main-scroll').getByText('GEÇTİ').first()).toBeAttached();
+// From a phone to a desktop: the cards are narrowest where a new column appears next to the side bar.
+for (const language of ['en', 'tr'] as const) {
+  for (const width of [360, 768, 1024, 1366, 1440]) {
+    test(`the skill cards (${language}) fit a ${width} px screen and the stamp covers no line`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 360 ? 800 : 813 });
+      await page.addInitScript((value) => window.localStorage.setItem('site-language', value), language);
+      await open(page, '/skills');
+      const content = page.locator('#main-scroll');
+      const passed = language === 'tr' ? 'GEÇTİ' : 'PASSED';
+      await expect(content.getByText(passed, { exact: true }).first()).toBeAttached();
 
-  const problems = await page.locator('#main-scroll').evaluate(async (root) => {
-    await document.fonts.ready;
-    const found: string[] = [];
-    if (root.scrollWidth > root.clientWidth) found.push('page scrolls sideways');
-    const textRects = (node: Node) => {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      return [...range.getClientRects()];
-    };
-    for (const box of root.querySelectorAll<HTMLElement>('div.h-32')) {
-      const name = box.querySelector('.text-yellow-400')?.textContent ?? '';
-      const frame = box.getBoundingClientRect();
-      const lines = [...box.firstElementChild!.children].flatMap(textRects);
-      if (lines.some((line) => line.right > frame.right || line.bottom > frame.bottom)) found.push(`${name}: text leaves the box`);
-      const stamp = box.querySelector('.absolute')?.getBoundingClientRect();
-      if (stamp && lines.some((line) => line.right > stamp.left && line.left < stamp.right && line.bottom > stamp.top && line.top < stamp.bottom)) {
-        found.push(`${name}: stamp covers a line`);
-      }
-    }
-    return found;
-  });
-  expect(problems).toEqual([]);
-});
+      // The header counts the skills, so a renamed card cannot drop out of the measurement unnoticed.
+      const header = await content.getByText(language === 'tr' ? /GEÇEN: \d+/ : /PASSING: \d+/).innerText();
+      const cards = Number(header.match(/\d+/)![0]);
+      expect(cards).toBeGreaterThan(0);
+      const boxes = content.getByTestId('skill-console');
+      await expect(boxes).toHaveCount(cards);
+      await expect(content.getByTestId('skill-line')).toHaveCount(cards * 5);
+      expect(await content.getByTestId('skill-stamp').count()).toBeGreaterThan(0);
+
+      const problems = await content.evaluate(async (root) => {
+        await document.fonts.ready;
+        const found: string[] = [];
+        if (root.scrollWidth > root.clientWidth) found.push('page scrolls sideways');
+        const textRects = (node: Node) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return [...range.getClientRects()];
+        };
+        for (const box of root.querySelectorAll<HTMLElement>('[data-testid="skill-console"]')) {
+          const name = box.querySelector('.text-yellow-400')?.textContent ?? '';
+          const frame = box.getBoundingClientRect();
+          const outside = (rect: DOMRect) =>
+            rect.left < frame.left || rect.right > frame.right || rect.top < frame.top || rect.bottom > frame.bottom;
+          const lines = [...box.querySelectorAll('[data-testid="skill-line"]')].flatMap(textRects);
+          if (lines.some(outside)) found.push(`${name}: text leaves the box`);
+          // The bounding box of the stamp includes its rotation.
+          const stamp = box.querySelector('[data-testid="skill-stamp"]')?.getBoundingClientRect();
+          if (!stamp) continue;
+          if (outside(stamp)) found.push(`${name}: stamp leaves the box`);
+          if (lines.some((line) => line.right > stamp.left && line.left < stamp.right && line.bottom > stamp.top && line.top < stamp.bottom)) {
+            found.push(`${name}: stamp covers a line`);
+          }
+        }
+        return found;
+      });
+      expect(problems).toEqual([]);
+    });
+  }
+}

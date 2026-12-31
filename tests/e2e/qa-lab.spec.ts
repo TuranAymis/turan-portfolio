@@ -108,6 +108,25 @@ test('a wrong report and a repeated report do not change the findings', async ({
   await expect(findings(page)).toHaveCount(1);
 });
 
+test('a mixed cart says why a rule is not counted while the sold-out product is in it', async ({ page }) => {
+  await open(page, '/qa-lab');
+  await add(page, 'Headphones');
+  await add(page, 'Mouse');
+  await button(page, /YENIYIL10/).click();
+  await report(page, 'stock check');
+  await expect(findings(page)).toHaveCount(1);
+
+  await report(page, 'minimum cart total');
+  await expect(status(page)).toHaveText(
+    'The sold-out product lifts the subtotal above the minimum. Remove it and try again',
+  );
+  await expect(findings(page)).toHaveCount(1);
+
+  await remove(page, 'Mouse');
+  await button(page, 'Report', true).click();
+  await expect(findings(page)).toHaveCount(2);
+});
+
 test('one cart can hold three bugs, each reported on its own', async ({ page }) => {
   await open(page, '/qa-lab');
   await add(page, 'Headphones');
@@ -122,6 +141,29 @@ test('one cart can hold three bugs, each reported on its own', async ({ page }) 
   await expect(total(page)).toHaveText('0 TL');
   await expect(button(page, /ESKI20/)).toBeDisabled();
   await expect(button(page, /ESKI20/)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a reset closes the store rules with their task, and opening them again finishes it', async ({ page, isMobile }) => {
+  await open(page, '/qa-lab');
+  const rules = button(page, 'Store rules');
+  /** Reads the panel, then closes it again on a phone, where it covers the page. */
+  const expectTask = async (state: 'Done:' | 'Not done:') => {
+    const panel = await openPanel(page);
+    await expect(panel.locator('[data-task="read_rules"]')).toContainText(state);
+    if (isMobile) await page.keyboard.press('Escape');
+  };
+
+  await rules.click();
+  await expectTask('Done:');
+
+  await (await openPanel(page)).getByRole('button', { name: 'Reset progress' }).click();
+  if (isMobile) await page.keyboard.press('Escape');
+  await expect(rules).toHaveAttribute('aria-expanded', 'false');
+  await expectTask('Not done:');
+
+  await rules.click();
+  await expect(rules).toHaveAttribute('aria-expanded', 'true');
+  await expectTask('Done:');
 });
 
 test('a hint points only to a bug that is not found yet', async ({ page }) => {
@@ -235,4 +277,30 @@ test.describe('ways in', () => {
     await page.getByText('Open QA Lab').click();
     await expect(page).toHaveURL(/\/qa-lab$/);
   });
+});
+
+test('running the tests again is announced, also after a refresh and in Turkish', async ({ page }) => {
+  await open(page, '/qa-lab');
+  const rerun = main(page).getByTestId('lab-test-rerun');
+  await expect(rerun).toHaveAttribute('role', 'status');
+  await expect(rerun).toBeEmpty();
+
+  await button(page, 'Run Test Suite').click();
+  await expect(main(page).getByTestId('lab-test-results')).toContainText('3 passed, 3 failed');
+  await expect(rerun).toBeEmpty();
+  await button(page, 'Run Test Suite').click();
+  await expect(rerun).toBeVisible();
+  await expect(rerun).toHaveText('Tests ran again (reruns: 1).');
+  await button(page, 'Run Test Suite').click();
+  await expect(rerun).toHaveText('Tests ran again (reruns: 2).');
+
+  // The results are saved, so the first run after a refresh is a rerun too.
+  await page.reload();
+  await expect(main(page).getByTestId('lab-test-results')).toContainText('3 passed, 3 failed');
+  await expect(rerun).toBeEmpty();
+  await button(page, 'Run Test Suite').click();
+  await expect(rerun).toHaveText('Tests ran again (reruns: 1).');
+
+  await page.locator('select:visible').first().selectOption('tr');
+  await expect(rerun).toHaveText('Testler yeniden çalıştırıldı (tekrar: 1).');
 });

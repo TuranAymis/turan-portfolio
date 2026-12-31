@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { Check } from 'lucide-react';
 import { useLocaleContext } from '../context/LocaleContext';
-import { REASON_MAX_LENGTH } from '../lab/progress';
+import { REASON_MAX_LENGTH, limitReasonAtCaret } from '../lab/progress';
 import type { Decision, LeadDecision } from '../lab/progress';
 import { FIELD, FIELD_LABEL, FOCUS, SECONDARY } from './labStyles';
 
@@ -39,14 +39,33 @@ export const DecisionButton: React.FC<DecisionButtonProps> = ({ decision, isChos
 export const ReasonField: React.FC<{ value: string; onChange: (reason: string) => void }> = ({ value, onChange }) => {
   const { t } = useLocaleContext();
   const id = useId();
+  const countId = `${id}-count`;
+
+  const handleChange = (field: HTMLTextAreaElement) => {
+    const limited = limitReasonAtCaret(field.value, field.selectionEnd);
+    if (limited.reason !== field.value) {
+      // Set here: when React writes the value back, the caret jumps to the end.
+      field.value = limited.reason;
+      field.setSelectionRange(limited.caret, limited.caret);
+    }
+    onChange(limited.reason);
+  };
+
   return (
     <div className="space-y-1">
       <div className="flex justify-between gap-2">
         <label htmlFor={id} className={FIELD_LABEL}>{t.decisionReason}</label>
-        <span className={FIELD_LABEL}>{`${Array.from(value).length}/${REASON_MAX_LENGTH}`}</span>
+        <span id={countId} className={FIELD_LABEL}>{`${Array.from(value).length}/${REASON_MAX_LENGTH}`}</span>
       </div>
       {/* The limit is applied when the progress is updated: `maxLength` could cut an emoji in half. */}
-      <textarea id={id} rows={3} value={value} onChange={(e) => onChange(e.target.value)} className={FIELD} />
+      <textarea
+        id={id}
+        rows={3}
+        value={value}
+        aria-describedby={countId}
+        onChange={(e) => handleChange(e.target)}
+        className={FIELD}
+      />
     </div>
   );
 };
