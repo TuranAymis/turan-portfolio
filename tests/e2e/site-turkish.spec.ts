@@ -48,7 +48,8 @@ test.describe('loading screen', () => {
       });
 
       await page.goto('/about', { waitUntil: 'commit' });
-      for (const text of expected) await expect(page.getByText(text, { exact: true })).toBeVisible();
+      // The 2 s intro comes first, and the page's code can arrive seconds late while many browsers start; same limit as open().
+      for (const text of expected) await expect(page.getByText(text, { exact: true })).toBeVisible({ timeout: 10_000 });
       await expect(page.getByText(other)).toHaveCount(0);
       // Turkish capitals need the language on the screen itself: "i" becomes "İ".
       await expect(page.locator(`div[lang="${language}"]`)).toBeVisible();
