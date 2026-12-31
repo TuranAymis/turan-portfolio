@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
 import { open, trackErrors } from './helpers';
 
@@ -251,6 +251,66 @@ test.describe('two tabs', () => {
   }
 
   // A page restored from the back/forward cache never receives the storage events it slept through.
+  async function openSleeping(context: BrowserContext) {
+    const other = await context.newPage();
+    await other.addInitScript(() => window.addEventListener('storage', (event) => event.stopImmediatePropagation()));
+    await open(other, '/qa-lab');
+    await other.locator('#main-scroll').getByRole('button', { name: 'Add to cart: Mouse' }).click();
+    return other;
+  }
+
+  for (const [name, before] of [
+    ['the first change', null],
+    ['a change', { version: 1, gameId: 5, name: 'Can' }],
+    ['a change to a record saved before games had an id', { version: 1, name: 'Can' }],
+  ] as const) {
+    test(`a return to the tab keeps the cart after ${name} in the other tab`, async ({ page, context }) => {
+      await open(page, '/');
+      if (before) {
+        await page.evaluate(
+          ([key, text]) => window.localStorage.setItem(key, text),
+          [PROGRESS_KEY, JSON.stringify(before)] as const,
+        );
+        await page.reload();
+      }
+      const other = await openSleeping(context);
+      await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+      await wakeUp(other);
+
+      const panel = await openPanel(other);
+      await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+      await expect(other.getByTestId('lab-cart-items')).toHaveText('Mouse');
+      await panel.locator('label', { hasText: /^DEV$/ }).click();
+      expect(await record(other)).toMatchObject({ name: 'Ayşe', character: 'dev' });
+    });
+  }
+
+  test('a return to the tab keeps the cart when the other tab saved the same progress again', async ({ page, context }) => {
+    await open(page, '/qa-lab');
+    const run = page.locator('#main-scroll').getByRole('button', { name: 'Run Test Suite', exact: true });
+    await run.click();
+    const other = await openSleeping(context);
+    const before = await savedRecord(page);
+    await run.click();
+    expect(await savedRecord(page)).not.toBe(before);
+    await wakeUp(other);
+    await (await openPanel(other)).getByLabel('Your name').fill('Ayşe');
+    await expect(other.getByTestId('lab-cart-items')).toHaveText('Mouse');
+  });
+
+  for (const hasNewStart of [false, true]) {
+    test(`a return to the tab starts over after a reset${hasNewStart ? ' and a new start' : ''}`, async ({ page, context }) => {
+      await open(page, '/');
+      await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+      const other = await openSleeping(context);
+      await reset(page);
+      if (hasNewStart) await (await openPanel(page)).getByLabel('Your name').fill('Can');
+      await wakeUp(other);
+      await expect(other.getByTestId('lab-cart-items')).toHaveText('Your cart is empty.');
+      await expect((await openPanel(other)).getByTestId('profile-name')).toHaveText(hasNewStart ? 'Can' : 'Guest');
+    });
+  }
+
   test('a tab that slept through a reset and a new start does not bring the old record back', async ({ page, context }) => {
     await open(page, '/');
     await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');

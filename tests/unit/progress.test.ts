@@ -5,6 +5,7 @@ import {
   PROGRESS_VERSION,
   clearProgress,
   isResetEvent,
+  isResetSince,
   isWrittenOverReset,
   limitName,
   limitReason,
@@ -56,7 +57,7 @@ const FULL: Progress = {
 describe('saved progress', () => {
   it('survives a save and load unchanged, under one versioned key', () => {
     const { data, getStorage } = memoryStorage();
-    saveProgress(getStorage, FULL);
+    saveProgress(getStorage, FULL, null);
     expect([...data.keys()]).toEqual([PROGRESS_KEY]);
     expect(JSON.parse(data.get(PROGRESS_KEY)!).version).toBe(PROGRESS_VERSION);
     expect(loadProgress(getStorage)).toEqual(FULL);
@@ -64,7 +65,7 @@ describe('saved progress', () => {
 
   it('is deleted by a reset', () => {
     const { data, getStorage } = memoryStorage();
-    saveProgress(getStorage, FULL);
+    saveProgress(getStorage, FULL, null);
     clearProgress(getStorage);
     expect(data.size).toBe(0);
     expect(loadProgress(getStorage)).toEqual(EMPTY_PROGRESS);
@@ -161,9 +162,9 @@ describe('saved progress', () => {
     });
     expect(loadProgress(denied)).toEqual(EMPTY_PROGRESS);
     expect(readRecord(denied)).toBeNull();
-    expect(() => saveProgress(denied, FULL)).not.toThrow();
+    expect(() => saveProgress(denied, FULL, null)).not.toThrow();
     expect(() => clearProgress(denied)).not.toThrow();
-    expect(() => saveProgress(full, FULL)).not.toThrow();
+    expect(() => saveProgress(full, FULL, null)).not.toThrow();
   });
 });
 
@@ -188,12 +189,50 @@ describe('reset in another tab', () => {
 
   it('tells the same progress saved anew by the other tab from a write of this tab', () => {
     const { getStorage } = memoryStorage();
-    saveProgress(getStorage, FULL);
+    saveProgress(getStorage, FULL, null);
     const lastRecord = readRecord(getStorage);
     clearProgress(getStorage);
-    saveProgress(getStorage, FULL);
+    saveProgress(getStorage, FULL, null);
     expect(loadProgress(getStorage)).toEqual(FULL);
     expect(isWrittenOverReset(lastRecord, readRecord(getStorage))).toBe(false);
+  });
+});
+
+describe('return to a tab that heard nothing', () => {
+  const saved = (record: object) => JSON.stringify({ version: PROGRESS_VERSION, ...record });
+
+  it.each([
+    ['the record is gone', saved({ gameId: 1 }), null, true],
+    ['the record can no longer be read', saved({ gameId: 1 }), 'not json', true],
+    ['a new game has started', saved({ gameId: 1 }), saved({ gameId: 2 }), true],
+    ['a new game has replaced a record without an id', saved({}), saved({ gameId: 2 }), true],
+    ['the same game has changed', saved({ gameId: 1 }), saved({ gameId: 1, name: 'Ayşe' }), false],
+    ['a record without an id has changed', saved({}), saved({ gameId: 0, name: 'Ayşe' }), false],
+    ['the first record has appeared', null, saved({ gameId: 1 }), false],
+  ])('when %s', (_name, lastRecord, currentRecord, expected) => {
+    expect(isResetSince(lastRecord, currentRecord)).toBe(expected);
+  });
+
+  it.each([
+    ['a saved game', saved({ gameId: 5 })],
+    ['a record without an id', saved({})],
+  ])('writes to %s are not a reset, a new start after a reset is', (_name, first) => {
+    const { getStorage } = memoryStorage(first);
+    saveProgress(getStorage, FULL, first);
+    saveProgress(getStorage, EMPTY_PROGRESS, readRecord(getStorage));
+    expect(isResetSince(first, readRecord(getStorage))).toBe(false);
+
+    clearProgress(getStorage);
+    saveProgress(getStorage, FULL, null);
+    expect(isResetSince(first, readRecord(getStorage))).toBe(true);
+  });
+
+  it('a tab that has seen no record joins the game another tab started', () => {
+    const { getStorage } = memoryStorage();
+    saveProgress(getStorage, FULL, null);
+    const first = readRecord(getStorage);
+    saveProgress(getStorage, EMPTY_PROGRESS, null);
+    expect(isResetSince(first, readRecord(getStorage))).toBe(false);
   });
 });
 

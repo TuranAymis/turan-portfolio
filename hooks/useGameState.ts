@@ -4,6 +4,7 @@ import {
   EMPTY_PROGRESS,
   clearProgress,
   isResetEvent,
+  isResetSince,
   isWrittenOverReset,
   limitName,
   limitReason,
@@ -36,7 +37,7 @@ export const useGameState = () => {
     next.leadReason = limitReason(next.leadReason);
     progressRef.current = next;
     setProgress(next);
-    saveProgress(getStorage, next);
+    saveProgress(getStorage, next, recordRef.current);
     recordRef.current = readRecord(getStorage);
   }, []);
 
@@ -69,9 +70,19 @@ export const useGameState = () => {
       restart(EMPTY_PROGRESS);
     };
     // A page in the back/forward cache gets no storage events, so it looks for itself when it returns.
-    // Comparing records keeps progress that could not be saved, and the cart when nothing changed.
+    // Comparing records keeps progress that could not be saved. Only a reset empties what is not saved, like the cart.
     const handlePageShow = (event: PageTransitionEvent) => {
-      if (event.persisted && readRecord(getStorage) !== recordRef.current) restart(loadProgress(getStorage));
+      if (!event.persisted) return;
+      const record = readRecord(getStorage);
+      if (record === recordRef.current) return;
+      const stored = loadProgress(getStorage);
+      if (isResetSince(recordRef.current, record)) {
+        restart(stored);
+        return;
+      }
+      recordRef.current = record;
+      progressRef.current = stored;
+      setProgress(stored);
     };
     window.addEventListener('storage', handleStorage);
     window.addEventListener('pageshow', handlePageShow);
