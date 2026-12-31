@@ -41,6 +41,34 @@ test.describe('every page', () => {
   });
 });
 
+test.describe('profile photo', () => {
+  const PHOTOS = [
+    { path: '/', alt: 'Turan Aymis Profile', size: { desktop: '192px', mobile: '128px' } },
+    // 96px circle minus its 4px border on each side.
+    { path: '/about', alt: 'Character Avatar', size: { desktop: '88px', mobile: '88px' } },
+  ];
+
+  for (const photo of PHOTOS) {
+    test(`${photo.path} loads the photo from the site itself`, async ({ page }, testInfo) => {
+      const githubRequests: string[] = [];
+      page.on('request', (request) => {
+        const { hostname } = new URL(request.url());
+        if (/(^|\.)(github\.com|githubusercontent\.com)$/.test(hostname)) githubRequests.push(request.url());
+      });
+      await open(page, photo.path);
+
+      const img = page.getByAltText(photo.alt);
+      await expect(img).toHaveAttribute('src', '/profile.jpg');
+      // A missing file still answers 200 (SPA fallback), so check that an image really decoded.
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+      const size = photo.size[testInfo.project.name as 'desktop' | 'mobile'];
+      await expect(img).toHaveCSS('width', size);
+      await expect(img).toHaveCSS('height', size);
+      expect(githubRequests).toEqual([]);
+    });
+  }
+});
+
 test.describe('content matches the CV', () => {
   test('home shows the senior title and summary', async ({ page }) => {
     await open(page, '/');
