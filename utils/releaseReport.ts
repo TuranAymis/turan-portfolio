@@ -5,7 +5,7 @@ import { store } from '../lab/store';
 import { runStoreTests, summarizeRun } from '../lab/testRunner';
 import type { TranslationDictionary } from '../types';
 import { describeCart } from './cartEvidence';
-import { CONTACT_EMAIL } from './contactHandler';
+import { CONTACT_EMAIL, MAX_MAIL_LINK_LENGTH } from './contactHandler';
 import { formatTestRun } from './testRunReport';
 
 export interface ReportFinding {
@@ -106,9 +106,6 @@ function toLines(report: ReleaseReport, t: TranslationDictionary, detail: Detail
 }
 
 export const formatReport = (report: ReleaseReport, t: TranslationDictionary) => toLines(report, t, 'full').join('\n');
-
-/** Browsers on Windows ignore a mail link of more than 2048 characters without a word. */
-export const MAX_MAIL_LINK_LENGTH = 2000;
 
 // Half of a broken emoji makes `encodeURIComponent` throw.
 const encode = (text: string) => encodeURIComponent(text.replace(/\p{Surrogate}/gu, '\uFFFD'));

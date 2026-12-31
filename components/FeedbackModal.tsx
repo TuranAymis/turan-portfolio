@@ -6,7 +6,7 @@ import { useTerminalContext } from '../context/TerminalContext';
 import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { buildFeedbackMail, type FeedbackType } from '../utils/contactHandler';
+import { buildFeedbackMail, mailTooLongText, type FeedbackType } from '../utils/contactHandler';
 
 const FeedbackModal: React.FC = () => {
     const { isFeedbackOpen, setFeedbackOpen } = useAppContext();
@@ -22,6 +22,7 @@ const FeedbackModal: React.FC = () => {
         message: ''
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isTooLong, setIsTooLong] = useState(false);
 
     const dialogRef = useDialogFocus<HTMLDivElement>(isFeedbackOpen, () => setFeedbackOpen(false));
 
@@ -29,11 +30,18 @@ const FeedbackModal: React.FC = () => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        const href = buildFeedbackMail(formData, t);
+        if (!href) {
+            // Nothing was sent: the window stays open with the text in it.
+            setIsTooLong(true);
+            return;
+        }
+        setIsTooLong(false);
         setIsSubmitting(true);
         addLog(f.openingMailLog, 'INFO');
 
         // Opens the visitor's mail app with a prefilled report addressed to the site owner.
-        window.location.href = buildFeedbackMail(formData, t);
+        window.location.href = href;
 
         addLog(f.mailOpenedLog, 'SUCCESS');
         spawnToast(f.toastTitle, f.toastText, 'info');
@@ -66,7 +74,7 @@ const FeedbackModal: React.FC = () => {
                 </div>
 
                 {/* Body */}
-                <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                <form onSubmit={handleSubmit} onChange={() => setIsTooLong(false)} className="p-6 space-y-4">
                     <div className="space-y-1">
                         <label className="text-xs font-mono text-slate-500 uppercase">{f.reporter}</label>
                         <input
@@ -98,7 +106,10 @@ const FeedbackModal: React.FC = () => {
                                 <button
                                     key={type}
                                     type="button"
-                                    onClick={() => setFormData({ ...formData, type })}
+                                    onClick={() => {
+                                        setFormData({ ...formData, type });
+                                        setIsTooLong(false);
+                                    }}
                                     className={`text-xs font-mono py-2 border rounded uppercase transition-all ${formData.type === type
                                             ? 'bg-blue-500/20 border-blue-500 text-blue-400'
                                             : 'bg-slate-950 border-slate-700 text-slate-500 hover:border-slate-500'
@@ -121,6 +132,10 @@ const FeedbackModal: React.FC = () => {
                             placeholder={f.messagePlaceholder}
                         />
                     </div>
+
+                    {isTooLong && (
+                        <p role="alert" className="border border-amber-500/50 bg-amber-500/10 rounded p-2 text-sm text-amber-300">{mailTooLongText(t)}</p>
+                    )}
 
                     <button
                         type="submit"
