@@ -118,6 +118,14 @@ describe('saved progress', () => {
     ]);
   });
 
+  it.each([
+    ['in the order they were added', ['mouse', 'keyboard', 'headphones']],
+    ['in catalog order, as earlier records did', ['headphones', 'keyboard', 'mouse']],
+  ])('opens a saved cart that lists the products %s', (_name, productIds) => {
+    const findings = [{ rule: 'stock', severity: 'low', cart: { productIds, couponCode: null } }];
+    expect(load({ version: PROGRESS_VERSION, findings }).findings).toEqual(findings);
+  });
+
   it('fills in the fields that a record saved before them does not have', () => {
     const { triedRole, leadDecision, fixFirst, releaseBlocker, mostHarmful, mustFix, steps, leadReason, ...older } = FULL;
     expect(load({ version: PROGRESS_VERSION, ...older })).toEqual({
