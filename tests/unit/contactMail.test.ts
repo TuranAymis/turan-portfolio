@@ -16,11 +16,11 @@ function readMail(href: string) {
 }
 
 describe('contact form e-mail', () => {
-  it('is the same as before in English', () => {
+  it('is written in English', () => {
     expect(readMail(buildContactMail(sender, en))).toEqual({
       address: 'mailto:aymis.dev@gmail.com',
       subject: '[QA Portfolio] Transmission from Şule Işık',
-      body: `Name: Şule Işık\nEmail: sule@example.com\n\nMessage:\nMerhaba\n${TURKISH}`,
+      body: `Name: Şule Işık\r\nEmail: sule@example.com\r\n\r\nMessage:\r\nMerhaba\r\n${TURKISH}`,
     });
   });
 
@@ -28,7 +28,7 @@ describe('contact form e-mail', () => {
     expect(readMail(buildContactMail(sender, tr))).toEqual({
       address: 'mailto:aymis.dev@gmail.com',
       subject: '[QA Portfolio] Yeni mesaj, gönderen: Şule Işık',
-      body: `İsim: Şule Işık\nE-posta: sule@example.com\n\nMesaj:\nMerhaba\n${TURKISH}`,
+      body: `İsim: Şule Işık\r\nE-posta: sule@example.com\r\n\r\nMesaj:\r\nMerhaba\r\n${TURKISH}`,
     });
   });
 
@@ -46,13 +46,25 @@ describe('feedback e-mail', () => {
     expect(readMail(buildFeedbackMail({ ...sender, type }, en))).toEqual({
       address: 'mailto:aymis.dev@gmail.com',
       subject: `[QA Portfolio] ${english} report from Şule Işık`,
-      body: `Reporter: Şule Işık\nEmail: sule@example.com\nType: ${type}\n\nMessage:\nMerhaba\n${TURKISH}`,
+      body: `Reporter: Şule Işık\r\nEmail: sule@example.com\r\nType: ${type}\r\n\r\nMessage:\r\nMerhaba\r\n${TURKISH}`,
     });
     expect(readMail(buildFeedbackMail({ ...sender, type }, tr))).toEqual({
       address: 'mailto:aymis.dev@gmail.com',
       subject: `[QA Portfolio] ${turkish}, gönderen: Şule Işık`,
-      body: `Bildiren: Şule Işık\nE-posta: sule@example.com\nTür: ${turkishType}\n\nMesaj:\nMerhaba\n${TURKISH}`,
+      body: `Bildiren: Şule Işık\r\nE-posta: sule@example.com\r\nTür: ${turkishType}\r\n\r\nMesaj:\r\nMerhaba\r\n${TURKISH}`,
     });
+  });
+});
+
+describe('line ends in the e-mail draft', () => {
+  const lines = { ...sender, message: 'first\nsecond\r\nthird' };
+
+  it.each([
+    ['contact form', buildContactMail(lines, en)],
+    ['feedback window', buildFeedbackMail({ ...lines, type: 'bug' }, en)],
+  ])('are all CRLF in the %s', (_form, href) => {
+    expect(href).toContain('first%0D%0Asecond%0D%0Athird');
+    expect(href).not.toMatch(/(?<!%0D)%0A|%0D(?!%0A)/);
   });
 });
 

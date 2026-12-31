@@ -116,7 +116,7 @@ test('the feedback window opens a Turkish e-mail draft', async ({ page, isMobile
   await page.getByRole('button', { name: 'Yüklemeyi Başlat' }).click();
   const link = decodeURIComponent(await requested);
   expect(link).toContain('subject=[QA Portfolio] ÖZELLİK isteği, gönderen: Şule Işık');
-  expect(link).toContain('body=Bildiren: Şule Işık\nE-posta: test@example.com\nTür: özellik\n\nMesaj:\nÇok güzel');
+  expect(link).toContain('body=Bildiren: Şule Işık\r\nE-posta: test@example.com\r\nTür: özellik\r\n\r\nMesaj:\r\nÇok güzel');
   await expect(page.getByText('E-posta Taslağı Hazır')).toBeVisible();
 });
 
