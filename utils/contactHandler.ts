@@ -16,7 +16,7 @@ interface Sender {
 
 const buildMail = (subject: string, name: string, body: string) =>
   // A function, so that "$&" in a visitor's name is not read as a pattern.
-  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[QA Portfolio] ${subject.replace('{name}', () => name)}`)}&body=${encodeURIComponent(body)}`;
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[QA Portfolio] ${subject.replace('{name}', () => name)}`)}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`;
 
 /** The link that opens the contact form's message in the visitor's e-mail app, in the visitor's language. */
 export const buildContactMail = ({ name, email, message }: Sender, { mail }: TranslationDictionary) =>
