@@ -13,7 +13,9 @@ const ReleaseReport: React.FC<{ isSample?: boolean }> = ({ isSample = false }) =
   const { t } = useLocaleContext();
   const { progress } = useGame();
   const { isReportRequested, clearReportRequest } = useTerminalContext();
-  const { isOpen, open, toggle } = useStepDisclosure(isSample ? 'sample_report_seen' : 'report_seen');
+  const { isOpen, open, toggle } = useStepDisclosure(
+    isSample ? 'sample_report_seen' : progress.character === 'lead' ? 'lead_report_seen' : 'report_seen',
+  );
   const [copy, setCopy] = useState<{ text: string; isCopied: boolean } | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);

@@ -102,7 +102,7 @@ function isDone(id: TaskId, progress: Progress): boolean {
     case 'decide_live_release':
       return progress.leadDecision !== null;
     case 'see_report':
-      return steps.includes('report_seen');
+      return steps.includes('lead_report_seen');
     case 'open_featured_project':
       return steps.includes('featured_project_opened');
     case 'see_sample_report':

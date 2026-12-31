@@ -142,6 +142,11 @@ describe('saved progress', () => {
     });
   });
 
+  it('opens a record saved before the Lead report had its own step', () => {
+    const older = { ...FULL, character: 'lead', subRole: 'cto', steps: ['ready_findings_reviewed', 'report_seen'] };
+    expect(load({ version: PROGRESS_VERSION, ...older })).toEqual(older);
+  });
+
   it('works without storage', () => {
     const denied: StorageGetter = () => {
       throw new Error('SecurityError');
