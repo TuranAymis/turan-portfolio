@@ -1,5 +1,5 @@
-// The visitor's QA Lab progress: one versioned localStorage record that holds identifiers and the
-// visitor's own text. Anything unreadable falls back to empty progress, so the site always opens.
+// The visitor's QA Lab progress: one versioned localStorage record that holds identifiers, the
+// visitor's own text and a random id of the write. Anything unreadable falls back to empty progress, so the site always opens.
 import { COUPONS, PRODUCTS, RULE_IDS } from './catalog';
 import type { RuleId } from './catalog';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from './roles';
@@ -192,17 +192,13 @@ export const isResetEvent = ({ key, newValue }: Pick<StorageEvent, 'key' | 'newV
   newValue === null && (key === PROGRESS_KEY || key === null);
 
 /**
- * True when this tab wrote after another tab's reset without knowing of it, so the record in storage still carries
- * the deleted progress. Reading storage before a write cannot prevent this: a busy tab still reads the deleted record.
- * `lastRecord` is what this tab last saw or wrote, `currentRecord` is what storage holds when the reset event arrives.
+ * True when storage holds this tab's own write at the moment another tab's reset event arrives: it was written without
+ * knowing of the reset and still carries the deleted progress. Reading storage before a write cannot prevent this: a
+ * busy tab still reads the deleted record. `lastRecord` is what this tab last saw or wrote, `currentRecord` is what
+ * storage holds now. Every write has its own text, so equal records are the same write.
  */
-export const isWrittenOverReset = (
-  { oldValue }: Pick<StorageEvent, 'oldValue'>,
-  lastRecord: string | null,
-  currentRecord: string | null,
-) =>
-  // The deleted record itself cannot be a late write; the tab that reset has then saved the same text anew.
-  currentRecord !== null && currentRecord === lastRecord && currentRecord !== oldValue;
+export const isWrittenOverReset = (lastRecord: string | null, currentRecord: string | null) =>
+  currentRecord !== null && currentRecord === lastRecord;
 
 export function loadProgress(getStorage: StorageGetter): Progress {
   try {
@@ -217,7 +213,9 @@ export function loadProgress(getStorage: StorageGetter): Progress {
 
 export function saveProgress(getStorage: StorageGetter, progress: Progress): void {
   try {
-    getStorage().setItem(PROGRESS_KEY, JSON.stringify({ version: PROGRESS_VERSION, ...progress }));
+    // The random id tells this write from any other write of the same progress; loading ignores it.
+    const record = { version: PROGRESS_VERSION, writeId: Math.random(), ...progress };
+    getStorage().setItem(PROGRESS_KEY, JSON.stringify(record));
   } catch {
     // Storage is unavailable or full; progress then lasts until the page is closed.
   }

@@ -65,7 +65,7 @@ export const useGameState = () => {
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (!isResetEvent(event)) return;
-      if (isWrittenOverReset(event, recordRef.current, readRecord(getStorage))) clearProgress(getStorage);
+      if (isWrittenOverReset(recordRef.current, readRecord(getStorage))) clearProgress(getStorage);
       restart(EMPTY_PROGRESS);
     };
     // A page in the back/forward cache gets no storage events, so it looks for itself when it returns.

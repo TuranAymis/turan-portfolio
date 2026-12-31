@@ -188,44 +188,67 @@ test.describe('two tabs', () => {
   });
 
   // A busy tab still sees the deleted record, and its own change lands in storage after the reset.
-  test('a change made before the tab hears of a reset does not bring the old record back', async ({ page, context }) => {
-    await open(page, '/');
-    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
-    const other = await context.newPage();
-    await open(other, '/');
-    const panel = await openPanel(other);
-    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
-    await other.evaluate(() => {
-      window.addEventListener('storage', () => document.body.setAttribute('data-storage-event', ''));
+  for (const [name, clicks] of [
+    ['a new change', ['DEV']],
+    ['the same results saved again', ['Run Test Suite']],
+    ['a change that is taken back', ['DEV', 'QA']],
+  ] as const) {
+    test(`${name} before the tab hears of a reset does not bring the old record back`, async ({ page, context }) => {
+      await open(page, '/qa-lab');
+      await page.locator('#main-scroll').getByRole('button', { name: 'Run Test Suite', exact: true }).click();
+      const firstPanel = await openPanel(page);
+      await firstPanel.getByLabel('Your name').fill('Ayşe');
+      await firstPanel.locator('label', { hasText: /^QA$/ }).click();
+      const other = await context.newPage();
+      await open(other, '/qa-lab');
+      const panel = await openPanel(other);
+      await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+      await other.evaluate(() => {
+        window.addEventListener('storage', () => document.body.setAttribute('data-storage-event', ''));
+      });
+      const controls = await Promise.all(
+        clicks.map((label) =>
+          label === 'Run Test Suite'
+            ? other.locator('#main-scroll button', { hasText: /^Run Test Suite$/ }).elementHandle()
+            : panel.getByRole('radio', { name: label, exact: true }).elementHandle(),
+        ),
+      );
+
+      // The synchronous request keeps the other tab busy until the reset is done, however slow the machine is.
+      let release = () => {};
+      const isReset = new Promise<void>((resolve) => (release = resolve));
+      await other.route('**/busy', async (route) => {
+        await isReset;
+        await route.fulfill({ body: '' });
+      });
+      const isBusy = other.waitForRequest('**/busy');
+      const lateRecord = other.evaluate(
+        ([key, elements]) => {
+          const request = new XMLHttpRequest();
+          request.open('GET', '/busy', false);
+          request.send();
+          for (const element of elements) (element as HTMLElement).click();
+          return window.localStorage.getItem(key);
+        },
+        [PROGRESS_KEY, controls] as const,
+      );
+      await isBusy;
+      await reset(page);
+      release();
+      // The late change really was built on the old record.
+      const character = clicks.at(-1) === 'DEV' ? 'dev' : 'qa';
+      expect(JSON.parse((await lateRecord) ?? 'null')).toMatchObject({ name: 'Ayşe', character });
+
+      await expect(other.locator('body')).toHaveAttribute('data-storage-event', '');
+      await expect.poll(() => savedRecord(other)).toBeNull();
+      await expect.poll(() => savedRecord(page)).toBeNull();
+      await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
+      await expect(panel.getByTestId('profile-role')).toHaveCount(0);
+
+      await panel.locator('label', { hasText: /^DEV$/ }).click();
+      expect(await record(other)).toMatchObject({ name: '', character: 'dev', testResults: null });
     });
-
-    const resetButton = (await openPanel(page)).getByRole('button', { name: 'Reset progress' });
-    const lateRecord = panel.getByRole('radio', { name: 'QA' }).evaluate(
-      (radio, key) =>
-        new Promise<string | null>((resolve) => {
-          setTimeout(() => {
-            const end = Date.now() + 2000;
-            while (Date.now() < end);
-            (radio as HTMLInputElement).click();
-            resolve(window.localStorage.getItem(key));
-          }, 200);
-        }),
-      PROGRESS_KEY,
-    );
-    await page.waitForTimeout(500);
-    await resetButton.click();
-    // The late change really was built on the old record.
-    expect(JSON.parse((await lateRecord) ?? 'null')).toMatchObject({ name: 'Ayşe', character: 'qa' });
-
-    await expect(other.locator('body')).toHaveAttribute('data-storage-event', '');
-    await expect.poll(() => savedRecord(other)).toBeNull();
-    await expect.poll(() => savedRecord(page)).toBeNull();
-    await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
-    await expect(panel.getByTestId('profile-role')).toHaveCount(0);
-
-    await panel.locator('label', { hasText: /^DEV$/ }).click();
-    expect(await record(other)).toMatchObject({ name: '', character: 'dev' });
-  });
+  }
 
   // A page restored from the back/forward cache never receives the storage events it slept through.
   test('a tab that slept through a reset and a new start does not bring the old record back', async ({ page, context }) => {

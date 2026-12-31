@@ -178,14 +178,22 @@ describe('reset in another tab', () => {
   });
 
   it.each([
-    ['this tab wrote after the reset', 'old', 'late', 'late', true],
-    ['this tab wrote after the whole storage was cleared', null, 'late', 'late', true],
-    ['the record is gone', 'old', 'old', null, false],
-    ['nothing was ever saved', null, null, null, false],
-    ['the other tab has already started anew', 'old', 'old', 'new', false],
-    ['the other tab has already saved the same text anew', 'old', 'old', 'old', false],
-  ])('late write: %s', (_name, oldValue, lastRecord, currentRecord, expected) => {
-    expect(isWrittenOverReset({ oldValue }, lastRecord, currentRecord)).toBe(expected);
+    ['this tab wrote after the reset', 'late', 'late', true],
+    ['the record is gone', 'old', null, false],
+    ['nothing was ever saved', null, null, false],
+    ['the other tab has already started anew', 'old', 'new', false],
+  ])('late write: %s', (_name, lastRecord, currentRecord, expected) => {
+    expect(isWrittenOverReset(lastRecord, currentRecord)).toBe(expected);
+  });
+
+  it('tells the same progress saved anew by the other tab from a write of this tab', () => {
+    const { getStorage } = memoryStorage();
+    saveProgress(getStorage, FULL);
+    const lastRecord = readRecord(getStorage);
+    clearProgress(getStorage);
+    saveProgress(getStorage, FULL);
+    expect(loadProgress(getStorage)).toEqual(FULL);
+    expect(isWrittenOverReset(lastRecord, readRecord(getStorage))).toBe(false);
   });
 });
 
