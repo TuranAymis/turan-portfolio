@@ -7,6 +7,7 @@ import {
   isResetEvent,
   limitName,
   limitReason,
+  limitReasonAtCaret,
   loadProgress,
   readRecord,
   saveProgress,
@@ -191,5 +192,13 @@ describe('reason of a decision', () => {
     const long = 'a'.repeat(400);
     const { reason, leadReason } = load({ version: PROGRESS_VERSION, reason: long, leadReason: long });
     expect([reason, leadReason]).toEqual(['a'.repeat(300), 'a'.repeat(300)]);
+  });
+
+  it('cuts the new text before the caret, not the end of the reason', () => {
+    const full = `${'a'.repeat(297)}END`;
+    expect(limitReasonAtCaret(`XY${full}`, 2)).toEqual({ reason: full, caret: 0 });
+    expect(limitReasonAtCaret(`${full}XY`, 302)).toEqual({ reason: full, caret: 300 });
+    const almost = 'a'.repeat(299);
+    expect(limitReasonAtCaret(`🙂🙂${almost}`, 4)).toEqual({ reason: `🙂${almost}`, caret: 2 });
   });
 });

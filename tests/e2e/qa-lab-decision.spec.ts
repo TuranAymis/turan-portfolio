@@ -181,6 +181,25 @@ test('the reason stops at 300 characters', async ({ page }) => {
   await reason(page).fill('b'.repeat(310));
   await expect(reason(page)).toHaveValue('b'.repeat(300));
   await expect(main(page).getByText('300/300')).toBeVisible();
+  await expect(reason(page)).toHaveAccessibleDescription('300/300');
+});
+
+test('writing in the middle of the reason keeps its end', async ({ page }) => {
+  await open(page, '/qa-lab');
+  const caret = () => reason(page).evaluate((field: HTMLTextAreaElement) => field.selectionStart);
+  // Room for two more characters, written after the first five.
+  const start = 'start';
+  const rest = `${'a'.repeat(290)}END`;
+  await reason(page).fill(start + rest);
+  await reason(page).evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(5, 5));
+  await page.keyboard.insertText('XYZ');
+  await expect(reason(page)).toHaveValue(`${start}XY${rest}`);
+  expect(await caret()).toBe(7);
+  // Now full: nothing is added, and the caret stays where it was.
+  await page.keyboard.type('Q');
+  await expect(reason(page)).toHaveValue(`${start}XY${rest}`);
+  expect(await caret()).toBe(7);
+  await expect(main(page).getByText('300/300')).toBeVisible();
 });
 
 test('the report is copied', async ({ page, context }) => {
