@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
 import { open, trackErrors } from './helpers';
 
 const PROGRESS_KEY = 'qa-lab-progress';
@@ -344,20 +345,56 @@ test.describe('character and tasks', () => {
     await expect(panel.getByTestId('profile-task-count')).toHaveText('2/3 done');
   });
 
-  test('shows Turkish texts and never scrolls sideways', async ({ page, isMobile }) => {
-    if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
-    await open(page, '/');
-    await page.locator('select:visible').first().selectOption('tr');
-    const panel = await openPanel(page);
-    for (const [character, count] of [
-      ['Lider', '1/4 tamam'], ['DEV', '1/7 tamam'], ['QA', '1/7 tamam'], ['Analist', '1/7 tamam'],
-      ['PM', '1/7 tamam'], ['PO', '1/7 tamam'], ['İK', '1/3 tamam'], ['Diğer', '1/7 tamam'],
-    ] as const) {
-      await panel.locator('label', { hasText: new RegExp(`^${character}$`) }).click();
-      await expect(panel.getByTestId('profile-task-count')).toHaveText(count);
-      expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth), character).toBe(0);
-    }
-  });
+  for (const { language, specialty, done, characters } of [
+    {
+      language: 'en',
+      specialty: 'Your specialty (optional)',
+      done: 'done',
+      characters: ['Lead', 'DEV', 'QA', 'Analyst', 'PM', 'PO', 'HR', 'Other'],
+    },
+    {
+      language: 'tr',
+      specialty: 'Alt rol (isteğe bağlı)',
+      done: 'tamam',
+      characters: ['Lider', 'DEV', 'QA', 'Analist', 'PM', 'PO', 'İK', 'Diğer'],
+    },
+  ]) {
+    test(`never scrolls the panel or the page sideways (${language}), with every sub-role`, async ({ page, isMobile }) => {
+      if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
+      await open(page, '/');
+      await page.locator('select:visible').first().selectOption(language);
+      const panel = await openPanel(page);
+
+      // The layout clips its own overflow, so the document alone would not show what spills out of the content.
+      async function expectNoSideways(state: string) {
+        for (const [name, target] of [
+          ['panel', panel],
+          ['content', page.locator('#main-scroll')],
+          ['document', page.locator('html')],
+        ] as const) {
+          const overflow = await target.evaluate((element) => element.scrollWidth - element.clientWidth);
+          expect(overflow, `${language} ${state}: ${name}`).toBeLessThanOrEqual(0);
+        }
+      }
+
+      for (const [index, id] of CHARACTER_IDS.entries()) {
+        const character = characters[index]!;
+        const total = id === 'lead' ? 4 : id === 'hr' ? 3 : 7;
+        await panel.locator('label', { hasText: new RegExp(`^${character}$`) }).click();
+        await expect(panel.getByTestId('profile-task-count')).toHaveText(`1/${total} ${done}`);
+        await expectNoSideways(character);
+
+        const select = panel.getByLabel(specialty);
+        const subRoles = CHARACTER_SUB_ROLES[id];
+        await expect(select).toHaveCount(subRoles.length > 0 ? 1 : 0);
+        for (const subRole of subRoles) {
+          await select.selectOption(subRole);
+          await expect(panel.getByTestId('profile-role')).toContainText(`${character} · `);
+          await expectNoSideways(`${character} ${subRole}`);
+        }
+      }
+    });
+  }
 
   test('keeps the focus in the phone panel and returns it on close', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the desktop panel is always open');
