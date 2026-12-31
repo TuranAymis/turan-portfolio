@@ -13,6 +13,7 @@ Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, dene
 - Test: `npm test` (Vitest birim testleri, `tests/unit`), `npm run test:e2e` (Playwright, `tests/e2e`; production build'i kendisi derleyip 4173'te sunar; ilk kurulumda `npx playwright install chromium`)
 - Typecheck/build: `npm run typecheck`, `npm run build` (çıktı `dist/`), `npm run preview`. Lint script'i yok.
 - CI: `.github/workflows/ci.yml` (push/PR: typecheck, unit, build, E2E). CI yayın yapmaz; `main`'e her birleşme Cloudflare Pages'te canlıya çıkar.
+- Kurulum, başlatma, testler ve sıfırlama adımları: [`docs/LOCAL_DEV.md`](docs/LOCAL_DEV.md).
 
 ## Yapı
 Kök dizinde düz yapı (`src/` yok):
