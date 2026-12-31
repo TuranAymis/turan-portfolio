@@ -1,12 +1,12 @@
 ## Canlı Proje Özeti
 
-**Durum (31 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Aşağıda "önizlemede" yazan düzeltmeler canlıya #74'ün yayın PR'ıyla, site sahibinin yazılı onayından sonra çıkar. Önizleme: https://qa-lab.turan-portfolio.pages.dev/
+**Durum (31 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Aşağıda "önizlemede" yazan düzeltmeler PR #85 birleşince canlıya çıkar; birleşme site sahibinin yazılı onayını bekler (#74). Önizleme: https://qa-lab.turan-portfolio.pages.dev/
 
 **Son Tamamlananlar:**
 - QA Lab karar ekranında Geliştirici ve Analist seçimleri arayüz testinde denetleniyor (31 Aralık 2026).
 - QA Lab karar ekranının Türkçe soruları testte role göre denetleniyor (31 Aralık 2026).
 - Türkçe seçiliyken araç ya da ürün adı olmayan yetenek adları (Manuel Test, API Testi, AI/LLM Testi) kartta ve tıklama iletisinde Türkçe (önizlemede, 31 Aralık 2026).
-- Yetenek kartlarında GEÇTİ damgası satırları kapatmıyor, satırlar geniş ekranda da kutunun içinde kalıyor (31 Aralık 2026).
+- Yetenek kartlarında GEÇTİ damgası satırları kapatmıyor, satırlar geniş ekranda da kutunun içinde kalıyor (önizlemede, 31 Aralık 2026).
 - Geri alınan sürüm "Yayınla" düğmesiyle tek adımda yeniden yayınlanıyor (önizlemede, 31 Aralık 2026).
 - Sınırdaki karar gerekçesine ortadan yazınca metnin sonu artık silinmiyor (önizlemede, 31 Aralık 2026).
 - Profil fotoğrafı GitHub yerine sitenin kendi dosyasından geliyor (önizlemede, 31 Aralık 2026).
@@ -33,6 +33,7 @@
 - Açılış (boot) animasyonu yalnızca ilk ziyarette gösteriliyor (1 Ekim 2026).
 
 **Senden Beklenenler:**
+- Yayın onayı: [PR #85](https://github.com/TuranAymis/turan-portfolio/pull/85), yukarıda "önizlemede" yazan düzeltmeleri canlıya taşır. Birleşme siteyi hemen yayınlar; onay #74 kartına yazılır.
 - İçerik güncellemesi olduğunda `data/content.ts` (TR ve EN birlikte) ve `public/resume.pdf` güncellenir.
 - `main`'e merge canlı siteyi günceller: PR'ları sen onaylayıp merge edersin.
 
