@@ -264,6 +264,7 @@ export interface TranslationDictionary {
   labReportAdded: string;
   labReportAlready: string;
   labReportNotInCart: string;
+  labReportSoldOutInCart: string;
   labHint: string;
   labHints: Record<RuleId, string>;
   labAllFound: string;

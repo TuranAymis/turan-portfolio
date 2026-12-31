@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Tükenen ürünlü karışık sepette yanlış bildirimin iletisi kanıt metniyle çelişmiyor (önizlemede, 31 Aralık 2026).
 - Lokal kurulum, başlatma, test ve sıfırlama adımları `docs/LOCAL_DEV.md` belgesinde (31 Aralık 2026).
 - Türkçe seçiliyken Yetenekler, İş geçmişi ve Projeler sayfalarındaki kart metinleri de Türkçe (önizlemede, 31 Aralık 2026).
 - Türkçe seçiliyken iletişim formunun ipuçları, bildirimi ve iki formun açtığı e-posta taslağı da Türkçe (önizlemede, 31 Aralık 2026).

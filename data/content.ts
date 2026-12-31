@@ -414,6 +414,7 @@ export const CONTENT: Record<string, ContentData> = {
             labReportAdded: 'Added to the report',
             labReportAlready: 'Already in the report',
             labReportNotInCart: 'Try another cart',
+            labReportSoldOutInCart: 'The sold-out product lifts the subtotal above the minimum. Remove it and try again',
             labHint: 'Hint',
             labHints: {
                 stock: 'Look at the label on each product. Does the store act on it?',
@@ -1074,6 +1075,7 @@ export const CONTENT: Record<string, ContentData> = {
             labReportAdded: 'Rapora eklendi',
             labReportAlready: 'Zaten raporda',
             labReportNotInCart: 'Başka bir sepet dene',
+            labReportSoldOutInCart: 'Tükenen ürün ara toplamı alt sınırın üstüne çıkarıyor. Onu çıkarıp yeniden dene',
             labHint: 'İpucu',
             labHints: {
                 stock: 'Her ürünün etiketine bak. Mağaza bu etikete uyuyor mu?',

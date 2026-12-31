@@ -97,7 +97,7 @@ Test verisi:
 
 Bildirme:
 - Ziyaretçi hatayı önce sepette oluşturur, sonra bozulan kuralı seçip bildirir. Seçtiği kural o anki sepette bozuluyorsa bulgu kabul edilir.
-- Sepette o hata yoksa "Başka bir sepet dene" yazar. Ceza yoktur.
+- Sepette o hata yoksa "Başka bir sepet dene" yazar. Ceza yoktur. Hata yalnız tükenen ürün yüzünden sepette görünmüyorsa (Kulaklık + Mouse + kupon, `minimum`) bunun yerine ürünün çıkarılması istenir.
 - Doğru bulgu, beklenen ve görünen sonuçla rapora eklenir. Aynı kural ikinci kez bildirilirse yeni bulgu açılmaz, "zaten raporda" denir.
 - "İpucu" düğmesi henüz bulunmamış bir hataya yönlendirir, cevabı doğrudan söylemez.
 
