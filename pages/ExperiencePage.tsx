@@ -43,8 +43,8 @@ const ExperiencePage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-2 md:px-0">
       <SEO
-        title="Work Experience | Monster Notebook, Doğuş Technology, Akbank"
-        description="Work history of Turan Aymis: Senior Software QA Engineer at Monster Notebook, QA Team Lead at Doğuş Technology and Software QA Engineer at Akbank."
+        title={t.experienceSeoTitle}
+        description={t.experienceSeoDesc}
         structuredData={projectsSchema}
       />
       <div className="flex items-center gap-2 mb-8 text-slate-500 font-mono text-sm border-b border-ide-border pb-2">
