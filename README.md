@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Geri bildirim penceresi ekran okuyucuya iletişim kutusu olarak bildiriliyor (önizlemede, 1 Ocak 2027).
 - Geri tuşuyla dönülen QA Lab sekmesi, öteki sekmede yalnız bir değişiklik yapıldıysa sepeti koruyor; sıfırlama yapıldıysa baştan başlıyor (önizlemede, 31 Aralık 2026).
 - Kısa masaüstü penceresinde açık terminal adı, 1280x720 pencerede unvanı da artık örtmüyor (önizlemede, 31 Aralık 2026).
 - Ctrl+K paleti `goto` aramasında yedi sayfayı listeliyor; Hakkında, Deneyim ve İletişim de paletten açılıyor (önizlemede, 31 Aralık 2026).

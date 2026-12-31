@@ -101,6 +101,7 @@ test('the feedback window opens a Turkish e-mail draft', async ({ page, isMobile
   await chooseLanguage(page, 'tr');
   if (isMobile) await page.locator('button:has(svg.lucide-menu)').click();
   await page.getByRole('button', { name: 'Sorun Bildir' }).locator('visible=true').click();
+  await expect(page.getByRole('dialog', { name: 'Geri Bildirim // Hata Raporu' })).toBeVisible();
   await page.getByPlaceholder('Ajan Adı').fill('Şule Işık');
   await page.getByPlaceholder('ajan@merkez.com').fill('test@example.com');
   await page.getByRole('button', { name: 'özellik', exact: true }).click();
