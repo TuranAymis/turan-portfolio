@@ -73,3 +73,25 @@ test.describe('texts on the home and about pages', () => {
     await expect(page.locator('body')).not.toContainText('Rarity');
   });
 });
+
+test.describe('contact form', () => {
+  for (const [language, texts] of [
+    ['en', { name: 'IDENT_CODE_OR_NAME', email: 'USER@DOMAIN.COM', message: '> INITIATE TRANSMISSION SEQUENCE...', emailLink: 'EMAIL', callLink: 'CALL', toast: 'Uplink Successful' }],
+    ['tr', { name: 'ADINIZ', email: 'AD@ORNEK.COM', message: '> MESAJINIZI YAZIN...', emailLink: 'E-POSTA', callLink: 'ARA', toast: 'Bağlantı kuruldu' }],
+  ] as const) {
+    test(`hints, links and confirmation are in the chosen language (${language})`, async ({ page }) => {
+      await open(page, '/contact');
+      await chooseLanguage(page, language);
+      const content = page.locator('#main-scroll');
+      await expect(content.locator('a[href^="mailto:"]')).toHaveText(texts.emailLink);
+      await expect(content.locator('a[href^="tel:"]')).toHaveText(texts.callLink);
+
+      await content.getByPlaceholder(texts.name, { exact: true }).fill('Şule Işık');
+      await content.getByPlaceholder(texts.email, { exact: true }).fill('test@example.com');
+      await content.getByPlaceholder(texts.message, { exact: true }).fill('Merhaba');
+      await content.locator('button[type="submit"]').click();
+      await expect(page.getByText(texts.toast, { exact: true })).toBeVisible();
+      await expect(content.locator('textarea')).toHaveValue('');
+    });
+  }
+});

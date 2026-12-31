@@ -6,6 +6,7 @@ import { useTerminalContext } from '../context/TerminalContext';
 import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { buildFeedbackMail, type FeedbackType } from '../utils/contactHandler';
 
 const FeedbackModal: React.FC = () => {
     const { isFeedbackOpen, setFeedbackOpen } = useAppContext();
@@ -17,7 +18,7 @@ const FeedbackModal: React.FC = () => {
     const [formData, setFormData] = useState({
         name: '',
         email: '',
-        type: 'bug', // bug, feature, contact
+        type: 'bug' as FeedbackType,
         message: ''
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -32,9 +33,7 @@ const FeedbackModal: React.FC = () => {
         addLog(f.openingMailLog, 'INFO');
 
         // Opens the visitor's mail app with a prefilled report addressed to the site owner.
-        const subject = `[QA Portfolio] ${formData.type.toUpperCase()} report from ${formData.name}`;
-        const body = `Reporter: ${formData.name}\nEmail: ${formData.email}\nType: ${formData.type}\n\nMessage:\n${formData.message}`;
-        window.location.href = `mailto:aymis.dev@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = buildFeedbackMail(formData, t);
 
         addLog(f.mailOpenedLog, 'SUCCESS');
         spawnToast(f.toastTitle, f.toastText, 'info');
