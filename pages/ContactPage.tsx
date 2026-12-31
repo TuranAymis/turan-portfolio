@@ -36,8 +36,8 @@ const ContactPage: React.FC = () => {
   return (
     <div className="max-w-3xl mx-auto pt-2 md:pt-4 animate-in fade-in duration-700 w-full px-2 md:px-0">
       <SEO
-        title="Contact Turan Aymis | Hire a Senior QA Engineer"
-        description="Get in touch with Turan Aymis for QA Engineering roles. Secure transmission channel open."
+        title={t.contactSeoTitle}
+        description={t.contactSeoDesc}
       />
       {/* CONSOLE HEADER */}
       <div className="bg-slate-900 border border-slate-700 rounded-t-xl p-3 flex items-center justify-between relative overflow-hidden">

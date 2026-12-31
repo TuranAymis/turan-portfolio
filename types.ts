@@ -93,6 +93,34 @@ export interface TranslationDictionary {
   viewProjects: string;
   projectsSeoTitle: string;
   projectsSeoDesc: string;
+  loadingLink: string;
+  loadingModules: string;
+  statusOnline: string;
+  rarityRare: string;
+  rarityLegendary: string;
+  rarityUncommon: string;
+  qaBadge: string;
+  avatarAlt: string;
+  profilePhotoAlt: string;
+  homeSeoTitle: string;
+  homeSeoDesc: string;
+  aboutSeoTitle: string;
+  aboutSeoDesc: string;
+  skillsSeoTitle: string;
+  skillsSeoDesc: string;
+  experienceSeoTitle: string;
+  experienceSeoDesc: string;
+  contactSeoTitle: string;
+  contactSeoDesc: string;
+  errorScreen: {
+    heading: string;
+    message: string;
+    diagnostics: string;
+    exception: string;
+    stack: string;
+    prompt: string;
+    reboot: string;
+  };
   extDeps: string;
   serverOnline: string;
   // Terminal
