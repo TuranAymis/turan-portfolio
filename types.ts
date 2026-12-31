@@ -40,6 +40,16 @@ export interface TranslationDictionary {
   skillsTitle: string;
   suiteStability: string; // Replaced confidence
   lastRun: string; // New
+  testsPassingLabel: string;
+  consoleInit: string;
+  consoleMocks: string;
+  consoleDeps: string;
+  passedStamp: string;
+  runningSkill: string;
+  testFrameworkLabel: string;
+  testScopeLabel: string;
+  cloningText: string;
+  openingText: string;
   deploymentLog: string;
   viewProject: string;
   hideDetails: string;

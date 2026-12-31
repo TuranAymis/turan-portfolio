@@ -117,3 +117,103 @@ test('the feedback window opens a Turkish e-mail draft', async ({ page, isMobile
   expect(link).toContain('body=Bildiren: Şule Işık\nE-posta: test@example.com\nTür: özellik\n\nMesaj:\nÇok güzel');
   await expect(page.getByText('E-posta Taslağı Hazır')).toBeVisible();
 });
+
+// Card texts on the skills, work history and projects pages.
+for (const [language, texts] of [
+  ['en', {
+    skills: ['PASSING: ', 'Initializing environment...', 'Loading mocks...', 'Dependencies loaded.', 'PASSED'],
+    running: 'Running Selenium...',
+    labels: ['Framework', 'Scope'],
+    history: ['Software QA Engineer', 'via Quality Museum', 'Akbank via Netaş', 'API Integration', 'Process Management', 'Documentation', 'Functional / UAT', 'Manual', 'Mobile Testing', 'Test Management', 'Mobile Banking'],
+    cloning: 'Cloning...',
+    opening: 'Opening...',
+  }],
+  ['tr', {
+    skills: ['GEÇEN: ', 'Ortam hazırlanıyor...', 'Sahte veriler yükleniyor...', 'Bağımlılıklar yüklendi.', 'GEÇTİ'],
+    running: 'Selenium çalışıyor...',
+    labels: ['Araç', 'Kapsam'],
+    history: ['Yazılım KG Mühendisi', 'Quality Museum aracılığıyla', 'Akbank (Netaş aracılığıyla)', 'API Entegrasyonu', 'Süreç Yönetimi', 'Dokümantasyon', 'Fonksiyonel / UAT', 'Manuel', 'Mobil Test', 'Test Yönetimi', 'Mobil Bankacılık'],
+    cloning: 'Kod açılıyor...',
+    opening: 'Açılıyor...',
+  }],
+] as const) {
+  test.describe(`card texts (${language})`, () => {
+    const turkish = language === 'tr';
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript((value) => window.localStorage.setItem('site-language', value), language);
+    });
+
+    test('skills page', async ({ page }) => {
+      await open(page, '/skills');
+      const content = page.locator('#main-scroll');
+      for (const text of texts.skills) await expect(content).toContainText(text);
+      if (turkish) {
+        for (const english of [/PASSING/, /Initializing environment/, /Loading mocks/, /Dependencies loaded/, /PASSED/]) {
+          await expect(content).not.toContainText(english);
+        }
+      }
+      await content.getByText('selenium.spec.ts').click();
+      await expect(page.getByText(texts.running, { exact: true })).toBeVisible();
+    });
+
+    test('work history with the details open', async ({ page }) => {
+      await open(page, '/experience');
+      const content = page.locator('#main-scroll');
+      const closed = content.getByRole('button', { name: turkish ? 'Proje Ayrıntılarını Gör' : 'View Project Details' });
+      await expect(closed).toHaveCount(3);
+      while (await closed.count()) await closed.first().click();
+
+      for (const label of texts.labels) await expect(content.getByText(label, { exact: true })).toHaveCount(6);
+      for (const text of texts.history) await expect(content).toContainText(text);
+      if (turkish) {
+        for (const label of ['Framework', 'Scope']) await expect(content.getByText(label, { exact: true })).toHaveCount(0);
+        // "Framework" and "framework'üne" stay part of the Turkish sentences, so only whole labels count above.
+        for (const english of [/Software QA Engineer/, /\bvia\b/, /API Integration/, /Process Management/, /Documentation/, /Functional/, /\bManual\b/, /Mobile Testing/, /Test Management/, /Mobile Banking/, /E2E \+ Regression/, /Backend API/]) {
+          await expect(content).not.toContainText(english);
+        }
+      }
+    });
+
+    test('projects page', async ({ page, context }) => {
+      // The project links leave the site; answer them locally.
+      await context.route((url) => url.hostname !== 'localhost', (route) => route.fulfill({ body: '' }));
+      await open(page, '/projects');
+      const content = page.locator('#main-scroll');
+      await content.locator('a[href^="https://github.com/"]').first().click();
+      await expect(page.getByText(texts.cloning, { exact: true })).toBeVisible();
+      await content.locator('a[target="_blank"]:not([href^="https://github.com/"])').first().click();
+      await expect(page.getByText(texts.opening, { exact: true })).toBeVisible();
+      if (turkish) await expect(page.getByText(/Cloning\.\.\.|Opening\.\.\./)).toHaveCount(0);
+    });
+  });
+}
+
+test('the Turkish skill cards fit a 360 px screen and the stamp covers no line', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => window.localStorage.setItem('site-language', 'tr'));
+  await open(page, '/skills');
+  await expect(page.locator('#main-scroll').getByText('GEÇTİ').first()).toBeAttached();
+
+  const problems = await page.locator('#main-scroll').evaluate(async (root) => {
+    await document.fonts.ready;
+    const found: string[] = [];
+    if (root.scrollWidth > root.clientWidth) found.push('page scrolls sideways');
+    const textRects = (node: Node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()];
+    };
+    for (const box of root.querySelectorAll<HTMLElement>('div.h-32')) {
+      const name = box.querySelector('.text-yellow-400')?.textContent ?? '';
+      const frame = box.getBoundingClientRect();
+      const lines = [...box.firstElementChild!.children].flatMap(textRects);
+      if (lines.some((line) => line.right > frame.right || line.bottom > frame.bottom)) found.push(`${name}: text leaves the box`);
+      const stamp = box.querySelector('.absolute')?.getBoundingClientRect();
+      if (stamp && lines.some((line) => line.right > stamp.left && line.left < stamp.right && line.bottom > stamp.top && line.top < stamp.bottom)) {
+        found.push(`${name}: stamp covers a line`);
+      }
+    }
+    return found;
+  });
+  expect(problems).toEqual([]);
+});
