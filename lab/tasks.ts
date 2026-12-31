@@ -115,6 +115,12 @@ export function getTaskList(progress: Progress): TaskList {
   return { tasks, doneCount: tasks.filter((task) => task.done).length };
 }
 
+const DECISION_TASKS: readonly TaskId[] = ['decide_release', 'decide_live_release'];
+
+export function hasDecisionTask(progress: Progress): boolean {
+  return taskIdsFor(progress.character).some((id) => DECISION_TASKS.includes(id));
+}
+
 export type ReportPart = 'tests' | 'decision';
 
 /** What the panel summary calls missing: only steps that are on the role's own task list. */

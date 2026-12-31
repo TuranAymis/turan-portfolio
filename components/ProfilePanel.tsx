@@ -5,7 +5,7 @@ import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from '../lab/roles';
 import type { SubRoleId, TaskRole } from '../lab/roles';
-import { ROLE_TASKS, getMissingReportParts, getTaskList } from '../lab/tasks';
+import { ROLE_TASKS, getMissingReportParts, getTaskList, hasDecisionTask } from '../lab/tasks';
 
 interface ProfilePanelProps {
     className?: string; // Allow custom classes for mobile/desktop styling
@@ -173,8 +173,12 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) 
                 <dl data-testid="profile-summary" className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                     <dt className="text-slate-400">{t.profileFindings}</dt>
                     <dd className="text-slate-200">{progress.findings.length}</dd>
-                    <dt className="text-slate-400">{t.profileDecision}</dt>
-                    <dd className="text-slate-200">{decision ? t.decisions[decision] : t.profileNoDecision}</dd>
+                    {hasDecisionTask(progress) && (
+                        <>
+                            <dt className="text-slate-400">{t.profileDecision}</dt>
+                            <dd className="text-slate-200">{decision ? t.decisions[decision] : t.profileNoDecision}</dd>
+                        </>
+                    )}
                     <dt className="text-slate-400">{t.profileReport}</dt>
                     <dd className="text-slate-200">
                         {missingFromReport.length === 0

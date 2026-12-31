@@ -463,6 +463,24 @@ test.describe('character and tasks', () => {
     );
   });
 
+  test('leaves the decision out of the HR summary, and brings it back for a role that decides', async ({ page }) => {
+    await open(page, '/');
+    await page.evaluate(
+      ([key, record]) => window.localStorage.setItem(key!, record!),
+      [PROGRESS_KEY, JSON.stringify({ version: 1, character: 'hr', decision: 'publish' })],
+    );
+    await page.reload();
+    await expect(page.getByTestId('profile-name').first()).toBeAttached();
+    const panel = await openPanel(page);
+    const summary = panel.getByTestId('profile-summary');
+    await expect(summary).toHaveText('Findings0ReportReady');
+
+    await panel.locator('label', { hasText: /^Lead$/ }).click();
+    await expect(summary).toHaveText('Findings0DecisionNot made yetReportMissing: decision');
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    await expect(summary).toContainText('DecisionPublish');
+  });
+
   test('lets Other try the task of a role', async ({ page }) => {
     await open(page, '/');
     const panel = await openPanel(page);

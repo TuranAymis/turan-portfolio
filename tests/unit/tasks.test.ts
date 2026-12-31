@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_PROGRESS } from '../../lab/progress';
 import type { Finding, Progress } from '../../lab/progress';
 import { store } from '../../lab/store';
-import { getMissingReportParts, getTaskList } from '../../lab/tasks';
+import { getMissingReportParts, getTaskList, hasDecisionTask } from '../../lab/tasks';
 import type { TaskId } from '../../lab/tasks';
 import { runStoreTests } from '../../lab/testRunner';
 
@@ -116,6 +116,16 @@ describe('when a task is done', () => {
   it('keeps the Lead decision and the visitor decision apart', () => {
     expect(isDone('decide_release', { character: 'qa', leadDecision: 'rollback' })).toBe(false);
     expect(isDone('decide_live_release', { character: 'lead', decision: 'rollback' })).toBe(false);
+  });
+});
+
+describe('which characters have a decision task', () => {
+  it('has none for HR, even with a decision saved as another character', () => {
+    expect(hasDecisionTask(progress({ character: 'hr', decision: 'publish' }))).toBe(false);
+  });
+
+  it.each([null, 'qa', 'dev', 'analyst', 'po', 'pm', 'other', 'lead'] as const)('has one for %s', (character) => {
+    expect(hasDecisionTask(progress({ character }))).toBe(true);
   });
 });
 
