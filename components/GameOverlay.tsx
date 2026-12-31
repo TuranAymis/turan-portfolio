@@ -9,16 +9,16 @@ const GameOverlay: React.FC = () => {
 
       {/* Floating Text */}
       {floatingTexts.map((ft) => (
-        <div
-          key={ft.id}
-          className={`absolute font-bold text-lg animate-float-up game-text-shadow ${ft.color}`}
-          style={{
-            left: ft.x,
-            top: ft.y,
-            textShadow: '0 2px 4px rgba(0,0,0,0.8)'
-          }}
-        >
-          {ft.text}
+        // The spacer gives way near the right edge, so the text moves left instead of being cut off.
+        // The right padding leaves room for the text growing while it floats.
+        <div key={ft.id} className="absolute inset-x-0 flex pr-4" style={{ top: ft.y }}>
+          <div className="min-w-0" style={{ flex: `0 1 ${ft.x}px` }} />
+          <div
+            className={`shrink-0 max-w-full font-bold text-lg animate-float-up game-text-shadow ${ft.color}`}
+            style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
+          >
+            {ft.text}
+          </div>
         </div>
       ))}
 

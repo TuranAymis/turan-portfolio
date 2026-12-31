@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Ekranın sağ kenarına yakın tıklamada uçan yazı artık kesilmiyor (önizlemede, 1 Ocak 2027).
 - E-posta bağlantısına sığmayacak kadar uzun iletişim ve geri bildirim metni silinmiyor, form iki dilde uyarıyor (önizlemede, 1 Ocak 2027).
 - İletişim ve geri bildirim formunun e-posta taslağında satır sonları CRLF (önizlemede, 1 Ocak 2027).
 - Geri bildirim penceresi ekran okuyucuya iletişim kutusu olarak bildiriliyor (önizlemede, 1 Ocak 2027).
