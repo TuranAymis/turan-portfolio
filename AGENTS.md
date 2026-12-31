@@ -18,7 +18,7 @@ Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, dene
 ## Yapı
 Kök dizinde düz yapı (`src/` yok):
 - `pages/` — Home, About, Experience, Skills, Projects, QaLab, Contact sayfaları
-- `components/` — Terminal (komut düğmeleri, `inspect` kodu: TerminalPanel), CommandPalette, Sidebar, MainLayout, SEO, FeedbackModal, ProfilePanel (ad, karakter, görev listesi, CV, iletişim, sıfırlama), QA Lab'ın karar ekranı (ReleaseDecision), Lider senaryosu (LeadScenario) ve raporu (ReleaseReport), `ui/`
+- `components/` — Terminal (komut düğmeleri, `inspect` kodu: TerminalPanel), CommandPalette, Sidebar, MainLayout, SEO, FeedbackModal, ProfilePanel (ad, karakter, görev listesi, iletişim, sıfırlama), QA Lab'ın karar ekranı (ReleaseDecision), Lider senaryosu (LeadScenario) ve raporu (ReleaseReport), `ui/`
 - `context/`, `hooks/` — durum yönetimi (App, Locale, Terminal, Game) ve ilgili hook'lar. Üstte açılan her pencere ve menü klavye odağını `useDialogFocus` ile tutar
 - `data/content.ts` — TR/EN içerik verisi (metin değişiklikleri buradan)
 - `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`), karakterler (`roles.ts`), görev listesi (`tasks.ts`), hata bildirme ve ipucu (`findings.ts`), yayın kararı ve Lider senaryosu (`release.ts`), `inspect`in gösterdiği gerçek kod (`ruleSource.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
@@ -28,7 +28,7 @@ Kök dizinde düz yapı (`src/` yok):
 
 ## Konvansiyonlar
 - İçerik değişiklikleri `data/content.ts` üzerinden; TR ve EN birlikte güncellenir.
-- CV değişikliği: `public/resume.pdf`. Sayfa/URL eklenince `sitemap.xml` ve sayfa başına canonical URL (SEO bileşeni) güncellenir.
+- CV değişikliği: `public/resume.pdf`. CV düğmesi masaüstünde sol menüde, telefonda ana sayfada ve Hakkında sayfasındadır. Sayfa/URL eklenince `sitemap.xml` ve sayfa başına canonical URL (SEO bileşeni) güncellenir.
 - Repo public: gizli anahtar ve `.env` commit edilmez.
 - Yeni npm paketi eklemeden önce sor.
 - İçerik/SEO değişince testler güncellenir (`tests/unit/content.test.ts` CV verilerini ve EN/TR eşitliğini, `tests/e2e/site.spec.ts` sayfaları ve SEO etiketlerini doğrular).

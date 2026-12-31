@@ -78,7 +78,8 @@ The website presents my professional background, Software QA experience, technic
 - Certifications and achievements
 - QA Lab, a three-minute game: find the bugs in a demo store, run its tests in the browser, make the release call and get a report. Eight characters with their own task lists; no account, progress stays in the browser
 - Terminal and command palette (Ctrl+K) that also drive the game, with a button for every command
-- Visitor profile panel: character, task list, CV, contact and reset
+- Visitor profile panel: character, task list, contact and reset
+- CV download: in the left menu on desktop; on the home and About pages on phones
 - Turkish and English content
 - Responsive design
 - SEO metadata and structured data
@@ -167,7 +168,8 @@ Web sitesinde profesyonel geçmişim, Software QA deneyimim, teknik yetkinlikler
 - Sertifikalar ve başarılar
 - QA Lab, üç dakikalık oyun: deneme mağazasındaki hataları bul, testlerini tarayıcıda çalıştır, yayın kararını ver ve raporunu al. Kendi görev listesi olan sekiz karakter; hesap yok, ilerleme tarayıcıda kalır
 - Oyunu da yürüten terminal ve komut paleti (Ctrl+K); her komutun düğmesi var
-- Ziyaretçi profili paneli: karakter, görev listesi, CV, iletişim ve sıfırlama
+- Ziyaretçi profili paneli: karakter, görev listesi, iletişim ve sıfırlama
+- CV indirme: masaüstünde sol menüde; telefonda ana sayfada ve Hakkında sayfasında
 - Türkçe ve İngilizce içerik
 - Responsive tasarım
 - SEO meta etiketleri ve yapılandırılmış veriler
