@@ -34,11 +34,11 @@ async function expectTaskCount(page: Page, isMobile: boolean, text: string) {
   await closePanel(page, isMobile);
 }
 
-/** The language is not saved, so it is chosen again after every refresh. */
+/** The chosen language has to survive the refresh. */
 async function reload(page: Page, language: 'en' | 'tr') {
   await page.reload();
   await expect(main(page)).toBeVisible();
-  await page.locator('select:visible').first().selectOption(language);
+  await expect(page.locator('select:visible').first()).toHaveValue(language);
 }
 
 async function goTo(page: Page, isMobile: boolean, path: string) {
