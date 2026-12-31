@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Türkçe seçiliyken iletişim formunun ipuçları, bildirimi ve iki formun açtığı e-posta taslağı da Türkçe (önizlemede, 31 Aralık 2026).
 - Türkçe seçiliyken yükleme ekranı, Hakkında sayfası, sekme başlıkları ve hata ekranı da Türkçe (önizlemede, 31 Aralık 2026).
 - Terminalde açık kalan seçenek panelinin uyarısı dil değişince çevriliyor (önizlemede, 31 Aralık 2026).
 - Telefonda açılan profil paneli ekran okuyucuya iletişim kutusu olarak bildiriliyor (önizlemede, 31 Aralık 2026).

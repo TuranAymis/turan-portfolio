@@ -33,7 +33,7 @@ describe('translations', () => {
   });
 
   it('translates the feedback window, intro, contact log and page texts outside the game', () => {
-    const paths = ['feedback.title', 'feedback.submit', 'feedback.types.bug', 'contactUplinkLog', 'syncedLabel', 'expandingJobLog', 'introBoot', 'introInit'];
+    const paths = ['feedback.title', 'feedback.submit', 'feedback.types.bug', 'contactUplinkLog', 'contactToastTitle', 'contactNamePlaceholder', 'contactEmailLink', 'mail.contactSubject', 'mail.name', 'syncedLabel', 'expandingJobLog', 'introBoot', 'introInit'];
     for (const path of paths) {
       expect(enTexts.has(path), path).toBe(true);
       expect(trTexts.get(path), path).not.toBe(enTexts.get(path));

@@ -6,6 +6,30 @@ import { TRANSLATIONS } from '../constants';
 /** Every message a visitor sends from the site goes here. */
 export const CONTACT_EMAIL = 'aymis.dev@gmail.com';
 
+export type FeedbackType = keyof TranslationDictionary['mail']['feedbackSubjects'];
+
+interface Sender {
+  name: string;
+  email: string;
+  message: string;
+}
+
+const buildMail = (subject: string, name: string, body: string) =>
+  // A function, so that "$&" in a visitor's name is not read as a pattern.
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[QA Portfolio] ${subject.replace('{name}', () => name)}`)}&body=${encodeURIComponent(body)}`;
+
+/** The link that opens the contact form's message in the visitor's e-mail app, in the visitor's language. */
+export const buildContactMail = ({ name, email, message }: Sender, { mail }: TranslationDictionary) =>
+  buildMail(mail.contactSubject, name, `${mail.name}: ${name}\n${mail.email}: ${email}\n\n${mail.message}:\n${message}`);
+
+/** The same for the feedback window. */
+export const buildFeedbackMail = ({ name, email, type, message }: Sender & { type: FeedbackType }, { mail, feedback }: TranslationDictionary) =>
+  buildMail(
+    mail.feedbackSubjects[type],
+    name,
+    `${mail.reporter}: ${name}\n${mail.email}: ${email}\n${mail.type}: ${feedback.types[type]}\n\n${mail.message}:\n${message}`,
+  );
+
 interface ContactHandlerProps {
   name: string;
   email: string;
@@ -23,17 +47,12 @@ export const handleContactSubmit = (e: React.FormEvent, props: ContactHandlerPro
   
   // 1. Confirmation
   addLog((lang) => TRANSLATIONS[lang].contactUplinkLog, 'SUCCESS');
-  spawnToast('Uplink Successful', t.sentSuccess, 'success');
+  spawnToast(t.contactToastTitle, t.sentSuccess, 'success');
   
-  // 2. Prepare Mailto Link
-  const subject = `[QA Portfolio] Transmission from ${name}`;
-  const body = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-  const mailtoLink = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // 2. Open Email Client
+  window.location.href = buildContactMail({ name, email, message }, t);
 
-  // 3. Open Email Client
-  window.location.href = mailtoLink;
-
-  // 4. Clear Form
+  // 3. Clear Form
   onClearForm();
 };
 

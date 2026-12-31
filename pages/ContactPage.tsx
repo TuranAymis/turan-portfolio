@@ -84,7 +84,7 @@ const ContactPage: React.FC = () => {
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
                   className="w-full bg-slate-900/50 border-b-2 border-slate-700 text-slate-200 font-mono p-2 focus:border-blue-500 focus:bg-slate-900 transition-all outline-none placeholder-slate-700 text-base md:text-sm"
-                  placeholder="IDENT_CODE_OR_NAME"
+                  placeholder={t.contactNamePlaceholder}
                   required
                 />
               </div>
@@ -97,7 +97,7 @@ const ContactPage: React.FC = () => {
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   className="w-full bg-slate-900/50 border-b-2 border-slate-700 text-slate-200 font-mono p-2 focus:border-blue-500 focus:bg-slate-900 transition-all outline-none placeholder-slate-700 text-base md:text-sm"
-                  placeholder="USER@DOMAIN.COM"
+                  placeholder={t.contactEmailPlaceholder}
                   required
                 />
               </div>
@@ -111,7 +111,7 @@ const ContactPage: React.FC = () => {
                 value={contactMessage}
                 onChange={(e) => setContactMessage(e.target.value)}
                 className="w-full bg-slate-900/50 border-2 border-slate-700 rounded text-slate-200 font-mono p-4 focus:border-blue-500 focus:bg-slate-900 transition-all outline-none h-32 placeholder-slate-700 resize-none text-base md:text-sm"
-                placeholder="> INITIATE TRANSMISSION SEQUENCE..."
+                placeholder={t.contactMessagePlaceholder}
                 required
               ></textarea>
             </div>
@@ -136,8 +136,8 @@ const ContactPage: React.FC = () => {
           { label: 'GITHUB', icon: Github, href: 'https://github.com/TuranAymis', color: 'hover:border-white hover:text-white' },
           { label: 'LINKEDIN', icon: Linkedin, href: 'https://www.linkedin.com/in/turan-aymis/', color: 'hover:border-blue-400 hover:text-blue-400' },
           { label: 'MEDIUM', icon: BookOpen, href: 'https://medium.com/@turanaymis', color: 'hover:border-emerald-400 hover:text-emerald-400' },
-          { label: 'EMAIL', icon: Mail, href: 'mailto:aymis.dev@gmail.com', color: 'hover:border-amber-400 hover:text-amber-400' },
-          { label: 'CALL', icon: Phone, href: 'tel:+905069402813', color: 'hover:border-purple-400 hover:text-purple-400' }
+          { label: t.contactEmailLink, icon: Mail, href: 'mailto:aymis.dev@gmail.com', color: 'hover:border-amber-400 hover:text-amber-400' },
+          { label: t.contactCallLink, icon: Phone, href: 'tel:+905069402813', color: 'hover:border-purple-400 hover:text-purple-400' }
         ].map((link, i) => (
           <a
             key={i}

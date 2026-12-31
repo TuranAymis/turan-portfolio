@@ -52,6 +52,22 @@ export interface TranslationDictionary {
   submit: string;
   sentSuccess: string;
   contactUplinkLog: string;
+  contactToastTitle: string;
+  contactNamePlaceholder: string;
+  contactEmailPlaceholder: string;
+  contactMessagePlaceholder: string;
+  contactEmailLink: string;
+  contactCallLink: string;
+  /** The e-mail drafts of the contact and feedback forms. */
+  mail: {
+    contactSubject: string; // {name} = sender
+    feedbackSubjects: Record<'bug' | 'feature' | 'other', string>; // {name} = sender
+    name: string;
+    reporter: string;
+    email: string;
+    type: string;
+    message: string;
+  };
   syncedLabel: string;
   expandingJobLog: string; // {value} = job id
   openingLogText: string;
