@@ -1,5 +1,5 @@
 // The visitor's QA Lab progress: one versioned localStorage record that holds identifiers, the
-// visitor's own text and a random id of the write. Anything unreadable falls back to empty progress, so the site always opens.
+// visitor's own text and two random ids (of the write and of the game). Anything unreadable falls back to empty progress, so the site always opens.
 import { COUPONS, PRODUCTS, RULE_IDS } from './catalog';
 import type { RuleId } from './catalog';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from './roles';
@@ -200,6 +200,30 @@ export const isResetEvent = ({ key, newValue }: Pick<StorageEvent, 'key' | 'newV
 export const isWrittenOverReset = (lastRecord: string | null, currentRecord: string | null) =>
   currentRecord !== null && currentRecord === lastRecord;
 
+/** The id of a record saved before games had one: writes keep it, so such a record is one game too. */
+const FIRST_GAME_ID = 0;
+
+/** The game a saved text belongs to: every write keeps the id, only a reset ends it. Null when there is no usable record. */
+function readGameId(text: string | null): number | null {
+  try {
+    const record: unknown = JSON.parse(text ?? 'null');
+    if (!isRecord(record) || record['version'] !== PROGRESS_VERSION) return null;
+    return typeof record['gameId'] === 'number' ? record['gameId'] : FIRST_GAME_ID;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when a changed record means that another tab reset the progress, not only changed it. A tab that has seen no
+ * record cannot tell: it takes the record as the first one, and so keeps what the visitor has not saved.
+ */
+export function isResetSince(lastRecord: string | null, currentRecord: string | null): boolean {
+  const lastGame = readGameId(lastRecord);
+  const currentGame = readGameId(currentRecord);
+  return currentGame === null || (lastGame !== null && currentGame !== lastGame);
+}
+
 export function loadProgress(getStorage: StorageGetter): Progress {
   try {
     const record: unknown = JSON.parse(readRecord(getStorage) ?? 'null');
@@ -211,10 +235,13 @@ export function loadProgress(getStorage: StorageGetter): Progress {
   }
 }
 
-export function saveProgress(getStorage: StorageGetter, progress: Progress): void {
+/** `lastRecord` is what this tab last saw or wrote; the write stays in the game of that record. */
+export function saveProgress(getStorage: StorageGetter, progress: Progress, lastRecord: string | null): void {
   try {
-    // The random id tells this write from any other write of the same progress; loading ignores it.
-    const record = { version: PROGRESS_VERSION, writeId: Math.random(), ...progress };
+    // Two tabs can open before anything is saved; the second one to write then joins the game of the first.
+    const gameId = readGameId(lastRecord) ?? readGameId(readRecord(getStorage)) ?? Math.random();
+    // The write id tells this write from any other write of the same progress. Loading ignores both ids.
+    const record = { version: PROGRESS_VERSION, writeId: Math.random(), gameId, ...progress };
     getStorage().setItem(PROGRESS_KEY, JSON.stringify(record));
   } catch {
     // Storage is unavailable or full; progress then lasts until the page is closed.
