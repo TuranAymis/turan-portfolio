@@ -38,6 +38,12 @@ body {
     --viewport-height: 100dvh;
   }
 }
+/* On a phone an open panel needs more lines than the terminal has: its choices and the prompt, or the code of a rule. */
+@media (max-width: 767px) {
+  :root:has([data-terminal-panel]) {
+    --terminal-height: max(9rem, min(20rem, calc(var(--viewport-height) - 10rem)));
+  }
+}
 @media (min-width: 768px) {
   :root {
     --terminal-height: max(9rem, min(18rem, calc(var(--viewport-height) - 11rem)));
