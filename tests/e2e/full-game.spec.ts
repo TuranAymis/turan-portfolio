@@ -329,14 +329,17 @@ test('the closed terminal does not cover the end of the panel', async ({ page, i
   await open(page, '/qa-lab');
   await page.getByRole('button', { name: 'Minimize the terminal' }).click();
   const reset = (await openPanel(page)).getByRole('button', { name: 'Reset progress' });
-  // Wait for the slide-in, then for the end of the panel.
-  await reset.click({ trial: true });
-  await panelOf(page).evaluate((panel) => panel.scrollTo(0, panel.scrollHeight));
-  const isOnTop = await reset.evaluate((element) => {
-    const box = element.getBoundingClientRect();
-    return element.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 2));
-  });
-  expect(isOnTop).toBe(true);
+  // The web font can arrive late and make the panel longer, so every try scrolls to the end again and measures at once.
+  await expect
+    .poll(() =>
+      reset.evaluate((element) => {
+        const panel = element.closest('aside');
+        panel?.scrollTo(0, panel.scrollHeight);
+        const box = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 2));
+      }),
+    )
+    .toBe(true);
 });
 
 test.describe('focus', () => {
