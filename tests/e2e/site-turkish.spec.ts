@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open, trackErrors } from './helpers';
+import { open, outsideSite, trackErrors } from './helpers';
 
 const TITLES = [
   { path: '/', en: 'Turan Aymis - Senior Software QA Engineer | Portfolio', tr: 'Turan Aymis - Kıdemli Yazılım KG Mühendisi | Portfolyo' },
@@ -182,9 +182,9 @@ for (const [language, texts] of [
       }
     });
 
-    test('projects page', async ({ page, context }) => {
+    test('projects page', async ({ page, context, baseURL }) => {
       // The project links leave the site; answer them locally.
-      await context.route((url) => url.hostname !== 'localhost', (route) => route.fulfill({ body: '' }));
+      await context.route(outsideSite(baseURL), (route) => route.fulfill({ body: '' }));
       await open(page, '/projects');
       const content = page.locator('#main-scroll');
       await content.locator('a[href^="https://github.com/"]').first().click();

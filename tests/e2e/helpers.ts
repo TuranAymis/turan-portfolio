@@ -18,3 +18,9 @@ export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await expect(page.locator('a[href="/about"]').first()).toBeAttached({ timeout: 10_000 });
 }
+
+/** Matches what is not served by the tested site, whether that is the local build or an https preview. */
+export function outsideSite(baseURL: string | undefined): (url: URL) => boolean {
+  const { origin } = new URL(baseURL!);
+  return (url) => url.origin !== origin;
+}
