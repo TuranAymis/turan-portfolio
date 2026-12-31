@@ -46,6 +46,8 @@ export interface TranslationDictionary {
   consoleDeps: string;
   passedStamp: string;
   runningSkill: string;
+  /** Skill names by skill id. Only names that are not a tool or product; the rest stay as in SKILLS. */
+  skillNames: Record<string, string>;
   testFrameworkLabel: string;
   testScopeLabel: string;
   cloningText: string;

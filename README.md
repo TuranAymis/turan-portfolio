@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Türkçe seçiliyken araç ya da ürün adı olmayan yetenek adları (Manuel Test, API Testi, AI/LLM Testi) kartta ve tıklama iletisinde Türkçe (önizlemede, 31 Aralık 2026).
 - Yetenek kartlarında GEÇTİ damgası satırları kapatmıyor, satırlar geniş ekranda da kutunun içinde kalıyor (31 Aralık 2026).
 - Geri alınan sürüm "Yayınla" düğmesiyle tek adımda yeniden yayınlanıyor (önizlemede, 31 Aralık 2026).
 - Sınırdaki karar gerekçesine ortadan yazınca metnin sonu artık silinmiyor (önizlemede, 31 Aralık 2026).

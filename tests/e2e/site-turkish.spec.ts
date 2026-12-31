@@ -123,6 +123,8 @@ for (const [language, texts] of [
   ['en', {
     skills: ['PASSING: ', 'Initializing environment...', 'Loading mocks...', 'Dependencies loaded.', 'PASSED'],
     running: 'Running Selenium...',
+    areas: { manualtesting: 'Manual Testing', apitesting: 'API Testing', aitesting: 'AI/LLM Testing' },
+    runningArea: 'Running Manual Testing...',
     labels: ['Framework', 'Scope'],
     history: ['Software QA Engineer', 'via Quality Museum', 'Akbank via Netaş', 'API Integration', 'Process Management', 'Documentation', 'Functional / UAT', 'Manual', 'Mobile Testing', 'Test Management', 'Mobile Banking'],
     cloning: 'Cloning...',
@@ -131,6 +133,8 @@ for (const [language, texts] of [
   ['tr', {
     skills: ['GEÇEN: ', 'Ortam hazırlanıyor...', 'Sahte veriler yükleniyor...', 'Bağımlılıklar yüklendi.', 'GEÇTİ'],
     running: 'Selenium çalışıyor...',
+    areas: { manualtesting: 'Manuel Test', apitesting: 'API Testi', aitesting: 'AI/LLM Testi' },
+    runningArea: 'Manuel Test çalışıyor...',
     labels: ['Araç', 'Kapsam'],
     history: ['Yazılım KG Mühendisi', 'Quality Museum aracılığıyla', 'Akbank (Netaş aracılığıyla)', 'API Entegrasyonu', 'Süreç Yönetimi', 'Dokümantasyon', 'Fonksiyonel / UAT', 'Manuel', 'Mobil Test', 'Test Yönetimi', 'Mobil Bankacılık'],
     cloning: 'Kod açılıyor...',
@@ -152,8 +156,12 @@ for (const [language, texts] of [
           await expect(content).not.toContainText(english);
         }
       }
+      for (const name of Object.values(texts.areas)) await expect(content.getByText(name, { exact: true })).toBeVisible();
+      if (turkish) await expect(content).not.toContainText(/Manual Testing|API Testing|LLM Testing/);
       await content.getByText('selenium.spec.ts').click();
       await expect(page.getByText(texts.running, { exact: true })).toBeVisible();
+      await content.getByText('manualtesting.spec.ts').click();
+      await expect(page.getByText(texts.runningArea, { exact: true })).toBeVisible();
     });
 
     test('work history with the details open', async ({ page }) => {
