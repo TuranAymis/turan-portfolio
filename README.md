@@ -1,28 +1,28 @@
 ## Canlı Proje Özeti
 
-**Durum (31 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Aşağıda "önizlemede" yazan düzeltmeler PR #85 birleşince canlıya çıkar; birleşme site sahibinin yazılı onayını bekler (#74). Önizleme: https://qa-lab.turan-portfolio.pages.dev/
+**Durum (31 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab 30 Aralık 2026'da yayınlandı (PR #46); son yayın 31 Aralık 2026 (PR #85). Yeni düzeltmeler önce `qa-lab` önizlemesinde denenir: https://qa-lab.turan-portfolio.pages.dev/
 
 **Son Tamamlananlar:**
 - QA Lab karar ekranında Geliştirici ve Analist seçimleri arayüz testinde denetleniyor (31 Aralık 2026).
 - QA Lab karar ekranının Türkçe soruları testte role göre denetleniyor (31 Aralık 2026).
-- Türkçe seçiliyken araç ya da ürün adı olmayan yetenek adları (Manuel Test, API Testi, AI/LLM Testi) kartta ve tıklama iletisinde Türkçe (önizlemede, 31 Aralık 2026).
-- Yetenek kartlarında GEÇTİ damgası satırları kapatmıyor, satırlar geniş ekranda da kutunun içinde kalıyor (önizlemede, 31 Aralık 2026).
-- Geri alınan sürüm "Yayınla" düğmesiyle tek adımda yeniden yayınlanıyor (önizlemede, 31 Aralık 2026).
-- Sınırdaki karar gerekçesine ortadan yazınca metnin sonu artık silinmiyor (önizlemede, 31 Aralık 2026).
-- Profil fotoğrafı GitHub yerine sitenin kendi dosyasından geliyor (önizlemede, 31 Aralık 2026).
-- Bulguyla kaydedilen sepet, sayfa yenilenince ürünleri eklenme sırasıyla gösteriyor (önizlemede, 31 Aralık 2026).
-- Testler yeniden çalıştırılınca bunu görünen ve ekran okuyucuya duyurulan bir bildirim söylüyor (önizlemede, 31 Aralık 2026).
-- Tükenen ürünlü karışık sepette yanlış bildirimin iletisi kanıt metniyle çelişmiyor (önizlemede, 31 Aralık 2026).
+- Türkçe seçiliyken araç ya da ürün adı olmayan yetenek adları (Manuel Test, API Testi, AI/LLM Testi) kartta ve tıklama iletisinde Türkçe (31 Aralık 2026).
+- Yetenek kartlarında GEÇTİ damgası satırları kapatmıyor, satırlar geniş ekranda da kutunun içinde kalıyor (31 Aralık 2026).
+- Geri alınan sürüm "Yayınla" düğmesiyle tek adımda yeniden yayınlanıyor (31 Aralık 2026).
+- Sınırdaki karar gerekçesine ortadan yazınca metnin sonu artık silinmiyor (31 Aralık 2026).
+- Profil fotoğrafı GitHub yerine sitenin kendi dosyasından geliyor (31 Aralık 2026).
+- Bulguyla kaydedilen sepet, sayfa yenilenince ürünleri eklenme sırasıyla gösteriyor (31 Aralık 2026).
+- Testler yeniden çalıştırılınca bunu görünen ve ekran okuyucuya duyurulan bir bildirim söylüyor (31 Aralık 2026).
+- Tükenen ürünlü karışık sepette yanlış bildirimin iletisi kanıt metniyle çelişmiyor (31 Aralık 2026).
 - Lokal kurulum, başlatma, test ve sıfırlama adımları `docs/LOCAL_DEV.md` belgesinde (31 Aralık 2026).
-- Türkçe seçiliyken Yetenekler, İş geçmişi ve Projeler sayfalarındaki kart metinleri de Türkçe (önizlemede, 31 Aralık 2026).
-- Türkçe seçiliyken iletişim formunun ipuçları, bildirimi ve iki formun açtığı e-posta taslağı da Türkçe (önizlemede, 31 Aralık 2026).
-- Türkçe seçiliyken yükleme ekranı, Hakkında sayfası, sekme başlıkları ve hata ekranı da Türkçe (önizlemede, 31 Aralık 2026).
-- Terminalde açık kalan seçenek panelinin uyarısı dil değişince çevriliyor (önizlemede, 31 Aralık 2026).
-- Telefonda açılan profil paneli ekran okuyucuya iletişim kutusu olarak bildiriliyor (önizlemede, 31 Aralık 2026).
-- Ok tuşlarıyla başka karaktere gidip dönünce seçilen alt rol korunuyor (önizlemede, 30 Aralık 2026).
-- Panel özeti, rolün görev listesinde olmayan adımı eksik göstermiyor (önizlemede, 30 Aralık 2026).
+- Türkçe seçiliyken Yetenekler, İş geçmişi ve Projeler sayfalarındaki kart metinleri de Türkçe (31 Aralık 2026).
+- Türkçe seçiliyken iletişim formunun ipuçları, bildirimi ve iki formun açtığı e-posta taslağı da Türkçe (31 Aralık 2026).
+- Türkçe seçiliyken yükleme ekranı, Hakkında sayfası, sekme başlıkları ve hata ekranı da Türkçe (31 Aralık 2026).
+- Terminalde açık kalan seçenek panelinin uyarısı dil değişince çevriliyor (31 Aralık 2026).
+- Telefonda açılan profil paneli ekran okuyucuya iletişim kutusu olarak bildiriliyor (31 Aralık 2026).
+- Ok tuşlarıyla başka karaktere gidip dönünce seçilen alt rol korunuyor (30 Aralık 2026).
+- Panel özeti, rolün görev listesinde olmayan adımı eksik göstermiyor (30 Aralık 2026).
 - Ürün analizi QA Lab'ı anlatıyor; kaldırılan oyunlaştırma arşiv kaydı olarak işaretlendi (30 Aralık 2026).
-- Bir sekmede sıfırlanan QA Lab ilerlemesi, açık kalan öteki sekmeden geri gelmiyor (önizlemede, 30 Aralık 2026).
+- Bir sekmede sıfırlanan QA Lab ilerlemesi, açık kalan öteki sekmeden geri gelmiyor (30 Aralık 2026).
 - Seçilen dil sayfa yenilenince korunuyor (30 Aralık 2026).
 - Ana sayfadaki QA Lab kartı masaüstünde kaydırmadan görünüyor (30 Aralık 2026).
 - QA Lab, "Yayın Kararı" oyunu oldu: bilerek hatalı deneme mağazası, tarayıcıda gerçekten çalışan testler, karaktere göre görev listesi, terminal, yayın kararı ve rapor (29 Aralık 2026).
@@ -33,7 +33,6 @@
 - Açılış (boot) animasyonu yalnızca ilk ziyarette gösteriliyor (1 Ekim 2026).
 
 **Senden Beklenenler:**
-- Yayın onayı: [PR #85](https://github.com/TuranAymis/turan-portfolio/pull/85), yukarıda "önizlemede" yazan düzeltmeleri canlıya taşır. Birleşme siteyi hemen yayınlar; onay #74 kartına yazılır.
 - İçerik güncellemesi olduğunda `data/content.ts` (TR ve EN birlikte) ve `public/resume.pdf` güncellenir.
 - `main`'e merge canlı siteyi günceller: PR'ları sen onaylayıp merge edersin.
 
