@@ -97,6 +97,13 @@ const limitText = (text: string, max: number) => Array.from(text).slice(0, max).
 export const limitName = (name: string) => limitText(name, NAME_MAX_LENGTH);
 export const limitReason = (reason: string) => limitText(reason, REASON_MAX_LENGTH);
 
+/** Cuts what was just written before the caret, so the text after it is not lost. */
+export function limitReasonAtCaret(text: string, caret: number) {
+  const tail = text.slice(caret);
+  const head = limitText(text.slice(0, caret), Math.max(0, REASON_MAX_LENGTH - Array.from(tail).length));
+  return { reason: head + tail, caret: head.length };
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
