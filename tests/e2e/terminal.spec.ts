@@ -257,3 +257,46 @@ test('a DEV finishes the whole game without typing, on a 360 px screen too', asy
   panel = await openPanel(page);
   await expect(panel).toContainText('7/7');
 });
+
+for (const size of [{ width: 844, height: 390 }, { width: 740, height: 360 }]) {
+  test(`the open terminal leaves room for the page at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, '/');
+    // The terminal lies over the scroll area, so the room left ends at its top edge.
+    const room = () => main(page).evaluate((element) => {
+      const terminal = document.querySelector('[data-testid="terminal"]')!;
+      return terminal.getBoundingClientRect().top - element.getBoundingClientRect().top;
+    });
+    expect(await room()).toBeGreaterThanOrEqual(100);
+
+    const buttons = commands(page).getByRole('button');
+    await buttons.last().click();
+    await buttons.first().click();
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+    await type(page, 'foo');
+    await expect(output(page).filter({ hasText: en.termUnknownCommand.replace('{value}', 'foo') })).toBeInViewport();
+
+    await press(page, 'inspect');
+    await page.getByRole('button', { name: 'inspect stock', exact: true }).click();
+    await source(page).getByRole('button', { name: FAULTY.stock }).click();
+    await expect(answer(page)).toBeInViewport();
+
+    await page.getByRole('button', { name: en.termMinimize, exact: true }).click();
+    await page.getByRole('button', { name: en.termOpen }).click();
+    // The panel is still open and keeps its place; typing brings the prompt back.
+    await type(page, 'clear');
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+    expect(await room()).toBeGreaterThanOrEqual(100);
+  });
+}
+
+// Too short for the page to keep its room; the terminal itself must still be usable.
+for (const size of [{ width: 320, height: 256 }, { width: 1024, height: 256 }]) {
+  test(`the prompt stays on screen at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, '/');
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+    await type(page, 'foo');
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+  });
+}

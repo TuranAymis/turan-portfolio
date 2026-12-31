@@ -27,3 +27,19 @@ body {
 .game-text-shadow {
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
 }
+
+/* Height of the open terminal. On a short screen (a phone held sideways) it shrinks so the page keeps some room, but never so far that its prompt leaves the screen. */
+:root {
+  --viewport-height: 100vh;
+  --terminal-height: max(9rem, min(15rem, calc(var(--viewport-height) - 10rem)));
+}
+@supports (height: 100dvh) {
+  :root {
+    --viewport-height: 100dvh;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --terminal-height: max(9rem, min(18rem, calc(var(--viewport-height) - 11rem)));
+  }
+}
