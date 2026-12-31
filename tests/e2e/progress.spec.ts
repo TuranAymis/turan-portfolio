@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
-import { open, trackErrors } from './helpers';
+import { open, outsideSite, trackErrors } from './helpers';
 
 const PROGRESS_KEY = 'qa-lab-progress';
 
@@ -350,8 +350,8 @@ test.describe('character and tasks', () => {
     );
   });
 
-  test('finishes the HR task when a featured project is opened', async ({ page, context, isMobile }) => {
-    await context.route(/^https:/, (route) => route.abort());
+  test('finishes the HR task when a featured project is opened', async ({ page, context, isMobile, baseURL }) => {
+    await context.route(outsideSite(baseURL), (route) => route.abort());
     await open(page, '/projects');
     let panel = await openPanel(page);
     await panel.locator('label', { hasText: /^HR$/ }).click();

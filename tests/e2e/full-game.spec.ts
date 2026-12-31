@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { CONTENT } from '../../data/content';
-import { open, trackErrors } from './helpers';
+import { open, outsideSite, trackErrors } from './helpers';
 
 const en = CONTENT.en.translations;
 const tr = CONTENT.tr.translations;
@@ -160,7 +160,7 @@ test('Lead: the live version, from the ready findings to the report', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('HR: a featured project and the sample report', async ({ page, context, isMobile }) => {
+test('HR: a featured project and the sample report', async ({ page, context, isMobile, baseURL }) => {
   const errors = trackErrors(page);
   await open(page, '/');
   await (await openPanel(page)).locator('label', { hasText: /^HR$/ }).click();
@@ -170,13 +170,14 @@ test('HR: a featured project and the sample report', async ({ page, context, isM
 
   await goTo(page, isMobile, '/projects');
   // The project's own site is not a part of this test.
-  await context.route(/^https:/, (route) => route.abort());
+  const external = outsideSite(baseURL);
+  await context.route(external, (route) => route.abort());
   const [project] = await Promise.all([
     context.waitForEvent('page'),
     main(page).locator('a[target="_blank"]').first().click(),
   ]);
   await project.close();
-  await context.unroute(/^https:/);
+  await context.unroute(external);
   await reload(page, 'en');
   await expectTaskCount(page, isMobile, '2/3 done');
 
