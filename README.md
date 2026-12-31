@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Geri alınan sürüm "Yayınla" düğmesiyle tek adımda yeniden yayınlanıyor (önizlemede, 31 Aralık 2026).
 - Sınırdaki karar gerekçesine ortadan yazınca metnin sonu artık silinmiyor (önizlemede, 31 Aralık 2026).
 - Profil fotoğrafı GitHub yerine sitenin kendi dosyasından geliyor (önizlemede, 31 Aralık 2026).
 - Bulguyla kaydedilen sepet, sayfa yenilenince ürünleri eklenme sırasıyla gösteriyor (önizlemede, 31 Aralık 2026).

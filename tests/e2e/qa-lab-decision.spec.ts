@@ -80,6 +80,37 @@ test('QA: two findings, none critical, publish without news', async ({ page }) =
   await expect(button(page, 'Rollback')).toHaveCount(0);
 });
 
+test('QA: a version that was rolled back is published again in one step', async ({ page }) => {
+  const rolledBack = CONTENT.en!.translations.outcomes.rollback;
+  await openWith(page, { character: 'qa', findings: [{ rule: 'stock', severity: 'critical' }] });
+  await button(page, 'Publish').click();
+  await button(page, 'Rollback').click();
+
+  // The result of the rollback stays, also after a refresh, until there is a new decision.
+  await expect(outcome(page)).toContainText(rolledBack);
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'false');
+  await reason(page).fill('Fixed and tested');
+  await page.reload();
+  await expect(reason(page)).toHaveValue('Fixed and tested');
+  await expect(outcome(page)).toContainText(rolledBack);
+  await expect(button(page, 'Rollback')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'false');
+
+  await button(page, 'Publish').click();
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Rollback')).toHaveAttribute('aria-pressed', 'false');
+  await expect(outcome(page)).toContainText('The version is live.');
+  await expect(outcome(page)).not.toContainText(rolledBack);
+  await expect(news(page).getByRole('listitem')).toHaveText(['stock check']);
+  expect(await saved(page)).toMatchObject({ decision: 'publish' });
+
+  // A hotfix keeps the version live, so pressing "Publish" again changes nothing.
+  await button(page, 'Hotfix').click();
+  await button(page, 'Publish').click();
+  await expect(button(page, 'Hotfix')).toHaveAttribute('aria-pressed', 'true');
+  expect(await saved(page)).toMatchObject({ decision: 'hotfix' });
+});
+
 test('PM: stops with an empty reason, and the must-fix pick finishes the role task', async ({ page }) => {
   await openWith(page, { character: 'pm' }, ['stock', 'expiry']);
   await expect(question(page)).toHaveText('Do you keep the date, or wait for the fix?');
