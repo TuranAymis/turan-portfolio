@@ -40,6 +40,18 @@ export interface TranslationDictionary {
   skillsTitle: string;
   suiteStability: string; // Replaced confidence
   lastRun: string; // New
+  testsPassingLabel: string;
+  consoleInit: string;
+  consoleMocks: string;
+  consoleDeps: string;
+  passedStamp: string;
+  runningSkill: string;
+  /** Skill names by skill id. Only names that are not a tool or product; the rest stay as in SKILLS. */
+  skillNames: Record<string, string>;
+  testFrameworkLabel: string;
+  testScopeLabel: string;
+  cloningText: string;
+  openingText: string;
   deploymentLog: string;
   viewProject: string;
   hideDetails: string;
@@ -52,6 +64,22 @@ export interface TranslationDictionary {
   submit: string;
   sentSuccess: string;
   contactUplinkLog: string;
+  contactToastTitle: string;
+  contactNamePlaceholder: string;
+  contactEmailPlaceholder: string;
+  contactMessagePlaceholder: string;
+  contactEmailLink: string;
+  contactCallLink: string;
+  /** The e-mail drafts of the contact and feedback forms. */
+  mail: {
+    contactSubject: string; // {name} = sender
+    feedbackSubjects: Record<'bug' | 'feature' | 'other', string>; // {name} = sender
+    name: string;
+    reporter: string;
+    email: string;
+    type: string;
+    message: string;
+  };
   syncedLabel: string;
   expandingJobLog: string; // {value} = job id
   openingLogText: string;
@@ -93,6 +121,34 @@ export interface TranslationDictionary {
   viewProjects: string;
   projectsSeoTitle: string;
   projectsSeoDesc: string;
+  loadingLink: string;
+  loadingModules: string;
+  statusOnline: string;
+  rarityRare: string;
+  rarityLegendary: string;
+  rarityUncommon: string;
+  qaBadge: string;
+  avatarAlt: string;
+  profilePhotoAlt: string;
+  homeSeoTitle: string;
+  homeSeoDesc: string;
+  aboutSeoTitle: string;
+  aboutSeoDesc: string;
+  skillsSeoTitle: string;
+  skillsSeoDesc: string;
+  experienceSeoTitle: string;
+  experienceSeoDesc: string;
+  contactSeoTitle: string;
+  contactSeoDesc: string;
+  errorScreen: {
+    heading: string;
+    message: string;
+    diagnostics: string;
+    exception: string;
+    stack: string;
+    prompt: string;
+    reboot: string;
+  };
   extDeps: string;
   serverOnline: string;
   // Terminal
@@ -210,6 +266,7 @@ export interface TranslationDictionary {
   labReportAdded: string;
   labReportAlready: string;
   labReportNotInCart: string;
+  labReportSoldOutInCart: string;
   labHint: string;
   labHints: Record<RuleId, string>;
   labAllFound: string;
@@ -226,6 +283,7 @@ export interface TranslationDictionary {
   labEvidenceTotal: string;
   labTestsTitle: string;
   labTestsHelp: string;
+  labTestsRerun: string;
 
   // QA Lab decision and report
   severities: Record<Severity, string>;

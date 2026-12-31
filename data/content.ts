@@ -74,6 +74,17 @@ export const CONTENT: Record<string, ContentData> = {
             skillsTitle: 'Test Specifications (Skills)',
             suiteStability: 'Suite Stability',
             lastRun: 'Last Run: PASS',
+            testsPassingLabel: 'PASSING',
+            consoleInit: 'Initializing environment...',
+            consoleMocks: 'Loading mocks...',
+            consoleDeps: 'Dependencies loaded.',
+            passedStamp: 'PASSED',
+            runningSkill: 'Running {value}...',
+            skillNames: { manualtesting: 'Manual Testing', apitesting: 'API Testing', aitesting: 'AI/LLM Testing' },
+            testFrameworkLabel: 'Framework',
+            testScopeLabel: 'Scope',
+            cloningText: 'Cloning...',
+            openingText: 'Opening...',
             deploymentLog: 'deployment_history.log',
             viewProject: 'View Project Details',
             hideDetails: 'Hide Details',
@@ -86,6 +97,25 @@ export const CONTENT: Record<string, ContentData> = {
             submit: 'Submit Ticket',
             sentSuccess: 'Message sent successfully!',
             contactUplinkLog: 'Uplink established. Data transmitted.',
+            contactToastTitle: 'Uplink Successful',
+            contactNamePlaceholder: 'IDENT_CODE_OR_NAME',
+            contactEmailPlaceholder: 'USER@DOMAIN.COM',
+            contactMessagePlaceholder: '> INITIATE TRANSMISSION SEQUENCE...',
+            contactEmailLink: 'EMAIL',
+            contactCallLink: 'CALL',
+            mail: {
+                contactSubject: 'Transmission from {name}',
+                feedbackSubjects: {
+                    bug: 'BUG report from {name}',
+                    feature: 'FEATURE report from {name}',
+                    other: 'OTHER report from {name}',
+                },
+                name: 'Name',
+                reporter: 'Reporter',
+                email: 'Email',
+                type: 'Type',
+                message: 'Message',
+            },
             syncedLabel: 'SYNCED',
             expandingJobLog: 'Expanding details for job: {value}',
             openingLogText: 'Opening Log...',
@@ -125,6 +155,34 @@ export const CONTENT: Record<string, ContentData> = {
             viewProjects: 'View Projects',
             projectsSeoTitle: 'Projects | AI-Assisted QA & Test Automation',
             projectsSeoDesc: "Selected projects by Turan Aymis: an LLM-as-a-Judge AI chatbot test framework, an AI-assisted Playwright QA framework, the Vento mobile app, and the live web products DevToolbox, Kurala and To-Do: Quest.",
+            loadingLink: 'Initializing Neural Link...',
+            loadingModules: 'LOADING MODULES',
+            statusOnline: 'ONLINE',
+            rarityRare: 'Rarity: Rare',
+            rarityLegendary: 'Rarity: Legendary',
+            rarityUncommon: 'Rarity: Uncommon',
+            qaBadge: 'QA Engineer',
+            avatarAlt: 'Character Avatar',
+            profilePhotoAlt: 'Turan Aymis Profile',
+            homeSeoTitle: 'Turan Aymis - Senior Software QA Engineer | Portfolio',
+            homeSeoDesc: 'Senior Software QA Engineer with 8+ years in banking, e-commerce, web, mobile and API testing. Test automation with Playwright, Selenium and Appium; AI-assisted testing with LLM-as-a-Judge.',
+            aboutSeoTitle: 'About Turan Aymis | QA Automation Expert',
+            aboutSeoDesc: 'About Turan Aymis: Senior Software QA Engineer with 8+ years in banking, e-commerce and mobile testing. Education, certifications and technical writing.',
+            skillsSeoTitle: 'QA Skills & Tech Stack | Playwright, Selenium, Appium',
+            skillsSeoDesc: "Explore Turan Aymis's technical skills including Test Automation (Playwright, Selenium, Appium), Programming (TypeScript, Python, Java), and API Testing.",
+            experienceSeoTitle: 'Work Experience | Monster Notebook, Doğuş Technology, Akbank',
+            experienceSeoDesc: 'Work history of Turan Aymis: Senior Software QA Engineer at Monster Notebook, QA Team Lead at Doğuş Technology and Software QA Engineer at Akbank.',
+            contactSeoTitle: 'Contact Turan Aymis | Hire a Senior QA Engineer',
+            contactSeoDesc: 'Get in touch with Turan Aymis for QA Engineering roles. Secure transmission channel open.',
+            errorScreen: {
+                heading: 'FATAL EXCEPTION',
+                message: 'A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) + 00010E36.',
+                diagnostics: 'ERROR DIAGNOSTICS:',
+                exception: 'Exception:',
+                stack: 'Stack Trace:',
+                prompt: 'Press any key to continue or...',
+                reboot: 'Initiate System Reboot',
+            },
             extDeps: 'External Dependencies',
             serverOnline: 'Server: Online',
             termReady: 'Ready',
@@ -357,6 +415,7 @@ export const CONTENT: Record<string, ContentData> = {
             labReportAdded: 'Added to the report',
             labReportAlready: 'Already in the report',
             labReportNotInCart: 'Try another cart',
+            labReportSoldOutInCart: 'The sold-out product lifts the subtotal above the minimum. Remove it and try again',
             labHint: 'Hint',
             labHints: {
                 stock: 'Look at the label on each product. Does the store act on it?',
@@ -377,6 +436,7 @@ export const CONTENT: Record<string, ContentData> = {
             labEvidenceTotal: 'total',
             labTestsTitle: 'Tests',
             labTestsHelp: "These tests run the store's code in your browser.",
+            labTestsRerun: 'Tests ran again (reruns: {count}).',
             severities: { critical: 'Critical', medium: 'Medium', low: 'Low' },
             severityLabel: 'Severity',
             severityNone: 'not set',
@@ -677,6 +737,17 @@ export const CONTENT: Record<string, ContentData> = {
             skillsTitle: 'Test Spesifikasyonları (Yetenekler)',
             suiteStability: 'Paket Kararlılığı',
             lastRun: 'Son Koşu: BAŞARILI',
+            testsPassingLabel: 'GEÇEN',
+            consoleInit: 'Ortam hazırlanıyor...',
+            consoleMocks: 'Sahte veriler yükleniyor...',
+            consoleDeps: 'Bağımlılıklar yüklendi.',
+            passedStamp: 'GEÇTİ',
+            runningSkill: '{value} çalışıyor...',
+            skillNames: { manualtesting: 'Manuel Test', apitesting: 'API Testi', aitesting: 'AI/LLM Testi' },
+            testFrameworkLabel: 'Araç',
+            testScopeLabel: 'Kapsam',
+            cloningText: 'Kod açılıyor...',
+            openingText: 'Açılıyor...',
             deploymentLog: 'dağıtım_geçmişi.log',
             viewProject: 'Proje Detaylarını Gör',
             hideDetails: 'Detayları Gizle',
@@ -689,6 +760,25 @@ export const CONTENT: Record<string, ContentData> = {
             submit: 'Bileti Gönder',
             sentSuccess: 'Mesaj başarıyla gönderildi!',
             contactUplinkLog: 'Bağlantı kuruldu. Veri iletildi.',
+            contactToastTitle: 'Bağlantı kuruldu',
+            contactNamePlaceholder: 'ADINIZ',
+            contactEmailPlaceholder: 'AD@ORNEK.COM',
+            contactMessagePlaceholder: '> MESAJINIZI YAZIN...',
+            contactEmailLink: 'E-POSTA',
+            contactCallLink: 'ARA',
+            mail: {
+                contactSubject: 'Yeni mesaj, gönderen: {name}',
+                feedbackSubjects: {
+                    bug: 'HATA bildirimi, gönderen: {name}',
+                    feature: 'ÖZELLİK isteği, gönderen: {name}',
+                    other: 'DİĞER bildirim, gönderen: {name}',
+                },
+                name: 'İsim',
+                reporter: 'Bildiren',
+                email: 'E-posta',
+                type: 'Tür',
+                message: 'Mesaj',
+            },
             syncedLabel: 'SENKRON',
             expandingJobLog: 'İş ayrıntıları açılıyor: {value}',
             openingLogText: 'Kayıt açılıyor...',
@@ -728,6 +818,34 @@ export const CONTENT: Record<string, ContentData> = {
             viewProjects: 'Projeleri Gör',
             projectsSeoTitle: 'Projeler | AI Destekli QA ve Test Otomasyonu',
             projectsSeoDesc: "Turan Aymis'in seçili projeleri: LLM-as-a-Judge AI chatbot test framework'ü, AI destekli Playwright QA framework'ü, Vento mobil uygulaması ve yayındaki web ürünleri DevToolbox, Kurala ve To-Do: Quest.",
+            loadingLink: 'Sinir bağlantısı kuruluyor...',
+            loadingModules: 'MODÜLLER YÜKLENİYOR',
+            statusOnline: 'ÇEVRİMİÇİ',
+            rarityRare: 'Nadirlik: Nadir',
+            rarityLegendary: 'Nadirlik: Efsanevi',
+            rarityUncommon: 'Nadirlik: Sıra dışı',
+            qaBadge: 'KG Mühendisi',
+            avatarAlt: 'Karakter görseli',
+            profilePhotoAlt: 'Turan Aymis profil fotoğrafı',
+            homeSeoTitle: 'Turan Aymis - Kıdemli Yazılım KG Mühendisi | Portfolyo',
+            homeSeoDesc: 'Bankacılık, e-ticaret, web, mobil ve API testlerinde 8+ yıl deneyimli Kıdemli Yazılım KG Mühendisi. Playwright, Selenium ve Appium ile test otomasyonu; LLM-as-a-Judge ile yapay zeka destekli test.',
+            aboutSeoTitle: 'Turan Aymis Hakkında | KG Otomasyon Uzmanı',
+            aboutSeoDesc: 'Turan Aymis hakkında: bankacılık, e-ticaret ve mobil testlerinde 8+ yıl deneyimli Kıdemli Yazılım KG Mühendisi. Eğitim, sertifikalar ve teknik yazılar.',
+            skillsSeoTitle: 'KG Yetenekleri ve Teknolojiler | Playwright, Selenium, Appium',
+            skillsSeoDesc: "Turan Aymis'in teknik yetenekleri: test otomasyonu (Playwright, Selenium, Appium), programlama (TypeScript, Python, Java) ve API testi.",
+            experienceSeoTitle: 'İş Deneyimi | Monster Notebook, Doğuş Teknoloji, Akbank',
+            experienceSeoDesc: "Turan Aymis'in iş geçmişi: Monster Notebook'ta Kıdemli Yazılım KG Mühendisi, Doğuş Teknoloji'de QA Takım Lideri ve Akbank'ta Yazılım KG Mühendisi.",
+            contactSeoTitle: 'Turan Aymis ile İletişim | Kıdemli KG Mühendisi',
+            contactSeoDesc: 'KG mühendisliği pozisyonları için Turan Aymis ile iletişime geçin. Güvenli iletim kanalı açık.',
+            errorScreen: {
+                heading: 'ÖLÜMCÜL HATA',
+                message: '0028:C0011E36 adresinde, VXD VMM(01) + 00010E36 içinde ölümcül bir 0E hatası oluştu.',
+                diagnostics: 'HATA TANILAMA:',
+                exception: 'Hata:',
+                stack: 'Çağrı yığını:',
+                prompt: 'Devam etmek için bir tuşa basın ya da...',
+                reboot: 'Sistemi yeniden başlat',
+            },
             extDeps: 'Harici Bağımlılıklar',
             serverOnline: 'Sunucu: Çevrimiçi',
             termReady: 'Hazır',
@@ -960,6 +1078,7 @@ export const CONTENT: Record<string, ContentData> = {
             labReportAdded: 'Rapora eklendi',
             labReportAlready: 'Zaten raporda',
             labReportNotInCart: 'Başka bir sepet dene',
+            labReportSoldOutInCart: 'Tükenen ürün ara toplamı alt sınırın üstüne çıkarıyor. Onu çıkarıp yeniden dene',
             labHint: 'İpucu',
             labHints: {
                 stock: 'Her ürünün etiketine bak. Mağaza bu etikete uyuyor mu?',
@@ -980,6 +1099,7 @@ export const CONTENT: Record<string, ContentData> = {
             labEvidenceTotal: 'toplam',
             labTestsTitle: 'Testler',
             labTestsHelp: 'Bu testler mağazanın kodunu tarayıcında çalıştırır.',
+            labTestsRerun: 'Testler yeniden çalıştırıldı (tekrar: {count}).',
             severities: { critical: 'Kritik', medium: 'Orta', low: 'Düşük' },
             severityLabel: 'Önem',
             severityNone: 'belirlenmedi',
@@ -1097,7 +1217,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Azure uzak deposu kullanılarak işbirliği kolaylaştırıldı.",
                         testStrategy: {
                             automationFramework: 'Selenium & Appium',
-                            testScope: 'E2E + Regression'
+                            testScope: 'E2E + Regresyon'
                         }
                     },
                     {
@@ -1105,8 +1225,8 @@ export const CONTENT: Record<string, ContentData> = {
                         desc: "Kritik sürümler için Regresyon, Entegrasyon ve E2E testleri gerçekleştirdi.",
                         impact: "Kaliteyi sağlamak için yazılım hatalarına dair detaylı dokümantasyon hazırladı.",
                         testStrategy: {
-                            automationFramework: 'Postman (API) / Manual',
-                            testScope: 'API Integration'
+                            automationFramework: 'Postman (API) / Manuel',
+                            testScope: 'API Entegrasyonu'
                         }
                     }
                 ]
@@ -1114,7 +1234,7 @@ export const CONTENT: Record<string, ContentData> = {
             {
                 id: 'dogus',
                 role: 'QA Takım Lideri',
-                company: 'Doğuş Teknoloji (via Quality Museum)',
+                company: 'Doğuş Teknoloji (Quality Museum aracılığıyla)',
                 period: 'May 2021 – Eyl 2021',
                 location: 'İstanbul, Türkiye',
                 description: [
@@ -1125,7 +1245,7 @@ export const CONTENT: Record<string, ContentData> = {
                     "Regresyon senaryolarının otomasyon ekibine devrini yönettim.",
                     "Ekip üyeleriyle birebir görüşmeler ve iş yükü planlaması yürüttüm."
                 ],
-                techStack: ['Mobile Testing', 'Azure', 'Test Management', 'Zubizu'],
+                techStack: ['Mobil Test', 'Azure', 'Test Yönetimi', 'Zubizu'],
                 projects: [
                     {
                         title: "Zubizu KG Liderliği",
@@ -1133,7 +1253,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Sorunsuz test süreçleri ve kaliteli teslimatlar sağladı.",
                         testStrategy: {
                             automationFramework: 'Azure DevOps',
-                            testScope: 'Process Management'
+                            testScope: 'Süreç Yönetimi'
                         }
                     },
                     {
@@ -1141,16 +1261,16 @@ export const CONTENT: Record<string, ContentData> = {
                         desc: "Test senaryoları için yeniden kullanılabilir şablonlar oluşturdu ve test dokümantasyonunu inceledi.",
                         impact: "İşleme alınabilir test öğeleri ile backlog iyileştirmesini destekledi.",
                         testStrategy: {
-                            automationFramework: 'Manual / Azure',
-                            testScope: 'Documentation'
+                            automationFramework: 'Manuel / Azure',
+                            testScope: 'Dokümantasyon'
                         }
                     }
                 ]
             },
             {
                 id: 'akbank',
-                role: 'Software QA Engineer',
-                company: 'Akbank via Netaş',
+                role: 'Yazılım KG Mühendisi',
+                company: 'Akbank (Netaş aracılığıyla)',
                 period: 'Eyl 2018 – Nis 2021',
                 location: 'İstanbul, Türkiye',
                 description: [
@@ -1161,15 +1281,15 @@ export const CONTENT: Record<string, ContentData> = {
                     "Regresyon testleri ve kullanıcı kabul testi (UAT) süreçlerine destek verdim.",
                     "Test verisi setlerini oluşturup yönettim; hata raporlama ve takip süreçlerini yürüttüm."
                 ],
-                techStack: ['Mobile Banking', 'TFS', 'SOAP UI', 'SQL'],
+                techStack: ['Mobil Bankacılık', 'TFS', 'SOAP UI', 'SQL'],
                 projects: [
                     {
                         title: "Mobil Bankacılık Doğrulama",
                         desc: "Mobil uygulamalar için manuel ve regresyon testleri gerçekleştirdi ve veri setlerini korudu.",
                         impact: "Akbank mobil uygulamalarında işlevsellik ve kullanılabilirliği sürdürdü.",
                         testStrategy: {
-                            automationFramework: 'Manual',
-                            testScope: 'Functional / UAT'
+                            automationFramework: 'Manuel',
+                            testScope: 'Fonksiyonel / UAT'
                         }
                     },
                     {
@@ -1178,7 +1298,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Analiz belgelerine dayalı test senaryolarını TFS'e entegre etti.",
                         testStrategy: {
                             automationFramework: 'SOAP UI',
-                            testScope: 'Backend API'
+                            testScope: 'Arka Uç API'
                         }
                     }
                 ]

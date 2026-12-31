@@ -24,6 +24,8 @@ const ReleaseDecision: React.FC<{ role: TaskRole }> = ({ role }) => {
 
   const { findings, decision } = progress;
   const isPublished = wasPublished(progress);
+  // A version that was taken back can be published again.
+  const isLive = isPublished && decision !== 'rollback';
   const hasNews = hasLiveNews(progress);
   const missed = countMissedBugs(progress);
   const pickRole: PickRole | null = role === 'qa' ? null : role;
@@ -86,9 +88,9 @@ const ReleaseDecision: React.FC<{ role: TaskRole }> = ({ role }) => {
       <div role="group" aria-labelledby={`${id}-question`} className="flex flex-wrap gap-2">
         <DecisionButton
           decision="publish"
-          isChosen={isPublished}
-          // Pressing it again must not take back a rollback or a hotfix.
-          onChoose={() => !isPublished && updateProgress({ decision: 'publish' })}
+          isChosen={isLive}
+          // Pressing it again while the version is live must not take back a hotfix.
+          onChoose={() => !isLive && updateProgress({ decision: 'publish' })}
         />
         <DecisionButton decision="stop" isChosen={decision === 'stop'} onChoose={() => updateProgress({ decision: 'stop' })} />
       </div>

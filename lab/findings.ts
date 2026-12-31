@@ -23,6 +23,16 @@ export function reportBug(
   return { status: 'added', findings: [...findings, { rule, severity: null, cart }] };
 }
 
+/**
+ * True when the cart breaks the rule only once the products the rules refuse are taken out of it. The evidence
+ * of a finding judges the cart that way, so a plain "not in this cart" would contradict it.
+ */
+export function isRuleHiddenByRefusedProduct(cart: SavedCart, rule: RuleId): boolean {
+  const { expected, brokenRules } = judgeSavedCart(cart);
+  if (brokenRules.includes(rule)) return false;
+  return judgeSavedCart({ ...cart, productIds: expected.productIds }).brokenRules.includes(rule);
+}
+
 /** The next rule to hint at after `current`, skipping the reported ones. Null when all are reported. */
 export function nextHint(findings: readonly Finding[], current: RuleId | null): RuleId | null {
   const start = current === null ? 0 : RULE_IDS.indexOf(current) + 1;

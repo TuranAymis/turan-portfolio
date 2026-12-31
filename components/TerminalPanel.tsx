@@ -5,6 +5,7 @@ import { useTerminalContext } from '../context/TerminalContext';
 import type { TerminalPanelState } from '../hooks/useTerminal';
 import type { RuleId } from '../lab/catalog';
 import { FAULTY_LINE, getRuleSource } from '../lab/ruleSource';
+import { getOfferNotice } from '../utils/terminalCommands';
 import { FOCUS } from './labStyles';
 
 export const TERMINAL_BUTTON = `rounded border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-left font-mono text-xs text-slate-200 transition-colors hover:border-slate-400 ${FOCUS}`;
@@ -93,7 +94,7 @@ const TerminalPanel: React.FC<{ panel: TerminalPanelState }> = ({ panel }) => {
       ) : (
         <>
           {/* On a phone the same line in the log is scrolled out of view. */}
-          <p data-testid="terminal-notice" className="break-words text-amber-200">{panel.notice}</p>
+          <p data-testid="terminal-notice" className="break-words text-amber-200">{getOfferNotice(panel, t)}</p>
           <div className="flex flex-wrap gap-2">
             {panel.choices.map((choice) => (
               <button key={choice} type="button" onClick={() => handleCommand(choice)} className={TERMINAL_BUTTON}>

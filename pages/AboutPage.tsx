@@ -19,8 +19,8 @@ const AboutPage: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto animate-in fade-in duration-700 px-2 md:px-0">
       <SEO
-        title="About Turan Aymis | QA Automation Expert"
-        description="About Turan Aymis: Senior Software QA Engineer with 8+ years in banking, e-commerce and mobile testing. Education, certifications and technical writing."
+        title={t.aboutSeoTitle}
+        description={t.aboutSeoDesc}
       />
       <div className="flex items-center gap-2 mb-6 text-slate-500 font-mono text-sm border-b border-ide-border pb-2">
         <FileTextIcon /> <span>{t.charSheet}</span>
@@ -33,11 +33,11 @@ const AboutPage: React.FC = () => {
           <div className="bg-slate-900 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl relative">
             <div className="bg-slate-800 p-4 border-b border-slate-700 flex flex-col items-center">
               <div className="w-24 h-24 bg-slate-700 rounded-full mb-3 flex items-center justify-center border-4 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)] overflow-hidden">
-                <img src="https://github.com/TuranAymis.png" alt="Character Avatar" className="w-full h-full object-cover" />
+                <img src="/profile.jpg" alt={t.avatarAlt} className="w-full h-full object-cover" />
               </div>
               <h2 className="text-xl font-bold text-white">Turan Aymis</h2>
               <span className="text-xs text-emerald-400 font-mono bg-emerald-900/30 px-2 py-0.5 rounded border border-emerald-500/30 mt-1">
-                QA Engineer
+                {t.qaBadge}
               </span>
             </div>
           </div>
@@ -112,7 +112,7 @@ const AboutPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-blue-400">{t.bachelor}</h4>
                   <p className="text-xs text-slate-500">{t.bachelorDesc}</p>
-                  <span lang="en" className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">Rarity: Rare</span>
+                  <span className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">{t.rarityRare}</span>
                 </div>
               </div>
 
@@ -125,7 +125,7 @@ const AboutPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-purple-400">{t.cs50}</h4>
                   <p className="text-xs text-slate-500">{t.cs50Desc}</p>
-                  <span lang="en" className="text-[10px] text-purple-500 uppercase font-mono mt-1 block">Rarity: Legendary</span>
+                  <span className="text-[10px] text-purple-500 uppercase font-mono mt-1 block">{t.rarityLegendary}</span>
                 </div>
               </div>
 
@@ -138,7 +138,7 @@ const AboutPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-emerald-400">{t.linkedinLearning}</h4>
                   <p className="text-xs text-slate-500">{t.linkedinLearningDesc}</p>
-                  <span lang="en" className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">Rarity: Uncommon</span>
+                  <span className="text-[10px] text-emerald-500 uppercase font-mono mt-1 block">{t.rarityUncommon}</span>
                 </div>
               </div>
 

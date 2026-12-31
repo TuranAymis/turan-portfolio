@@ -116,6 +116,33 @@ test('the lines the page writes by itself follow the language', async ({ page })
   }
 });
 
+test('the notice of an open panel follows the language, both ways', async ({ page }) => {
+  await open(page, '/');
+  const language = page.locator('select:visible').first();
+  const notice = page.getByTestId('terminal-notice');
+  const usage = (t: typeof en) => `${t.termUsage}: inspect <${RULES.join(' | ')}>`;
+  const cases = [
+    ['inspect foo', (t: typeof en) => t.termUnknownBug.replace('{value}', 'foo')],
+    ['goto foo', (t: typeof en) => t.termUnknownPage.replace('{value}', 'foo')],
+    ['inspect', usage],
+  ] as const;
+
+  for (const [command, text] of cases) {
+    for (const [from, to, before, after] of [['en', 'tr', en, tr], ['tr', 'en', tr, en]] as const) {
+      await language.selectOption(from);
+      await type(page, command);
+      await expect(notice).toHaveText(text(before));
+      await language.focus();
+      await language.selectOption(to);
+      await expect(notice).toHaveText(text(after));
+      // Translating the panel must not move the focus into it.
+      await expect(language).toBeFocused();
+      // What a command answered in the log stays as it was.
+      await expect(output(page).getByText(text(before), { exact: true }).last()).toBeAttached();
+    }
+  }
+});
+
 test('clear also stops the start-up lines that are still on their way', async ({ page }) => {
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);

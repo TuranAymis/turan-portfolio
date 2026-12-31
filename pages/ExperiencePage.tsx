@@ -43,8 +43,8 @@ const ExperiencePage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-2 md:px-0">
       <SEO
-        title="Work Experience | Monster Notebook, Doğuş Technology, Akbank"
-        description="Work history of Turan Aymis: Senior Software QA Engineer at Monster Notebook, QA Team Lead at Doğuş Technology and Software QA Engineer at Akbank."
+        title={t.experienceSeoTitle}
+        description={t.experienceSeoDesc}
         structuredData={projectsSchema}
       />
       <div className="flex items-center gap-2 mb-8 text-slate-500 font-mono text-sm border-b border-ide-border pb-2">
@@ -122,11 +122,11 @@ const ExperiencePage: React.FC = () => {
                           {proj.testStrategy && (
                             <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] font-mono border-t border-slate-700/50 pt-2">
                               <div className="flex flex-col">
-                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">Framework</span>
+                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">{t.testFrameworkLabel}</span>
                                 <span className="text-blue-300">{proj.testStrategy.automationFramework}</span>
                               </div>
                               <div className="flex flex-col border-l border-slate-700/50 pl-2">
-                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">Scope</span>
+                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">{t.testScopeLabel}</span>
                                 <span className="text-purple-300">{proj.testStrategy.testScope}</span>
                               </div>
                             </div>

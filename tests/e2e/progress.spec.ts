@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
 import { open, trackErrors } from './helpers';
 
 const PROGRESS_KEY = 'qa-lab-progress';
@@ -131,6 +132,121 @@ test.describe('profile panel', () => {
   });
 });
 
+test.describe('two tabs', () => {
+  const record = async (page: Page) => JSON.parse((await savedRecord(page)) ?? 'null');
+
+  async function reset(page: Page) {
+    await (await openPanel(page)).getByRole('button', { name: 'Reset progress' }).click();
+    expect(await savedRecord(page)).toBeNull();
+  }
+
+  /** What the browser does when a page comes back from the back/forward cache. */
+  const wakeUp = (page: Page) =>
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+
+  async function reportBug(page: Page, product: string, coupon: string | null, rule: string) {
+    const main = page.locator('#main-scroll');
+    await main.getByRole('button', { name: `Add to cart: ${product}` }).click();
+    if (coupon) await main.getByRole('button', { name: coupon }).click();
+    await main.getByRole('radio', { name: rule }).check();
+    await main.getByRole('button', { name: 'Report', exact: true }).click();
+    await expect(main.getByTestId('lab-report-status')).toHaveText(`Added to the report: ${rule}`);
+  }
+
+  test('a change in the other open tab does not bring a reset record back', async ({ page, context }) => {
+    await open(page, '/');
+    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+    const other = await context.newPage();
+    await open(other, '/');
+    const panel = await openPanel(other);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+
+    await reset(page);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    expect(await record(other)).toMatchObject({ name: '', character: 'qa' });
+  });
+
+  test('a reset also clears the QA Lab page in the other open tab', async ({ page, context }) => {
+    const errors = trackErrors(page);
+    await open(page, '/');
+    const other = await context.newPage();
+    const otherErrors = trackErrors(other);
+    await open(other, '/qa-lab');
+    const main = other.locator('#main-scroll');
+    await reportBug(other, 'Mouse', null, 'stock check');
+    await expect(main.locator('[data-finding]')).toHaveCount(1);
+
+    await reset(page);
+    await expect(main.locator('[data-finding]')).toHaveCount(0);
+    await expect(main.getByTestId('lab-cart-items')).toHaveText('Your cart is empty.');
+    expect(await savedRecord(other)).toBeNull();
+
+    await reportBug(other, 'Keyboard', 'ESKI20', 'coupon expiry');
+    expect((await record(other)).findings.map((finding: { rule: string }) => finding.rule)).toEqual(['expiry']);
+    expect([...errors, ...otherErrors]).toEqual([]);
+  });
+
+  // A page restored from the back/forward cache never receives the storage events it slept through.
+  test('a tab that slept through a reset and a new start does not bring the old record back', async ({ page, context }) => {
+    await open(page, '/');
+    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+    const other = await context.newPage();
+    await other.addInitScript(() => window.addEventListener('storage', (event) => event.stopImmediatePropagation()));
+    await open(other, '/');
+    const panel = await openPanel(other);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+
+    await reset(page);
+    await (await openPanel(page)).locator('label', { hasText: /^DEV$/ }).click();
+    await wakeUp(other);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
+    await panel.getByLabel('Your specialty (optional)').selectOption({ index: 1 });
+    expect(await record(other)).toMatchObject({ name: '', character: 'dev' });
+  });
+
+  test('a return to the tab keeps the cart when nothing changed', async ({ page }) => {
+    await open(page, '/qa-lab');
+    await reportBug(page, 'Mouse', null, 'stock check');
+    await wakeUp(page);
+    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+    await expect(page.getByTestId('lab-cart-items')).toHaveText('Mouse');
+    await expect(page.locator('[data-finding]')).toHaveCount(1);
+  });
+
+  test('progress that could not be saved survives a return to the tab', async ({ page }) => {
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('full', 'QuotaExceededError');
+      };
+    });
+    await open(page, '/');
+    const panel = await openPanel(page);
+    await panel.getByLabel('Your name').fill('Ayşe');
+    await wakeUp(page);
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    await expect(panel.getByTestId('profile-role')).toHaveText('QA');
+    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+  });
+});
+
+test.describe('saved finding', () => {
+  test('lists the cart products in the order they were added, also after a refresh', async ({ page }) => {
+    await open(page, '/qa-lab');
+    const main = page.locator('#main-scroll');
+    // The reverse of the catalog order.
+    await main.getByRole('button', { name: 'Add to cart: Mouse' }).click();
+    await main.getByRole('button', { name: 'Add to cart: Headphones' }).click();
+    await main.getByRole('radio', { name: 'stock check' }).check();
+    await main.getByRole('button', { name: 'Report', exact: true }).click();
+    const finding = main.locator('[data-finding="stock"]');
+    await expect(finding).toContainText('Mouse + Headphones');
+
+    await page.reload();
+    await expect(finding).toContainText('Mouse + Headphones');
+  });
+});
+
 test.describe('character and tasks', () => {
   const taskState = (panel: Locator, id: string) => panel.locator(`[data-task="${id}"]`);
 
@@ -169,6 +285,34 @@ test.describe('character and tasks', () => {
     await expect(panel.getByTestId('profile-role')).toHaveText('PO');
     await expect(subRole).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test('gives each character its own sub-role back when arrow keys pass over it', async ({ page }) => {
+    await open(page, '/');
+    const panel = await openPanel(page);
+    const role = panel.getByTestId('profile-role');
+    const subRole = panel.getByLabel('Your specialty (optional)');
+    const radio = (name: string) => panel.getByRole('radio', { name, exact: true });
+
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    await subRole.selectOption('Automation');
+
+    await radio('QA').focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(radio('DEV')).toBeChecked();
+    await expect(role).toHaveText('DEV');
+    await expect(subRole).toHaveValue('');
+    await page.keyboard.press('ArrowDown');
+    await expect(radio('QA')).toBeChecked();
+    await expect(role).toHaveText('QA · Automation');
+    await expect(subRole).toHaveValue('automation');
+
+    // Reset forgets the remembered sub-roles too.
+    await page.keyboard.press('ArrowUp');
+    await panel.getByRole('button', { name: 'Reset progress' }).click();
+    await panel.locator('label', { hasText: /^QA$/ }).click();
+    await expect(role).toHaveText('QA');
+    await expect(subRole).toHaveValue('');
   });
 
   test('keeps 3 of 7 tasks when QA becomes PM', async ({ page }) => {
@@ -218,20 +362,56 @@ test.describe('character and tasks', () => {
     await expect(panel.getByTestId('profile-task-count')).toHaveText('2/3 done');
   });
 
-  test('shows Turkish texts and never scrolls sideways', async ({ page, isMobile }) => {
-    if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
-    await open(page, '/');
-    await page.locator('select:visible').first().selectOption('tr');
-    const panel = await openPanel(page);
-    for (const [character, count] of [
-      ['Lider', '1/4 tamam'], ['DEV', '1/7 tamam'], ['QA', '1/7 tamam'], ['Analist', '1/7 tamam'],
-      ['PM', '1/7 tamam'], ['PO', '1/7 tamam'], ['İK', '1/3 tamam'], ['Diğer', '1/7 tamam'],
-    ] as const) {
-      await panel.locator('label', { hasText: new RegExp(`^${character}$`) }).click();
-      await expect(panel.getByTestId('profile-task-count')).toHaveText(count);
-      expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth), character).toBe(0);
-    }
-  });
+  for (const { language, specialty, done, characters } of [
+    {
+      language: 'en',
+      specialty: 'Your specialty (optional)',
+      done: 'done',
+      characters: ['Lead', 'DEV', 'QA', 'Analyst', 'PM', 'PO', 'HR', 'Other'],
+    },
+    {
+      language: 'tr',
+      specialty: 'Alt rol (isteğe bağlı)',
+      done: 'tamam',
+      characters: ['Lider', 'DEV', 'QA', 'Analist', 'PM', 'PO', 'İK', 'Diğer'],
+    },
+  ]) {
+    test(`never scrolls the panel or the page sideways (${language}), with every sub-role`, async ({ page, isMobile }) => {
+      if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
+      await open(page, '/');
+      await page.locator('select:visible').first().selectOption(language);
+      const panel = await openPanel(page);
+
+      // The layout clips its own overflow, so the document alone would not show what spills out of the content.
+      async function expectNoSideways(state: string) {
+        for (const [name, target] of [
+          ['panel', panel],
+          ['content', page.locator('#main-scroll')],
+          ['document', page.locator('html')],
+        ] as const) {
+          const overflow = await target.evaluate((element) => element.scrollWidth - element.clientWidth);
+          expect(overflow, `${language} ${state}: ${name}`).toBeLessThanOrEqual(0);
+        }
+      }
+
+      for (const [index, id] of CHARACTER_IDS.entries()) {
+        const character = characters[index]!;
+        const total = id === 'lead' ? 4 : id === 'hr' ? 3 : 7;
+        await panel.locator('label', { hasText: new RegExp(`^${character}$`) }).click();
+        await expect(panel.getByTestId('profile-task-count')).toHaveText(`1/${total} ${done}`);
+        await expectNoSideways(character);
+
+        const select = panel.getByLabel(specialty);
+        const subRoles = CHARACTER_SUB_ROLES[id];
+        await expect(select).toHaveCount(subRoles.length > 0 ? 1 : 0);
+        for (const subRole of subRoles) {
+          await select.selectOption(subRole);
+          await expect(panel.getByTestId('profile-role')).toContainText(`${character} · `);
+          await expectNoSideways(`${character} ${subRole}`);
+        }
+      }
+    });
+  }
 
   test('keeps the focus in the phone panel and returns it on close', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the desktop panel is always open');

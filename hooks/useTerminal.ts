@@ -6,6 +6,7 @@ import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import type { RuleId } from '../lab/catalog';
 import { runCommand } from '../utils/terminalCommands';
+import type { OfferEffect } from '../utils/terminalCommands';
 
 interface UseTerminalProps {
   language: Language;
@@ -18,7 +19,7 @@ export type LogMessage = string | ((language: Language) => string);
 type StoredLog = Omit<LogEntry, 'message'> & { message: LogMessage };
 
 /** What the terminal shows under the log until the next command. */
-export type TerminalPanelState = { type: 'source'; rule: RuleId } | { type: 'offer'; notice: string; choices: string[] };
+export type TerminalPanelState = { type: 'source'; rule: RuleId } | OfferEffect;
 
 export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
   // Use the active locale from context (the `language` prop is legacy / hard-coded).
@@ -66,7 +67,7 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
         setPanel({ type: 'source', rule: effect.rule });
         break;
       case 'offer':
-        setPanel({ type: 'offer', notice: effect.notice, choices: effect.choices });
+        setPanel(effect);
         break;
     }
   }, [addLog, clearLogs, onNavigate, onRunTests, progress, t, updateProgress]);

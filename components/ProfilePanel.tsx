@@ -5,7 +5,7 @@ import { useGame } from '../context/GameContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES, TASK_ROLES } from '../lab/roles';
 import type { SubRoleId, TaskRole } from '../lab/roles';
-import { ROLE_TASKS, getTaskList } from '../lab/tasks';
+import { ROLE_TASKS, getMissingReportParts, getTaskList } from '../lab/tasks';
 
 interface ProfilePanelProps {
     className?: string; // Allow custom classes for mobile/desktop styling
@@ -19,7 +19,7 @@ const FIELD =
 
 const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) => {
     const { t } = useLocaleContext();
-    const { progress, updateProgress, resetProgress } = useGame();
+    const { progress, updateProgress, chooseCharacter, resetProgress } = useGame();
     const id = useId(); // The desktop and mobile panels can be mounted at the same time.
     const nameId = `${id}-name`;
     const subRoleId = `${id}-sub-role`;
@@ -29,10 +29,8 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) 
     const subRoles: readonly SubRoleId[] = character ? CHARACTER_SUB_ROLES[character] : [];
     const { tasks, doneCount } = getTaskList(progress);
     const decision = character === 'lead' ? progress.leadDecision : progress.decision;
-    const missingFromReport = [
-        ...(progress.testResults ? [] : [t.profileReportNeedsTests]),
-        ...(decision ? [] : [t.profileReportNeedsDecision]),
-    ];
+    const partLabels = { tests: t.profileReportNeedsTests, decision: t.profileReportNeedsDecision };
+    const missingFromReport = getMissingReportParts(progress).map((part) => partLabels[part]);
 
     return (
         <aside
@@ -88,7 +86,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ className = "", onClose }) 
                                     name={`${id}-character`}
                                     value={option}
                                     checked={character === option}
-                                    onChange={() => updateProgress({ character: option, subRole: null })}
+                                    onChange={() => chooseCharacter(option)}
                                     className="peer sr-only"
                                 />
                                 <span className="block rounded border border-slate-700 bg-slate-950 px-2 py-2 text-center text-sm text-slate-300 transition-colors hover:border-slate-500 peer-checked:border-blue-500 peer-checked:bg-blue-600 peer-checked:font-semibold peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300">

@@ -13,6 +13,7 @@ Turan Aymış'ın kişisel portfolyo sitesi (Software QA Engineer): profil, dene
 - Test: `npm test` (Vitest birim testleri, `tests/unit`), `npm run test:e2e` (Playwright, `tests/e2e`; production build'i kendisi derleyip 4173'te sunar; ilk kurulumda `npx playwright install chromium`)
 - Typecheck/build: `npm run typecheck`, `npm run build` (çıktı `dist/`), `npm run preview`. Lint script'i yok.
 - CI: `.github/workflows/ci.yml` (push/PR: typecheck, unit, build, E2E). CI yayın yapmaz; `main`'e her birleşme Cloudflare Pages'te canlıya çıkar.
+- Kurulum, başlatma, testler ve sıfırlama adımları: [`docs/LOCAL_DEV.md`](docs/LOCAL_DEV.md).
 
 ## Yapı
 Kök dizinde düz yapı (`src/` yok):
@@ -23,7 +24,7 @@ Kök dizinde düz yapı (`src/` yok):
 - `lab/` — QA Lab deneme mağazası, kural hesabı, test koşucusu ve tarayıcıda saklanan ilerleme (`progress.ts`), karakterler (`roles.ts`), görev listesi (`tasks.ts`), hata bildirme ve ipucu (`findings.ts`), yayın kararı ve Lider senaryosu (`release.ts`), `inspect`in gösterdiği gerçek kod (`ruleSource.ts`) (saf kod). `lab/storeRules.ts` içindeki dört hata bilerek konmuştur, düzeltilmez (`docs/specs/001-qa-lab.md`).
 - `utils/` — terminal komutları (`terminalCommands.ts`; yardım, düğmeler ve palet bu listeyi kullanır), iletişim formu, test çıktısı, bulgu kanıtı (`cartEvidence.ts`) ve yayın raporu ile e-posta bağlantısı (`releaseReport.ts`) metinleri; seçilen dilin tarayıcıdaki kaydı (`languagePreference.ts`)
 - `tests/` — `unit/` (Vitest) ve `e2e/` (Playwright, masaüstü ve telefon); `e2e/full-game.spec.ts` oyunu QA, Lider, İK olarak ve karaktersiz (yalnız klavyeyle) baştan sona oynar
-- `public/` — favicon, og görseli, `resume.pdf` (CV), `sitemap.xml`, `robots.txt`, `_redirects`
+- `public/` — favicon, og görseli, `profile.jpg` (profil fotoğrafı), `resume.pdf` (CV), `sitemap.xml`, `robots.txt`, `_redirects`
 
 ## Konvansiyonlar
 - İçerik değişiklikleri `data/content.ts` üzerinden; TR ve EN birlikte güncellenir.

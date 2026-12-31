@@ -102,7 +102,7 @@ function isDone(id: TaskId, progress: Progress): boolean {
     case 'decide_live_release':
       return progress.leadDecision !== null;
     case 'see_report':
-      return steps.includes('report_seen');
+      return steps.includes('lead_report_seen');
     case 'open_featured_project':
       return steps.includes('featured_project_opened');
     case 'see_sample_report':
@@ -113,4 +113,15 @@ function isDone(id: TaskId, progress: Progress): boolean {
 export function getTaskList(progress: Progress): TaskList {
   const tasks = taskIdsFor(progress.character).map((id): Task => ({ id, done: isDone(id, progress) }));
   return { tasks, doneCount: tasks.filter((task) => task.done).length };
+}
+
+export type ReportPart = 'tests' | 'decision';
+
+/** What the panel summary calls missing: only steps that are on the role's own task list. */
+export function getMissingReportParts(progress: Progress): ReportPart[] {
+  const open = getTaskList(progress).tasks.filter((task) => !task.done).map((task) => task.id);
+  const parts: ReportPart[] = [];
+  if (open.includes('run_tests')) parts.push('tests');
+  if (open.includes('decide_release') || open.includes('decide_live_release')) parts.push('decision');
+  return parts;
 }

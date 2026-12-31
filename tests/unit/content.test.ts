@@ -2,8 +2,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT, SKILLS } from '../../data/content';
 import { PRODUCTS, RULE_IDS } from '../../lab/catalog';
-import { DECISIONS, LEAD_DECISIONS, SEVERITIES } from '../../lab/progress';
-import { PICK_FIELDS } from '../../lab/release';
+import { DECISIONS, EMPTY_PROGRESS, LEAD_DECISIONS, SEVERITIES } from '../../lab/progress';
+import { PICK_FIELDS, getQuestionRole } from '../../lab/release';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
 import { TASK_IDS } from '../../lab/tasks';
 import { CHECK_IDS } from '../../lab/testRunner';
@@ -33,7 +33,7 @@ describe('translations', () => {
   });
 
   it('translates the feedback window, intro, contact log and page texts outside the game', () => {
-    const paths = ['feedback.title', 'feedback.submit', 'feedback.types.bug', 'contactUplinkLog', 'syncedLabel', 'expandingJobLog', 'introBoot', 'introInit'];
+    const paths = ['feedback.title', 'feedback.submit', 'feedback.types.bug', 'contactUplinkLog', 'contactToastTitle', 'contactNamePlaceholder', 'contactEmailLink', 'mail.contactSubject', 'mail.name', 'syncedLabel', 'expandingJobLog', 'introBoot', 'introInit'];
     for (const path of paths) {
       expect(enTexts.has(path), path).toBe(true);
       expect(trTexts.get(path), path).not.toBe(enTexts.get(path));
@@ -97,9 +97,25 @@ describe('translations', () => {
 
   it('asks every role the question written in the spec, in both languages', () => {
     const spec = readFileSync('docs/specs/001-qa-lab.md', 'utf-8');
-    const questions = Object.entries(tr.translations.decisionQuestions);
-    expect(questions).toHaveLength(6);
-    for (const [role, question] of questions) expect(spec, role).toContain(question);
+    expect(Object.keys(tr.translations.decisionQuestions)).toHaveLength(6);
+    // Each character is looked up in its own row of the question table; "other" and no character share QA's.
+    const rows = [
+      ['qa', 'QA'],
+      ['dev', 'DEV'],
+      ['analyst', 'Analist'],
+      ['po', 'PO'],
+      ['pm', 'PM'],
+      ['lead', 'Lider'],
+      ['other', 'QA'],
+      [null, 'QA'],
+    ] as const;
+    expect(spec).toContain("| Diğer, karakter yok | QA'nın sorusu");
+    for (const [character, label] of rows) {
+      const role = getQuestionRole({ ...EMPTY_PROGRESS, character });
+      expect(role, String(character)).not.toBeNull();
+      if (role === null) continue;
+      expect(spec, String(character)).toContain(`| ${label} | ${tr.translations.decisionQuestions[role]} |`);
+    }
     expect(en.translations.decisionQuestions).toEqual({
       qa: 'Would you approve the release with this evidence?',
       dev: 'Which bug would you fix first?',
@@ -226,6 +242,14 @@ describe('skills', () => {
     }
   });
 
+  it('translates only the names that are not a tool or product, and keeps the English ones', () => {
+    for (const [id, name] of Object.entries(en.translations.skillNames)) {
+      expect(SKILLS.find((s) => s.id === id)?.name, id).toBe(name);
+    }
+    const testingAreas = SKILLS.filter((s) => s.name.endsWith('Testing')).map((s) => s.id);
+    expect(Object.keys(en.translations.skillNames)).toEqual(testingAreas);
+  });
+
   it('includes the skills listed on the CV', () => {
     const names = SKILLS.map((s) => s.name);
     for (const expected of ['Playwright', 'Selenium', 'Appium', 'Pytest', 'Allure Report', 'GitHub Actions', 'TypeScript']) {
@@ -259,5 +283,20 @@ describe('static assets', () => {
       expect(html).toContain(`<meta data-rh="true" ${tag}`);
     }
     expect(existsSync('public/og-preview.png')).toBe(true);
+  });
+});
+
+describe('Turkish work history', () => {
+  it('changes only the language of the job titles, companies, tags and project details', () => {
+    const labels = (content: typeof en) => content.experience.map((job) => ({
+      id: job.id,
+      values: [job.role, job.company, ...job.techStack, ...(job.projects ?? []).flatMap((project) =>
+        [project.testStrategy?.automationFramework ?? '', project.testStrategy?.testScope ?? ''])],
+    }));
+    const english = labels(en);
+    const turkish = labels(tr);
+    expect(turkish.map((job) => [job.id, job.values.length])).toEqual(english.map((job) => [job.id, job.values.length]));
+    const all = turkish.flatMap((job) => job.values).join('\n');
+    expect(all).not.toMatch(/Software QA Engineer|\bvia\b|Mobile Testing|Test Management|Mobile Banking|API Integration|Process Management|Documentation|Functional|\bManual\b|Regression|Backend/);
   });
 });

@@ -80,6 +80,67 @@ test('QA: two findings, none critical, publish without news', async ({ page }) =
   await expect(button(page, 'Rollback')).toHaveCount(0);
 });
 
+test('QA: a version that was rolled back is published again in one step', async ({ page }) => {
+  const rolledBack = CONTENT.en!.translations.outcomes.rollback;
+  await openWith(page, { character: 'qa', findings: [{ rule: 'stock', severity: 'critical' }] });
+  await button(page, 'Publish').click();
+  await button(page, 'Rollback').click();
+
+  // The result of the rollback stays, also after a refresh, until there is a new decision.
+  await expect(outcome(page)).toContainText(rolledBack);
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'false');
+  await reason(page).fill('Fixed and tested');
+  await page.reload();
+  await expect(reason(page)).toHaveValue('Fixed and tested');
+  await expect(outcome(page)).toContainText(rolledBack);
+  await expect(button(page, 'Rollback')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'false');
+
+  await button(page, 'Publish').click();
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Rollback')).toHaveAttribute('aria-pressed', 'false');
+  await expect(outcome(page)).toContainText('The version is live.');
+  await expect(outcome(page)).not.toContainText(rolledBack);
+  await expect(news(page).getByRole('listitem')).toHaveText(['stock check']);
+  expect(await saved(page)).toMatchObject({ decision: 'publish' });
+
+  // A hotfix keeps the version live, so pressing "Publish" again changes nothing.
+  await button(page, 'Hotfix').click();
+  await button(page, 'Publish').click();
+  await expect(button(page, 'Hotfix')).toHaveAttribute('aria-pressed', 'true');
+  expect(await saved(page)).toMatchObject({ decision: 'hotfix' });
+});
+
+test('Developer: the bug to fix first is picked, and the version goes live', async ({ page }) => {
+  await openWith(page, { character: 'dev' }, ['stock', 'expiry']);
+  await expect(question(page)).toHaveText('Which bug would you fix first?');
+  const pick = main(page).getByRole('combobox', { name: 'The bug to fix first (optional)' });
+  await pick.selectOption('coupon expiry');
+  await button(page, 'Publish').click();
+  await expect(outcome(page)).toContainText('The version is live.');
+  await expect(outcome(page)).toContainText('2 bugs went live without being found.');
+  expect(await saved(page)).toMatchObject({ fixFirst: 'expiry', decision: 'publish' });
+
+  await page.reload();
+  await expect(pick).toHaveValue('expiry');
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Analyst: the rule that stops the release is picked, and the version does not go live', async ({ page }) => {
+  await openWith(page, { character: 'analyst' }, ['minimum', 'discount']);
+  await expect(question(page)).toHaveText('Which broken rule stops the release?');
+  const pick = main(page).getByRole('combobox', { name: 'The rule that stops the release (optional)' });
+  await pick.selectOption('discount calculation');
+  await button(page, 'Stop').click();
+  await expect(outcome(page)).toContainText('The version does not go live.');
+  await expect(outcome(page)).toContainText('2 bugs in this version are still not found.');
+  expect(await saved(page)).toMatchObject({ releaseBlocker: 'discount', decision: 'stop' });
+
+  await page.reload();
+  await expect(pick).toHaveValue('discount');
+  await expect(button(page, 'Stop')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('PM: stops with an empty reason, and the must-fix pick finishes the role task', async ({ page }) => {
   await openWith(page, { character: 'pm' }, ['stock', 'expiry']);
   await expect(question(page)).toHaveText('Do you keep the date, or wait for the fix?');
@@ -143,6 +204,23 @@ test('Lead: rollback, and the ready findings stay out of the own work', async ({
   await expect(releaseReport(page)).toContainText('Decision: Stop');
 });
 
+test('a report opened as QA leaves the report task of the Lead open', async ({ page }) => {
+  await openWith(page, { character: 'qa' });
+  await button(page, 'See the report').click();
+  await expect(releaseReport(page)).toBeVisible();
+
+  // On a narrow screen the panel is closed until asked for.
+  const panel = page.locator('aside:visible').filter({ has: page.getByTestId('profile-name') });
+  if ((await panel.count()) === 0) await page.getByRole('button', { name: 'Open profile' }).click();
+  await panel.getByRole('radio', { name: 'Lead', exact: true }).check({ force: true });
+  await expect(panel.locator('[data-task="see_report"]')).toBeVisible();
+  await expect(panel.locator('[data-task="see_report"]')).not.toContainText('Done:');
+
+  await page.reload();
+  await button(page, 'See the report').click();
+  await expectTasksDone(page, ['see_report']);
+});
+
 test('HR: a sample report instead of a question', async ({ page }) => {
   await openWith(page, { character: 'hr', name: 'Ayşe' });
   await expect(question(page)).toHaveCount(0);
@@ -180,6 +258,25 @@ test('the reason stops at 300 characters', async ({ page }) => {
   await open(page, '/qa-lab');
   await reason(page).fill('b'.repeat(310));
   await expect(reason(page)).toHaveValue('b'.repeat(300));
+  await expect(main(page).getByText('300/300')).toBeVisible();
+  await expect(reason(page)).toHaveAccessibleDescription('300/300');
+});
+
+test('writing in the middle of the reason keeps its end', async ({ page }) => {
+  await open(page, '/qa-lab');
+  const caret = () => reason(page).evaluate((field: HTMLTextAreaElement) => field.selectionStart);
+  // Room for two more characters, written after the first five.
+  const start = 'start';
+  const rest = `${'a'.repeat(290)}END`;
+  await reason(page).fill(start + rest);
+  await reason(page).evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(5, 5));
+  await page.keyboard.insertText('XYZ');
+  await expect(reason(page)).toHaveValue(`${start}XY${rest}`);
+  expect(await caret()).toBe(7);
+  // Now full: nothing is added, and the caret stays where it was.
+  await page.keyboard.type('Q');
+  await expect(reason(page)).toHaveValue(`${start}XY${rest}`);
+  expect(await caret()).toBe(7);
   await expect(main(page).getByText('300/300')).toBeVisible();
 });
 
