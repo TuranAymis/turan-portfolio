@@ -82,6 +82,7 @@ const TerminalPanel: React.FC<{ panel: TerminalPanelState }> = ({ panel }) => {
   return (
     <div
       ref={panelRef}
+      data-terminal-panel
       tabIndex={-1}
       role="group"
       aria-label={panel.type === 'source' ? t.commandHelp.inspect : t.termUsage}

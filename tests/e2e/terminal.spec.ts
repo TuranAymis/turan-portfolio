@@ -300,3 +300,22 @@ for (const size of [{ width: 320, height: 256 }, { width: 1024, height: 256 }]) 
     await expect(prompt(page)).toBeInViewport({ ratio: 1 });
   });
 }
+
+for (const language of ['en', 'tr']) {
+  test(`an open panel fits a 360x740 screen in ${language}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page, '/');
+    await page.locator('select:visible').first().selectOption(language);
+    await expect(output(page).filter({ hasText: /Hint: try|İpucu/ })).toBeAttached();
+
+    await press(page, 'goto');
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+    for (const choice of await page.getByRole('button', { name: /^goto / }).all()) await expect(choice).toBeInViewport({ ratio: 1 });
+
+    await type(page, 'inspect discount');
+    const lines = source(page).getByRole('button');
+    await expect(lines).toHaveCount(4);
+    // Checked before a click: choosing a line scrolls the terminal by itself.
+    for (const line of [0, 1, 2]) await expect(lines.nth(line)).toBeInViewport({ ratio: 1 });
+  });
+}
