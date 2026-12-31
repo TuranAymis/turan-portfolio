@@ -281,6 +281,7 @@ export interface TranslationDictionary {
   labEvidenceTotal: string;
   labTestsTitle: string;
   labTestsHelp: string;
+  labTestsRerun: string;
 
   // QA Lab decision and report
   severities: Record<Severity, string>;
