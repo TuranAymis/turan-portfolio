@@ -35,13 +35,13 @@ const HomePage: React.FC = () => {
   );
 
   return (
-    <div className="max-w-5xl mx-auto pt-2 md:pt-4 lg:pt-10 animate-in fade-in duration-700 w-full px-2 md:px-0">
+    <div className="max-w-5xl mx-auto pt-2 md:pt-4 lg:pt-10 md:[@media(max-height:800px)]:pt-0 animate-in fade-in duration-700 w-full px-2 md:px-0">
       <SEO
         title={t.homeSeoTitle}
         description={t.homeSeoDesc}
       />
       <SystemHeader />
-      {isDesktop && labCard('mb-6')}
+      {isDesktop && labCard('mb-6 md:[@media(max-height:800px)]:mb-3')}
       <MissionBriefing
         onNavigateToSkills={() => onNavigate(ViewState.SKILLS)}
         onNavigateToProjects={() => onNavigate(ViewState.PROJECTS)}

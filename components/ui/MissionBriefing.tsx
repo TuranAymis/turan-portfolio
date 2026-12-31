@@ -11,14 +11,14 @@ interface MissionBriefingProps {
 const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, onNavigateToProjects }) => {
   const { t } = useLocaleContext();
   return (
-    <div className="bg-slate-900/80 border border-slate-700 rounded-lg p-3 sm:p-4 md:p-8 relative overflow-hidden group shadow-2xl">
+    <div className="bg-slate-900/80 border border-slate-700 rounded-lg p-3 sm:p-4 md:p-8 md:[@media(max-height:800px)]:p-5 relative overflow-hidden group shadow-2xl">
       {/* Background Scanline */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-0 pointer-events-none bg-[length:100%_4px,3px_100%]"></div>
       <div className="absolute top-0 right-0 p-4 opacity-20">
         <Cpu size={120} className="text-blue-500 animate-pulse-slow" />
       </div>
 
-      <div className="relative z-10 flex flex-col-reverse md:flex-row items-start gap-8">
+      <div className="relative z-10 flex flex-col-reverse md:flex-row items-start gap-8 md:[@media(max-height:800px)]:gap-5">
         <div className="flex-1 w-full min-w-0">
           <h3 className="text-blue-400 font-mono text-sm mb-2 flex items-center gap-2">
             <Target size={16} /> {t.missionBrief}
@@ -70,7 +70,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
         </div>
 
         {/* PROFILE IMAGE */}
-        <div className="relative shrink-0 group/img w-32 h-32 md:w-48 md:h-48 mt-4 mx-auto md:mx-0">
+        <div className="relative shrink-0 group/img w-32 h-32 md:w-48 md:h-48 md:[@media(max-height:800px)_and_(max-width:1279px)]:w-32 md:[@media(max-height:800px)_and_(max-width:1279px)]:h-32 mt-4 mx-auto md:mx-0">
           <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg blur opacity-25 group-hover/img:opacity-50 transition duration-1000"></div>
           <img
             src="/profile.jpg"

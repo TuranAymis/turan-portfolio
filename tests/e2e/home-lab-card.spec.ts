@@ -2,13 +2,19 @@ import { expect, test, type Page } from '@playwright/test';
 import { open } from './helpers';
 
 const CARD_TITLE = { en: 'Make the release call, 3 minutes', tr: 'Yayın kararını sen ver, 3 dakika' } as const;
-const ROLE = '"Senior Software QA Engineer"';
+const ROLE = { en: '"Senior Software QA Engineer"', tr: '"Kıdemli Yazılım KG Mühendisi"' } as const;
 
 const DESKTOPS = [
   { width: 1280, height: 720 },
   { width: 1366, height: 768 },
   { width: 1440, height: 900 },
   { width: 1920, height: 950 },
+];
+// Lower (or, at 1024, narrower) windows: the name must still clear the open terminal.
+const SHORT_DESKTOPS = [
+  { width: 1280, height: 650 },
+  { width: 1366, height: 650 },
+  { width: 1024, height: 768 },
 ];
 const PHONES = [
   { width: 360, height: 640 },
@@ -41,7 +47,7 @@ const terminalTop = async (page: Page) => {
 test.describe('QA Lab card on a desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop sizes');
 
-  for (const viewport of DESKTOPS) {
+  for (const viewport of [...DESKTOPS, ...SHORT_DESKTOPS]) {
     for (const language of ['en', 'tr'] as const) {
       test(`card and name need no scrolling at ${viewport.width}x${viewport.height} (${language})`, async ({ page }) => {
         await page.setViewportSize(viewport);
@@ -53,6 +59,10 @@ test.describe('QA Lab card on a desktop', () => {
         const top = await terminalTop(page);
         expect(await bottomOf(page, card(page))).toBeLessThanOrEqual(top);
         expect(await bottomOf(page, page.getByRole('heading', { name: 'TURAN AYMIS' }))).toBeLessThanOrEqual(top);
+        if (viewport.width === 1280 && viewport.height === 720) {
+          const role = page.locator('#main-scroll').getByText(ROLE[language], { exact: true });
+          expect(await bottomOf(page, role)).toBeLessThanOrEqual(top);
+        }
       });
     }
   }
@@ -68,7 +78,7 @@ test.describe('QA Lab card on a phone', () => {
 
       await expect(card(page)).toHaveCount(1);
       const name = page.getByRole('heading', { name: 'TURAN AYMIS' });
-      const role = page.locator('#main-scroll').getByText(ROLE, { exact: true });
+      const role = page.locator('#main-scroll').getByText(ROLE.en, { exact: true });
       expect(await bottomOf(page, name)).toBeLessThanOrEqual(viewport.height);
       expect(await bottomOf(page, role)).toBeLessThanOrEqual(viewport.height);
       const overflow = await page.evaluate(
