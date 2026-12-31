@@ -34,6 +34,7 @@ const QaLab: React.FC = () => {
   const [rule, setRule] = useState<RuleId | null>(null);
   const [reportStatus, setReportStatus] = useState<ReportStatus | null>(null);
   const [hint, setHint] = useState<RuleId | null>(null);
+  const [rerunCount, setRerunCount] = useState(0);
 
   const { findings, testResults } = progress;
   const percent = new Intl.NumberFormat(language, { style: 'percent' });
@@ -58,6 +59,12 @@ const QaLab: React.FC = () => {
   const toggleRules = () => {
     if (!areRulesOpen) updateProgress({ openedRules: [...RULE_IDS] });
     setAreRulesOpen(!areRulesOpen);
+  };
+
+  // The same results do not change the list, so a rerun is announced on its own.
+  const handleRunTests = () => {
+    if (testResults) setRerunCount((count) => count + 1);
+    updateProgress({ testResults: runStoreTests(store).results });
   };
 
   const handleReport = (e: React.FormEvent) => {
@@ -260,12 +267,15 @@ const QaLab: React.FC = () => {
         <p className="text-sm text-slate-300">{t.labTestsHelp}</p>
         <button
           type="button"
-          onClick={() => updateProgress({ testResults: runStoreTests(store).results })}
+          onClick={handleRunTests}
           className={`flex items-center gap-2 ${PRIMARY}`}
         >
           <Play size={16} />
           {t.runTests}
         </button>
+        <p role="status" data-testid="lab-test-rerun" className="min-h-5 text-sm font-semibold text-blue-300">
+          {rerunCount > 0 && t.labTestsRerun.replace('{count}', String(rerunCount))}
+        </p>
         <ul data-testid="lab-test-results" aria-live="polite" className="space-y-1 font-mono text-xs">
           {testResults &&
             formatTestRun(summarizeRun(testResults), t).map(({ message, level }) => (

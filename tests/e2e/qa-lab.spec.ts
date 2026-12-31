@@ -278,3 +278,29 @@ test.describe('ways in', () => {
     await expect(page).toHaveURL(/\/qa-lab$/);
   });
 });
+
+test('running the tests again is announced, also after a refresh and in Turkish', async ({ page }) => {
+  await open(page, '/qa-lab');
+  const rerun = main(page).getByTestId('lab-test-rerun');
+  await expect(rerun).toHaveAttribute('role', 'status');
+  await expect(rerun).toBeEmpty();
+
+  await button(page, 'Run Test Suite').click();
+  await expect(main(page).getByTestId('lab-test-results')).toContainText('3 passed, 3 failed');
+  await expect(rerun).toBeEmpty();
+  await button(page, 'Run Test Suite').click();
+  await expect(rerun).toBeVisible();
+  await expect(rerun).toHaveText('Tests ran again (reruns: 1).');
+  await button(page, 'Run Test Suite').click();
+  await expect(rerun).toHaveText('Tests ran again (reruns: 2).');
+
+  // The results are saved, so the first run after a refresh is a rerun too.
+  await page.reload();
+  await expect(main(page).getByTestId('lab-test-results')).toContainText('3 passed, 3 failed');
+  await expect(rerun).toBeEmpty();
+  await button(page, 'Run Test Suite').click();
+  await expect(rerun).toHaveText('Tests ran again (reruns: 1).');
+
+  await page.locator('select:visible').first().selectOption('tr');
+  await expect(rerun).toHaveText('Testler yeniden çalıştırıldı (tekrar: 1).');
+});
