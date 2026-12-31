@@ -230,6 +230,23 @@ test.describe('two tabs', () => {
   });
 });
 
+test.describe('saved finding', () => {
+  test('lists the cart products in the order they were added, also after a refresh', async ({ page }) => {
+    await open(page, '/qa-lab');
+    const main = page.locator('#main-scroll');
+    // The reverse of the catalog order.
+    await main.getByRole('button', { name: 'Add to cart: Mouse' }).click();
+    await main.getByRole('button', { name: 'Add to cart: Headphones' }).click();
+    await main.getByRole('radio', { name: 'stock check' }).check();
+    await main.getByRole('button', { name: 'Report', exact: true }).click();
+    const finding = main.locator('[data-finding="stock"]');
+    await expect(finding).toContainText('Mouse + Headphones');
+
+    await page.reload();
+    await expect(finding).toContainText('Mouse + Headphones');
+  });
+});
+
 test.describe('character and tasks', () => {
   const taskState = (panel: Locator, id: string) => panel.locator(`[data-task="${id}"]`);
 

@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Bulguyla kaydedilen sepet, sayfa yenilenince ürünleri eklenme sırasıyla gösteriyor (önizlemede, 31 Aralık 2026).
 - Testler yeniden çalıştırılınca bunu görünen ve ekran okuyucuya duyurulan bir bildirim söylüyor (önizlemede, 31 Aralık 2026).
 - Tükenen ürünlü karışık sepette yanlış bildirimin iletisi kanıt metniyle çelişmiyor (önizlemede, 31 Aralık 2026).
 - Lokal kurulum, başlatma, test ve sıfırlama adımları `docs/LOCAL_DEV.md` belgesinde (31 Aralık 2026).

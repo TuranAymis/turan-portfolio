@@ -111,8 +111,11 @@ const asText = (value: unknown) => (typeof value === 'string' ? value : '');
 /** All or nothing: a cart with a part left out would show the wrong evidence. */
 function readCart(value: unknown): SavedCart | null {
   if (!isRecord(value) || !Array.isArray(value['productIds'])) return null;
-  const productIds = listOf(PRODUCTS.map((product) => product.id), value['productIds']);
+  // The saved order is the order the products were added in, so it is kept.
+  const known = PRODUCTS.map((product) => product.id);
+  const productIds: string[] = value['productIds'].flatMap((id) => oneOf(known, id) ?? []);
   if (productIds.length === 0 || productIds.length !== value['productIds'].length) return null;
+  if (new Set(productIds).size !== productIds.length) return null;
   const couponCode = oneOf(COUPONS.map((coupon) => coupon.code), value['couponCode']);
   if (couponCode === null && value['couponCode'] !== null) return null;
   return { productIds, couponCode };
