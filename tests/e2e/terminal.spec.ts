@@ -203,6 +203,25 @@ for (const character of ['dev', 'lead', 'hr']) {
   });
 }
 
+test('report on the open QA Lab adds no history entry, so back returns to the page before', async ({ page }) => {
+  await startWith(page, { character: 'dev' });
+  await open(page, '/about');
+  await press(page, 'report');
+  await expect(page).toHaveURL(/\/qa-lab$/);
+  await expect(main(page).getByTestId('lab-report')).toBeInViewport();
+  const length = () => page.evaluate(() => window.history.length);
+  const before = await length();
+  for (const count of [2, 3]) {
+    await press(page, 'report');
+    // The command has run once its line is in the log.
+    await expect(output(page).getByText('report', { exact: true })).toHaveCount(count);
+    await expect(main(page).getByTestId('lab-report')).toBeInViewport();
+  }
+  expect(await length()).toBe(before);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
 test('the palette lists the commands in the current language', async ({ page }) => {
   await open(page, '/about');
   await page.locator('select:visible').first().selectOption('tr');
