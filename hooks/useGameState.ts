@@ -4,6 +4,7 @@ import {
   EMPTY_PROGRESS,
   clearProgress,
   isResetEvent,
+  isWrittenOverReset,
   limitName,
   limitReason,
   loadProgress,
@@ -63,7 +64,9 @@ export const useGameState = () => {
   // Without this, the next change here would write the progress that another tab reset back.
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
-      if (isResetEvent(event)) restart(EMPTY_PROGRESS);
+      if (!isResetEvent(event)) return;
+      if (isWrittenOverReset(event, recordRef.current, readRecord(getStorage))) clearProgress(getStorage);
+      restart(EMPTY_PROGRESS);
     };
     // A page in the back/forward cache gets no storage events, so it looks for itself when it returns.
     // Comparing records keeps progress that could not be saved, and the cart when nothing changed.

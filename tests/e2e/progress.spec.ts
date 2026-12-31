@@ -187,6 +187,46 @@ test.describe('two tabs', () => {
     expect([...errors, ...otherErrors]).toEqual([]);
   });
 
+  // A busy tab still sees the deleted record, and its own change lands in storage after the reset.
+  test('a change made before the tab hears of a reset does not bring the old record back', async ({ page, context }) => {
+    await open(page, '/');
+    await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+    const other = await context.newPage();
+    await open(other, '/');
+    const panel = await openPanel(other);
+    await expect(panel.getByTestId('profile-name')).toHaveText('Ayşe');
+    await other.evaluate(() => {
+      window.addEventListener('storage', () => document.body.setAttribute('data-storage-event', ''));
+    });
+
+    const resetButton = (await openPanel(page)).getByRole('button', { name: 'Reset progress' });
+    const lateRecord = panel.getByRole('radio', { name: 'QA' }).evaluate(
+      (radio, key) =>
+        new Promise<string | null>((resolve) => {
+          setTimeout(() => {
+            const end = Date.now() + 2000;
+            while (Date.now() < end);
+            (radio as HTMLInputElement).click();
+            resolve(window.localStorage.getItem(key));
+          }, 200);
+        }),
+      PROGRESS_KEY,
+    );
+    await page.waitForTimeout(500);
+    await resetButton.click();
+    // The late change really was built on the old record.
+    expect(JSON.parse((await lateRecord) ?? 'null')).toMatchObject({ name: 'Ayşe', character: 'qa' });
+
+    await expect(other.locator('body')).toHaveAttribute('data-storage-event', '');
+    await expect.poll(() => savedRecord(other)).toBeNull();
+    await expect.poll(() => savedRecord(page)).toBeNull();
+    await expect(panel.getByTestId('profile-name')).toHaveText('Guest');
+    await expect(panel.getByTestId('profile-role')).toHaveCount(0);
+
+    await panel.locator('label', { hasText: /^DEV$/ }).click();
+    expect(await record(other)).toMatchObject({ name: '', character: 'dev' });
+  });
+
   // A page restored from the back/forward cache never receives the storage events it slept through.
   test('a tab that slept through a reset and a new start does not bring the old record back', async ({ page, context }) => {
     await open(page, '/');

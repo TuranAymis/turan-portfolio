@@ -5,6 +5,7 @@ import {
   PROGRESS_VERSION,
   clearProgress,
   isResetEvent,
+  isWrittenOverReset,
   limitName,
   limitReason,
   limitReasonAtCaret,
@@ -174,6 +175,17 @@ describe('reset in another tab', () => {
     ['another key is deleted', 'site-language', null, false],
   ])('when %s', (_name, key, newValue, expected) => {
     expect(isResetEvent({ key, newValue })).toBe(expected);
+  });
+
+  it.each([
+    ['this tab wrote after the reset', 'old', 'late', 'late', true],
+    ['this tab wrote after the whole storage was cleared', null, 'late', 'late', true],
+    ['the record is gone', 'old', 'old', null, false],
+    ['nothing was ever saved', null, null, null, false],
+    ['the other tab has already started anew', 'old', 'old', 'new', false],
+    ['the other tab has already saved the same text anew', 'old', 'old', 'old', false],
+  ])('late write: %s', (_name, oldValue, lastRecord, currentRecord, expected) => {
+    expect(isWrittenOverReset({ oldValue }, lastRecord, currentRecord)).toBe(expected);
   });
 });
 

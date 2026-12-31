@@ -191,6 +191,19 @@ export function readRecord(getStorage: StorageGetter): string | null {
 export const isResetEvent = ({ key, newValue }: Pick<StorageEvent, 'key' | 'newValue'>) =>
   newValue === null && (key === PROGRESS_KEY || key === null);
 
+/**
+ * True when this tab wrote after another tab's reset without knowing of it, so the record in storage still carries
+ * the deleted progress. Reading storage before a write cannot prevent this: a busy tab still reads the deleted record.
+ * `lastRecord` is what this tab last saw or wrote, `currentRecord` is what storage holds when the reset event arrives.
+ */
+export const isWrittenOverReset = (
+  { oldValue }: Pick<StorageEvent, 'oldValue'>,
+  lastRecord: string | null,
+  currentRecord: string | null,
+) =>
+  // The deleted record itself cannot be a late write; the tab that reset has then saved the same text anew.
+  currentRecord !== null && currentRecord === lastRecord && currentRecord !== oldValue;
+
 export function loadProgress(getStorage: StorageGetter): Progress {
   try {
     const record: unknown = JSON.parse(readRecord(getStorage) ?? 'null');
