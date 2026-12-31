@@ -261,3 +261,18 @@ describe('static assets', () => {
     expect(existsSync('public/og-preview.png')).toBe(true);
   });
 });
+
+describe('Turkish work history', () => {
+  it('changes only the language of the job titles, companies, tags and project details', () => {
+    const labels = (content: typeof en) => content.experience.map((job) => ({
+      id: job.id,
+      values: [job.role, job.company, ...job.techStack, ...(job.projects ?? []).flatMap((project) =>
+        [project.testStrategy?.automationFramework ?? '', project.testStrategy?.testScope ?? ''])],
+    }));
+    const english = labels(en);
+    const turkish = labels(tr);
+    expect(turkish.map((job) => [job.id, job.values.length])).toEqual(english.map((job) => [job.id, job.values.length]));
+    const all = turkish.flatMap((job) => job.values).join('\n');
+    expect(all).not.toMatch(/Software QA Engineer|\bvia\b|Mobile Testing|Test Management|Mobile Banking|API Integration|Process Management|Documentation|Functional|\bManual\b|Regression|Backend/);
+  });
+});

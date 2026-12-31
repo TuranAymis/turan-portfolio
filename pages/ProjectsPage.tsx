@@ -120,7 +120,7 @@ const ProjectsPage: React.FC = () => {
                       onClick={(e) => {
                         if (proj.featured) markFeaturedOpened();
                         spawnFloatText(
-                          link.type === 'github' ? 'Cloning...' : 'Opening...',
+                          link.type === 'github' ? t.cloningText : t.openingText,
                           e.clientX,
                           e.clientY,
                           isLive ? 'text-emerald-300' : 'text-blue-300'

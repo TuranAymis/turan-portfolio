@@ -122,11 +122,11 @@ const ExperiencePage: React.FC = () => {
                           {proj.testStrategy && (
                             <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] font-mono border-t border-slate-700/50 pt-2">
                               <div className="flex flex-col">
-                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">Framework</span>
+                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">{t.testFrameworkLabel}</span>
                                 <span className="text-blue-300">{proj.testStrategy.automationFramework}</span>
                               </div>
                               <div className="flex flex-col border-l border-slate-700/50 pl-2">
-                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">Scope</span>
+                                <span className="text-slate-500 uppercase tracking-wider scale-75 origin-top-left">{t.testScopeLabel}</span>
                                 <span className="text-purple-300">{proj.testStrategy.testScope}</span>
                               </div>
                             </div>

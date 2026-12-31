@@ -14,7 +14,7 @@ const SkillsPage: React.FC = () => {
   if (!t) return null;
 
   const handleSkillClick = (e: React.MouseEvent, skillName: string) => {
-    spawnFloatText(`Running ${skillName}...`, e.clientX, e.clientY, 'text-emerald-300');
+    spawnFloatText(t.runningSkill.replace('{value}', skillName), e.clientX, e.clientY, 'text-emerald-300');
   };
   return (
     <div className="max-w-5xl mx-auto px-2 md:px-0">
@@ -28,7 +28,7 @@ const SkillsPage: React.FC = () => {
           <h2 className="text-xl font-bold">{t.skillsTitle}</h2>
         </div>
         <span className="text-xs font-mono bg-emerald-500/10 text-emerald-500 px-2 py-1 rounded border border-emerald-500/20 animate-pulse">
-          PASSING: {SKILLS.length}/{SKILLS.length}
+          {t.testsPassingLabel}: {SKILLS.length}/{SKILLS.length}
         </span>
       </div>
 
@@ -55,9 +55,9 @@ const SkillsPage: React.FC = () => {
             <div className="p-4 font-mono text-xs bg-[#0a0f18] h-32 flex flex-col justify-between relative">
               <div className="space-y-1 text-slate-400">
                 <div><span className="text-emerald-500">➜</span> exec <span className="text-yellow-400">{skill.name}</span>_suite</div>
-                <div><span className="text-blue-500">INFO:</span> Initializing environment...</div>
-                <div><span className="text-blue-500">INFO:</span> Loading mocks...</div>
-                <div><span className="text-emerald-500">SUCCESS:</span> Dependencies loaded.</div>
+                <div><span className="text-blue-500">INFO:</span> {t.consoleInit}</div>
+                <div><span className="text-blue-500">INFO:</span> {t.consoleMocks}</div>
+                <div><span className="text-emerald-500">SUCCESS:</span> {t.consoleDeps}</div>
                 <div className="text-emerald-400 mt-2 font-bold opacity-80 group-hover:opacity-100 transition-opacity">
                   ✓ {t.lastRun}
                 </div>
@@ -65,8 +65,8 @@ const SkillsPage: React.FC = () => {
 
               {/* Stamp */}
               {skill.isMastered && (
-                <div className="absolute right-2 bottom-2 rotate-[-15deg] opacity-20 group-hover:opacity-50 transition-opacity border-2 border-emerald-500 text-emerald-500 px-2 py-0.5 rounded font-black text-lg uppercase tracking-widest pointer-events-none">
-                  PASSED
+                <div className="absolute right-2 bottom-1 sm:bottom-2 rotate-[-6deg] sm:rotate-[-15deg] opacity-20 group-hover:opacity-50 transition-opacity border-2 border-emerald-500 text-emerald-500 px-2 py-0.5 rounded font-black text-xs sm:text-lg uppercase tracking-widest pointer-events-none">
+                  {t.passedStamp}
                 </div>
               )}
             </div>

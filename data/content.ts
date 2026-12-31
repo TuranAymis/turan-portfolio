@@ -74,6 +74,16 @@ export const CONTENT: Record<string, ContentData> = {
             skillsTitle: 'Test Specifications (Skills)',
             suiteStability: 'Suite Stability',
             lastRun: 'Last Run: PASS',
+            testsPassingLabel: 'PASSING',
+            consoleInit: 'Initializing environment...',
+            consoleMocks: 'Loading mocks...',
+            consoleDeps: 'Dependencies loaded.',
+            passedStamp: 'PASSED',
+            runningSkill: 'Running {value}...',
+            testFrameworkLabel: 'Framework',
+            testScopeLabel: 'Scope',
+            cloningText: 'Cloning...',
+            openingText: 'Opening...',
             deploymentLog: 'deployment_history.log',
             viewProject: 'View Project Details',
             hideDetails: 'Hide Details',
@@ -724,6 +734,16 @@ export const CONTENT: Record<string, ContentData> = {
             skillsTitle: 'Test Spesifikasyonları (Yetenekler)',
             suiteStability: 'Paket Kararlılığı',
             lastRun: 'Son Koşu: BAŞARILI',
+            testsPassingLabel: 'GEÇEN',
+            consoleInit: 'Ortam hazırlanıyor...',
+            consoleMocks: 'Sahte veriler yükleniyor...',
+            consoleDeps: 'Bağımlılıklar yüklendi.',
+            passedStamp: 'GEÇTİ',
+            runningSkill: '{value} çalışıyor...',
+            testFrameworkLabel: 'Araç',
+            testScopeLabel: 'Kapsam',
+            cloningText: 'Kod açılıyor...',
+            openingText: 'Açılıyor...',
             deploymentLog: 'dağıtım_geçmişi.log',
             viewProject: 'Proje Detaylarını Gör',
             hideDetails: 'Detayları Gizle',
@@ -1191,7 +1211,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Azure uzak deposu kullanılarak işbirliği kolaylaştırıldı.",
                         testStrategy: {
                             automationFramework: 'Selenium & Appium',
-                            testScope: 'E2E + Regression'
+                            testScope: 'E2E + Regresyon'
                         }
                     },
                     {
@@ -1199,8 +1219,8 @@ export const CONTENT: Record<string, ContentData> = {
                         desc: "Kritik sürümler için Regresyon, Entegrasyon ve E2E testleri gerçekleştirdi.",
                         impact: "Kaliteyi sağlamak için yazılım hatalarına dair detaylı dokümantasyon hazırladı.",
                         testStrategy: {
-                            automationFramework: 'Postman (API) / Manual',
-                            testScope: 'API Integration'
+                            automationFramework: 'Postman (API) / Manuel',
+                            testScope: 'API Entegrasyonu'
                         }
                     }
                 ]
@@ -1208,7 +1228,7 @@ export const CONTENT: Record<string, ContentData> = {
             {
                 id: 'dogus',
                 role: 'QA Takım Lideri',
-                company: 'Doğuş Teknoloji (via Quality Museum)',
+                company: 'Doğuş Teknoloji (Quality Museum aracılığıyla)',
                 period: 'May 2021 – Eyl 2021',
                 location: 'İstanbul, Türkiye',
                 description: [
@@ -1219,7 +1239,7 @@ export const CONTENT: Record<string, ContentData> = {
                     "Regresyon senaryolarının otomasyon ekibine devrini yönettim.",
                     "Ekip üyeleriyle birebir görüşmeler ve iş yükü planlaması yürüttüm."
                 ],
-                techStack: ['Mobile Testing', 'Azure', 'Test Management', 'Zubizu'],
+                techStack: ['Mobil Test', 'Azure', 'Test Yönetimi', 'Zubizu'],
                 projects: [
                     {
                         title: "Zubizu KG Liderliği",
@@ -1227,7 +1247,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Sorunsuz test süreçleri ve kaliteli teslimatlar sağladı.",
                         testStrategy: {
                             automationFramework: 'Azure DevOps',
-                            testScope: 'Process Management'
+                            testScope: 'Süreç Yönetimi'
                         }
                     },
                     {
@@ -1235,16 +1255,16 @@ export const CONTENT: Record<string, ContentData> = {
                         desc: "Test senaryoları için yeniden kullanılabilir şablonlar oluşturdu ve test dokümantasyonunu inceledi.",
                         impact: "İşleme alınabilir test öğeleri ile backlog iyileştirmesini destekledi.",
                         testStrategy: {
-                            automationFramework: 'Manual / Azure',
-                            testScope: 'Documentation'
+                            automationFramework: 'Manuel / Azure',
+                            testScope: 'Dokümantasyon'
                         }
                     }
                 ]
             },
             {
                 id: 'akbank',
-                role: 'Software QA Engineer',
-                company: 'Akbank via Netaş',
+                role: 'Yazılım KG Mühendisi',
+                company: 'Akbank (Netaş aracılığıyla)',
                 period: 'Eyl 2018 – Nis 2021',
                 location: 'İstanbul, Türkiye',
                 description: [
@@ -1255,15 +1275,15 @@ export const CONTENT: Record<string, ContentData> = {
                     "Regresyon testleri ve kullanıcı kabul testi (UAT) süreçlerine destek verdim.",
                     "Test verisi setlerini oluşturup yönettim; hata raporlama ve takip süreçlerini yürüttüm."
                 ],
-                techStack: ['Mobile Banking', 'TFS', 'SOAP UI', 'SQL'],
+                techStack: ['Mobil Bankacılık', 'TFS', 'SOAP UI', 'SQL'],
                 projects: [
                     {
                         title: "Mobil Bankacılık Doğrulama",
                         desc: "Mobil uygulamalar için manuel ve regresyon testleri gerçekleştirdi ve veri setlerini korudu.",
                         impact: "Akbank mobil uygulamalarında işlevsellik ve kullanılabilirliği sürdürdü.",
                         testStrategy: {
-                            automationFramework: 'Manual',
-                            testScope: 'Functional / UAT'
+                            automationFramework: 'Manuel',
+                            testScope: 'Fonksiyonel / UAT'
                         }
                     },
                     {
@@ -1272,7 +1292,7 @@ export const CONTENT: Record<string, ContentData> = {
                         impact: "Analiz belgelerine dayalı test senaryolarını TFS'e entegre etti.",
                         testStrategy: {
                             automationFramework: 'SOAP UI',
-                            testScope: 'Backend API'
+                            testScope: 'Arka Uç API'
                         }
                     }
                 ]
