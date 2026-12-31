@@ -79,12 +79,12 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
   useEffect(() => {
     if (bootedRef.current) return;
     bootedRef.current = true;
-    bootTimersRef.current = getInitialLogs('en').map((_, index) =>
-      window.setTimeout(() => addLog((lang) => getInitialLogs(lang)[index] ?? '', 'INFO'), index * 600),
+    bootTimersRef.current = getInitialLogs('en').map((english, index) =>
+      window.setTimeout(() => addLog((lang) => getInitialLogs(lang)[index] ?? english, 'INFO'), index * 600),
     );
   }, [addLog]);
 
-  // Same array until something changes: the terminal scrolls down whenever it gets a new one.
+  // Same array until a line or the language changes.
   const shownLogs = useMemo<LogEntry[]>(
     () => logs.map((log) => ({ ...log, message: typeof log.message === 'function' ? log.message(language) : log.message })),
     [logs, language],
