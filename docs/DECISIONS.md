@@ -4,6 +4,7 @@ Yalnız repoda yazılı ya da kodda/git geçmişinde görünen kararlar. Yeni te
 
 | Tarih | Karar | Neden | Alternatif | Kaynak |
 | --- | --- | --- | --- | --- |
+| 31.12.2026 | `ErrorBoundary` kayıtlı dili kendisi okur; yükleme ve hata ekranı kendi `lang` özniteliğini taşır | İkisi de sayfa (`<html lang>`) kurulmadan görünebiliyor; CSS büyük harf Türkçe "i" harfini "I" yapıyordu | Sınırı `LocaleProvider` içine almak (sağlayıcıdaki hatayı yakalayamaz) | `components/ErrorBoundary.tsx`, `components/ui/LoadingScreen.tsx` |
 | – | React 19 + TypeScript + Vite 6, react-helmet-async (SEO), lucide-react | Etkileşimli tek sayfa uygulaması, sayfa başına SEO | – | `package.json`, `AGENTS.md` |
 | 07.12.2025 | `.npmrc` ile `legacy-peer-deps=true` | Netlify kurulumunda peer bağımlılık çakışması | – | `.npmrc`, commit `bedc65f` |
 | 13.07.2026 | Tailwind CDN yerine Tailwind 3 + PostCSS build | Derleme zamanı CSS, CDN import map'inin kaldırılması | Tailwind CDN | commit `7ec91e3`, `tailwind.config.js`, `postcss.config.js` |

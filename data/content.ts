@@ -772,7 +772,7 @@ export const CONTENT: Record<string, ContentData> = {
             skillsSeoTitle: 'KG Yetenekleri ve Teknolojiler | Playwright, Selenium, Appium',
             skillsSeoDesc: "Turan Aymis'in teknik yetenekleri: test otomasyonu (Playwright, Selenium, Appium), programlama (TypeScript, Python, Java) ve API testi.",
             experienceSeoTitle: 'İş Deneyimi | Monster Notebook, Doğuş Teknoloji, Akbank',
-            experienceSeoDesc: "Turan Aymis'in iş geçmişi: Monster Notebook'ta Kıdemli Yazılım KG Mühendisi, Doğuş Teknoloji'de KG Takım Lideri ve Akbank'ta Yazılım KG Mühendisi.",
+            experienceSeoDesc: "Turan Aymis'in iş geçmişi: Monster Notebook'ta Kıdemli Yazılım KG Mühendisi, Doğuş Teknoloji'de QA Takım Lideri ve Akbank'ta Yazılım KG Mühendisi.",
             contactSeoTitle: 'Turan Aymis ile İletişim | Kıdemli KG Mühendisi',
             contactSeoDesc: 'KG mühendisliği pozisyonları için Turan Aymis ile iletişime geçin. Güvenli iletim kanalı açık.',
             errorScreen: {
