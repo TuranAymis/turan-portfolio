@@ -18,7 +18,8 @@ Ziyaretçi küçük bir deneme mağazasında hataları bulur, gerçek testleri �
 - Ana sayfada "Görevi Başlat" düğmesinin yerine "CV İndir" gelir. Ayrıca `/qa-lab`'a giden küçük bir kart: "Yayın kararını sen ver, 3 dakika".
 - Sayfalarda gezinen hata ikonları her yerden kalkar. Terminal, Ctrl+K paleti ve IDE görünümü kalır.
 - Sağ panel bütün sayfalarda kalır ve ziyaretçinin profili olur: ad (boşsa "Misafir"), karakter, alt rol, görev listesi, bulgular/karar/rapor özeti, iletişim, sıfırla. CV düğmesi panelde yoktur.
-- Her sayfada görünür tek CV düğmesi vardır. Sol menü `md` (768 px) ve üstünde hep görünür; CV düğmesi orada kalır. Ana sayfadaki ve Hakkında sayfasındaki CV düğmesi `md:hidden` (`display: none`) olduğundan yalnız menünün kapalı olduğu telefonda görünür.
+- CV düğmesi, masaüstü (`md`, 768 px ve üstü): sol menü hep görünür ve her sayfadaki tek görünür CV düğmesi oradadır. Ana sayfadaki ve Hakkında sayfasındaki düğme `md:hidden` (`display: none`) olduğundan görünmez.
+- CV düğmesi, telefon (768 px altı): menü kapalıyken yalnız ana sayfada ve Hakkında sayfasında görünür, öteki sayfalarda CV düğmesi görünmez. Menü açılınca içindeki CV düğmesine her sayfadan ulaşılır.
 - Hesap yoktur. Veri yalnız `localStorage`'dadır, yenilemede kaybolmaz; panel bunu ziyaretçiye söyler.
 - Telefonda panel üst düğmeden açılır; kupa yerine profil ikonu.
 - Karakter seçmeden devam edilebilir, hiçbir şey kilitli değildir. CV ve iletişim oyundan bağımsız açıktır.
