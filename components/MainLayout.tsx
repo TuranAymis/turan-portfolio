@@ -345,7 +345,7 @@ const MainLayout: React.FC = () => {
                 </div>
 
                 {/* Viewport */}
-                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-60 md:pb-80 scroll-pb-64 md:scroll-pb-80' : 'pb-20 md:pb-24 scroll-pb-10'}`} id="main-scroll">
+                <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth relative transition-all duration-300 ${isTerminalOpen ? 'pb-[var(--terminal-height)] md:pb-[calc(var(--terminal-height)+2rem)] scroll-pb-[calc(var(--terminal-height)+1rem)] md:scroll-pb-[calc(var(--terminal-height)+2rem)]' : 'pb-20 md:pb-24 scroll-pb-10'}`} id="main-scroll">
                     <div className="animate-in fade-in duration-500 slide-in-from-bottom-2">
                         <Outlet />
                     </div>
