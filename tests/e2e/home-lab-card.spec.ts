@@ -81,9 +81,14 @@ test.describe('QA Lab card on a phone', () => {
       const role = page.locator('#main-scroll').getByText(ROLE.en, { exact: true });
       expect(await bottomOf(page, name)).toBeLessThanOrEqual(viewport.height);
       expect(await bottomOf(page, role)).toBeLessThanOrEqual(viewport.height);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
+      const nameBottom = await bottomOf(page, name);
+      const roleBottom = await bottomOf(page, role);
+      const box = await card(page).boundingBox();
+      if (!box) throw new Error('card is not on screen');
+      expect(box.y, 'card below the name').toBeGreaterThanOrEqual(nameBottom);
+      expect(box.y, 'card below the title').toBeGreaterThanOrEqual(roleBottom);
+      // The scroll container hides horizontal overflow, so the document itself never grows.
+      const overflow = await page.locator('#main-scroll').evaluate((el) => el.scrollWidth - el.clientWidth);
       expect(overflow, 'horizontal overflow').toBeLessThanOrEqual(0);
 
       await card(page).click();
