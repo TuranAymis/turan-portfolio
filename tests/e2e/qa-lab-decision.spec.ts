@@ -111,6 +111,36 @@ test('QA: a version that was rolled back is published again in one step', async 
   expect(await saved(page)).toMatchObject({ decision: 'hotfix' });
 });
 
+test('Developer: the bug to fix first is picked, and the version goes live', async ({ page }) => {
+  await openWith(page, { character: 'dev' }, ['stock', 'expiry']);
+  await expect(question(page)).toHaveText('Which bug would you fix first?');
+  const pick = main(page).getByRole('combobox', { name: 'The bug to fix first (optional)' });
+  await pick.selectOption('coupon expiry');
+  await button(page, 'Publish').click();
+  await expect(outcome(page)).toContainText('The version is live.');
+  await expect(outcome(page)).toContainText('2 bugs went live without being found.');
+  expect(await saved(page)).toMatchObject({ fixFirst: 'expiry', decision: 'publish' });
+
+  await page.reload();
+  await expect(pick).toHaveValue('expiry');
+  await expect(button(page, 'Publish')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Analyst: the rule that stops the release is picked, and the version does not go live', async ({ page }) => {
+  await openWith(page, { character: 'analyst' }, ['minimum', 'discount']);
+  await expect(question(page)).toHaveText('Which broken rule stops the release?');
+  const pick = main(page).getByRole('combobox', { name: 'The rule that stops the release (optional)' });
+  await pick.selectOption('discount calculation');
+  await button(page, 'Stop').click();
+  await expect(outcome(page)).toContainText('The version does not go live.');
+  await expect(outcome(page)).toContainText('2 bugs in this version are still not found.');
+  expect(await saved(page)).toMatchObject({ releaseBlocker: 'discount', decision: 'stop' });
+
+  await page.reload();
+  await expect(pick).toHaveValue('discount');
+  await expect(button(page, 'Stop')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('PM: stops with an empty reason, and the must-fix pick finishes the role task', async ({ page }) => {
   await openWith(page, { character: 'pm' }, ['stock', 'expiry']);
   await expect(question(page)).toHaveText('Do you keep the date, or wait for the fix?');
