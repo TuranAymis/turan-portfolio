@@ -99,12 +99,18 @@ describe('when a task is done', () => {
   it('finishes the Lead and HR lists', () => {
     expect(
       getTaskList(
-        progress({ character: 'lead', leadDecision: 'keep_live', steps: ['ready_findings_reviewed', 'report_seen'] }),
+        progress({ character: 'lead', leadDecision: 'keep_live', steps: ['ready_findings_reviewed', 'lead_report_seen'] }),
       ).doneCount,
     ).toBe(4);
     expect(
       getTaskList(progress({ character: 'hr', steps: ['featured_project_opened', 'sample_report_seen'] })).doneCount,
     ).toBe(3);
+  });
+
+  it('keeps the report task of each character apart', () => {
+    expect(isDone('see_report', { character: 'lead', steps: ['report_seen', 'sample_report_seen'] })).toBe(false);
+    expect(isDone('see_report', { character: 'lead', steps: ['lead_report_seen'] })).toBe(true);
+    expect(isDone('see_sample_report', { character: 'hr', steps: ['report_seen', 'lead_report_seen'] })).toBe(false);
   });
 
   it('keeps the Lead decision and the visitor decision apart', () => {
@@ -121,7 +127,7 @@ describe('what the panel summary calls missing', () => {
     const lead = progress({
       character: 'lead',
       leadDecision: 'keep_live',
-      steps: ['ready_findings_reviewed', 'report_seen'],
+      steps: ['ready_findings_reviewed', 'lead_report_seen'],
     });
     expect([getTaskList(hr).doneCount, getMissingReportParts(hr)]).toEqual([3, []]);
     expect([getTaskList(lead).doneCount, getMissingReportParts(lead)]).toEqual([4, []]);

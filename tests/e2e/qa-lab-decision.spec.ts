@@ -174,6 +174,23 @@ test('Lead: rollback, and the ready findings stay out of the own work', async ({
   await expect(releaseReport(page)).toContainText('Decision: Stop');
 });
 
+test('a report opened as QA leaves the report task of the Lead open', async ({ page }) => {
+  await openWith(page, { character: 'qa' });
+  await button(page, 'See the report').click();
+  await expect(releaseReport(page)).toBeVisible();
+
+  // On a narrow screen the panel is closed until asked for.
+  const panel = page.locator('aside:visible').filter({ has: page.getByTestId('profile-name') });
+  if ((await panel.count()) === 0) await page.getByRole('button', { name: 'Open profile' }).click();
+  await panel.getByRole('radio', { name: 'Lead', exact: true }).check({ force: true });
+  await expect(panel.locator('[data-task="see_report"]')).toBeVisible();
+  await expect(panel.locator('[data-task="see_report"]')).not.toContainText('Done:');
+
+  await page.reload();
+  await button(page, 'See the report').click();
+  await expectTasksDone(page, ['see_report']);
+});
+
 test('HR: a sample report instead of a question', async ({ page }) => {
   await openWith(page, { character: 'hr', name: 'Ayşe' });
   await expect(question(page)).toHaveCount(0);

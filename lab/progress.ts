@@ -26,6 +26,7 @@ export const STEPS = [
   'root_cause_shown',
   'ready_findings_reviewed',
   'report_seen',
+  'lead_report_seen',
   'featured_project_opened',
   'sample_report_seen',
 ] as const;
