@@ -1,6 +1,6 @@
 ## Canlı Proje Özeti
 
-**Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
+**Durum (31 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Aşağıda "önizlemede" yazan düzeltmeler canlıya #74'ün yayın PR'ıyla, site sahibinin yazılı onayından sonra çıkar. Önizleme: https://qa-lab.turan-portfolio.pages.dev/
 
 **Son Tamamlananlar:**
 - Türkçe seçiliyken Yetenekler, İş geçmişi ve Projeler sayfalarındaki kart metinleri de Türkçe (önizlemede, 31 Aralık 2026).
