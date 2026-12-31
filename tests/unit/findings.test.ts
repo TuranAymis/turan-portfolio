@@ -4,6 +4,7 @@ import type { RuleId } from '../../lab/catalog';
 import { judgeSavedCart, nextHint, reportBug } from '../../lab/findings';
 import type { Finding, SavedCart } from '../../lab/progress';
 import { describeCart } from '../../utils/cartEvidence';
+import { describeReport } from '../../utils/reportMessage';
 
 const cart = (productIds: string[], couponCode: string | null = null): SavedCart => ({ productIds, couponCode });
 const found = (...rules: RuleId[]): Finding[] => rules.map((rule) => ({ rule, severity: null }));
@@ -46,6 +47,37 @@ describe('reporting a bug', () => {
     const findings = found('stock');
     expect(reportBug(findings, cart(['mouse']), 'stock')).toEqual({ status: 'already_reported', findings });
     expect(reportBug(findings, cart(['keyboard']), 'stock')).toEqual({ status: 'already_reported', findings });
+  });
+});
+
+describe('the message of a wrong report on a mixed cart', () => {
+  const languages = [CONTENT.en.translations, CONTENT.tr.translations];
+  const message = (saved: SavedCart, rule: RuleId) =>
+    languages.map((t) => describeReport(reportBug([], saved, rule).status, saved, rule, t));
+
+  it.each([
+    [cart(['headphones', 'mouse'], 'YENIYIL10')],
+    [cart(['mouse', 'headphones'], 'YENIYIL10')],
+    [cart(['headphones', 'mouse'], 'ESKI20')],
+  ])('names the sold-out product when it hides the minimum rule: %j', (saved) => {
+    expect(describeCart(saved, CONTENT.en.translations).expected).toContain('coupon rejected');
+    expect(message(saved, 'minimum')).toEqual([
+      'The sold-out product lifts the subtotal above the minimum. Remove it and try again',
+      'Tükenen ürün ara toplamı alt sınırın üstüne çıkarıyor. Onu çıkarıp yeniden dene',
+    ]);
+    expect(reportBug([], saved, 'minimum')).toEqual({ status: 'not_in_cart', findings: [] });
+    const without = { ...saved, productIds: saved.productIds.filter((id) => id !== 'mouse') };
+    expect(reportBug([], without, 'minimum').status).toBe('added');
+  });
+
+  it.each([
+    [cart(['keyboard', 'mouse'], 'YENIYIL10'), 'minimum'],
+    [cart(['headphones', 'mouse'], 'YENIYIL10'), 'expiry'],
+    [cart(['headphones', 'mouse']), 'minimum'],
+    [cart(['mouse'], 'YENIYIL10'), 'expiry'],
+    [cart(['headphones']), 'stock'],
+  ] as const)('stays the plain one when removing it would not help: %j %s', (saved, rule) => {
+    expect(message(saved, rule)).toEqual(['Try another cart', 'Başka bir sepet dene']);
   });
 });
 

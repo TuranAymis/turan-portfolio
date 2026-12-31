@@ -17,6 +17,7 @@ import { getQuestionRole } from '../lab/release';
 import { store } from '../lab/store';
 import { runStoreTests, summarizeRun } from '../lab/testRunner';
 import { describeCart } from '../utils/cartEvidence';
+import { describeReport } from '../utils/reportMessage';
 import { formatTestRun } from '../utils/testRunReport';
 
 const LINE_COLORS = { SUCCESS: 'text-emerald-400', ERROR: 'text-red-400' } as Record<string, string>;
@@ -65,12 +66,6 @@ const QaLab: React.FC = () => {
     const result = reportBug(findings, cart, rule);
     if (result.status === 'added') updateProgress({ findings: result.findings });
     setReportStatus(result.status);
-  };
-
-  const reportMessage = () => {
-    if (reportStatus === null || rule === null) return null;
-    if (reportStatus === 'not_in_cart') return t.labReportNotInCart;
-    return `${reportStatus === 'added' ? t.labReportAdded : t.labReportAlready}: ${t.testRules[rule]}`;
   };
 
   return (
@@ -236,7 +231,7 @@ const QaLab: React.FC = () => {
             </div>
           </form>
           <p role="status" data-testid="lab-report-status" className="min-h-5 text-sm font-semibold text-blue-300">
-            {reportMessage()}
+            {reportStatus !== null && rule !== null && describeReport(reportStatus, cart, rule, t)}
           </p>
           <p role="status" data-testid="lab-hint" className="text-sm text-amber-200">
             {areAllFound ? t.labAllFound : hint && !isFound(hint) && t.labHints[hint]}

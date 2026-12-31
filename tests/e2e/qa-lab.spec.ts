@@ -108,6 +108,25 @@ test('a wrong report and a repeated report do not change the findings', async ({
   await expect(findings(page)).toHaveCount(1);
 });
 
+test('a mixed cart says why a rule is not counted while the sold-out product is in it', async ({ page }) => {
+  await open(page, '/qa-lab');
+  await add(page, 'Headphones');
+  await add(page, 'Mouse');
+  await button(page, /YENIYIL10/).click();
+  await report(page, 'stock check');
+  await expect(findings(page)).toHaveCount(1);
+
+  await report(page, 'minimum cart total');
+  await expect(status(page)).toHaveText(
+    'The sold-out product lifts the subtotal above the minimum. Remove it and try again',
+  );
+  await expect(findings(page)).toHaveCount(1);
+
+  await remove(page, 'Mouse');
+  await button(page, 'Report', true).click();
+  await expect(findings(page)).toHaveCount(2);
+});
+
 test('one cart can hold three bugs, each reported on its own', async ({ page }) => {
   await open(page, '/qa-lab');
   await add(page, 'Headphones');
