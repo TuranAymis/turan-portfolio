@@ -289,3 +289,14 @@ for (const size of [{ width: 844, height: 390 }, { width: 740, height: 360 }]) {
     expect(await room()).toBeGreaterThanOrEqual(100);
   });
 }
+
+// Too short for the page to keep its room; the terminal itself must still be usable.
+for (const size of [{ width: 320, height: 256 }, { width: 1024, height: 256 }]) {
+  test(`the prompt stays on screen at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, '/');
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+    await type(page, 'foo');
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+  });
+}

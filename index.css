@@ -28,10 +28,10 @@ body {
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
 }
 
-/* Height of the open terminal. On a short screen (a phone held sideways) it shrinks so the page keeps some room. */
+/* Height of the open terminal. On a short screen (a phone held sideways) it shrinks so the page keeps some room, but never so far that its prompt leaves the screen. */
 :root {
   --viewport-height: 100vh;
-  --terminal-height: min(15rem, calc(var(--viewport-height) - 10rem));
+  --terminal-height: max(7rem, min(15rem, calc(var(--viewport-height) - 10rem)));
 }
 @supports (height: 100dvh) {
   :root {
@@ -40,6 +40,6 @@ body {
 }
 @media (min-width: 768px) {
   :root {
-    --terminal-height: min(18rem, calc(var(--viewport-height) - 11rem));
+    --terminal-height: max(7rem, min(18rem, calc(var(--viewport-height) - 11rem)));
   }
 }
