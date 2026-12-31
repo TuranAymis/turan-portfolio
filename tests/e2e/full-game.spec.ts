@@ -391,6 +391,18 @@ test.describe('focus', () => {
     await expect(button(page, 'Store rules')).toBeFocused();
   });
 
+  test('the feedback form is announced as a dialog', async ({ page, isMobile }) => {
+    await open(page, '/');
+    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).press('Enter');
+    await page.getByRole('button', { name: en.reportIssue }).filter({ visible: true }).press('Enter');
+    const dialog = page.getByRole('dialog', { name: en.feedback.title });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
   test('Ctrl+K leaves an open feedback form and its text alone', async ({ page, isMobile }) => {
     await open(page, '/qa-lab');
     if (isMobile) await page.getByRole('button', { name: 'Open menu' }).press('Enter');
