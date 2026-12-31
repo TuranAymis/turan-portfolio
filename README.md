@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Ctrl+K paleti `goto` aramasında yedi sayfayı listeliyor; Hakkında, Deneyim ve İletişim de paletten açılıyor (önizlemede, 31 Aralık 2026).
 - Yatay telefonda açık terminal küçülüyor, sayfaya en az 100 piksel kalıyor (31 Aralık 2026).
 - QA Lab karar ekranında Geliştirici ve Analist seçimleri arayüz testinde denetleniyor (31 Aralık 2026).
 - QA Lab karar ekranının Türkçe soruları testte role göre denetleniyor (31 Aralık 2026).

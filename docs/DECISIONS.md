@@ -4,6 +4,7 @@ Yalnız repoda yazılı ya da kodda/git geçmişinde görünen kararlar. Yeni te
 
 | Tarih | Karar | Neden | Alternatif | Kaynak |
 | --- | --- | --- | --- | --- |
+| 31.12.2026 | Senin yerine karar: paletteki sayfa satırları terminaldeki yedi sayfanın tamamıdır ve sağda `goto <sayfa>` yazar | `goto` araması sonuç versin, About, Experience ve Contact da bulunsun; liste `PAGE_IDS` ile tek yerden gelir | `goto` yazınca yalnız aramada eşleştirip komutu göstermemek | `components/CommandPalette.tsx` |
 | 31.12.2026 | Lider'in raporu kendi adımını (`lead_report_seen`) yazar; eski `report_seen` kaydı Lider görevini bitirmiş sayılmaz | Eski kayıt raporu hangi karakterin açtığını tutmuyor; taşımak hatayı korurdu. Bedeli: raporu önceden açmış Lider bir kez daha açar | Karakter değişince `report_seen` silmek; eski kaydı taşımak | `lab/progress.ts`, `lab/tasks.ts`, `components/ReleaseReport.tsx` |
 | 31.12.2026 | Profil fotoğrafı `public/profile.jpg` olarak depoda tutulur | GitHub yoğunlukta isteği reddedince fotoğraf görünmüyordu | github.com adresini yedek görselle kullanmak (dış istek sürer) | `components/ui/MissionBriefing.tsx`, `pages/AboutPage.tsx` |
 | 31.12.2026 | `ErrorBoundary` kayıtlı dili kendisi okur; yükleme ve hata ekranı kendi `lang` özniteliğini taşır | İkisi de sayfa (`<html lang>`) kurulmadan görünebiliyor; CSS büyük harf Türkçe "i" harfini "I" yapıyordu | Sınırı `LocaleProvider` içine almak (sağlayıcıdaki hatayı yakalayamaz) | `components/ErrorBoundary.tsx`, `components/ui/LoadingScreen.tsx` |

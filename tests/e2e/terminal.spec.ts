@@ -338,3 +338,33 @@ for (const language of ['en', 'tr']) {
     for (const line of [0, 1, 2]) await expect(lines.nth(line)).toBeInViewport({ ratio: 1 });
   });
 }
+
+test('the palette lists every page for a goto search', async ({ page }) => {
+  await open(page, '/');
+  await page.keyboard.press('Control+k');
+  const palette = page.getByRole('dialog', { name: en.cmdPaletteTitle });
+  await palette.getByRole('textbox').fill('goto');
+  const pages = ['home', 'about', 'skills', 'exp', 'projects', 'qa-lab', 'contact'] as const;
+  await expect(palette.getByRole('button')).toHaveText(pages.map((id) => `${en.cmdPalettePages[id]}goto ${id}`));
+});
+
+for (const [language, search, id, path] of [
+  ['en', 'about', 'about', /\/about$/],
+  ['en', 'experience', 'exp', /\/experience$/],
+  ['en', 'contact', 'contact', /\/contact$/],
+  ['tr', 'hakkımda', 'about', /\/about$/],
+  ['tr', 'deneyim', 'exp', /\/experience$/],
+  ['tr', 'İletişim', 'contact', /\/contact$/],
+] as const) {
+  test(`the palette finds "${search}" and opens that page`, async ({ page }) => {
+    await open(page, '/skills');
+    await page.locator('select:visible').first().selectOption(language);
+    const t = language === 'en' ? en : tr;
+    await page.keyboard.press('Control+k');
+    const palette = page.getByRole('dialog', { name: t.cmdPaletteTitle });
+    await palette.getByRole('textbox').fill(search);
+    await palette.getByRole('button', { name: t.cmdPalettePages[id] }).click();
+    await expect(page).toHaveURL(path);
+    await expect(palette).toHaveCount(0);
+  });
+}

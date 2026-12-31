@@ -3,11 +3,14 @@ import { ViewState } from '../types';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { COMMAND_IDS, normalizeText } from '../utils/terminalCommands';
-import type { CommandId } from '../utils/terminalCommands';
-import { Search, Play, Terminal as TermIcon, Code, FlaskConical, FolderGit2 } from 'lucide-react';
+import { COMMAND_IDS, PAGES, PAGE_IDS, normalizeText } from '../utils/terminalCommands';
+import type { CommandId, PageId } from '../utils/terminalCommands';
+import { Search, Play, Terminal as TermIcon, Code, FlaskConical, FolderGit2, FileText, FileCode, Bug } from 'lucide-react';
 
 const COMMAND_ICONS: Partial<Record<CommandId, typeof Play>> = { 'run-tests': Play, inspect: Code };
+const PAGE_ICONS: Record<PageId, typeof Play> = {
+  home: TermIcon, about: FileText, skills: Code, exp: FileCode, projects: FolderGit2, 'qa-lab': FlaskConical, contact: Bug,
+};
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -34,10 +37,12 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onComm
       action: () => onCommand(id),
       icon: COMMAND_ICONS[id] ?? TermIcon,
     })),
-    { label: t.cmdPalettePages.home, command: null, action: openPage(ViewState.HOME), icon: TermIcon },
-    { label: t.cmdPalettePages.skills, command: null, action: openPage(ViewState.SKILLS), icon: Code },
-    { label: t.cmdPalettePages.projects, command: null, action: openPage(ViewState.PROJECTS), icon: FolderGit2 },
-    { label: t.cmdPalettePages['qa-lab'], command: null, action: openPage(ViewState.QA_LAB), icon: FlaskConical },
+    ...PAGE_IDS.map((id) => ({
+      label: t.cmdPalettePages[id],
+      command: `goto ${id}`,
+      action: openPage(PAGES[id]),
+      icon: PAGE_ICONS[id],
+    })),
   ];
 
   const filteredCommands = commands.filter(({ label, command }) =>
