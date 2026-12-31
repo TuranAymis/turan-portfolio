@@ -120,6 +120,57 @@ test('the feedback window opens a Turkish e-mail draft', async ({ page, isMobile
   await expect(page.getByText('E-posta Taslağı Hazır')).toBeVisible();
 });
 
+test.describe('a message too long for an e-mail link', () => {
+  /** Every link the page hands to an e-mail app from now on. */
+  const trackMailLinks = async (page: Page) => {
+    const links: string[] = [];
+    const client = await page.context().newCDPSession(page);
+    await client.send('Page.enable');
+    client.on('Page.frameRequestedNavigation', ({ url }) => links.push(url));
+    return links;
+  };
+
+  for (const [language, texts] of [
+    ['en', { warning: /too long for an e-mail draft/, contactToast: 'Uplink Successful', report: 'Report Issue', feedbackToast: 'Mail Draft Ready' }],
+    ['tr', { warning: /e-posta taslağı için çok uzun/, contactToast: 'Bağlantı kuruldu', report: 'Sorun Bildir', feedbackToast: 'E-posta Taslağı Hazır' }],
+  ] as const) {
+    for (const form of ['contact form', 'feedback window'] as const) {
+      test(`is kept and explained, and goes out once shortened (${form}, ${language})`, async ({ page, isMobile }) => {
+        const isContact = form === 'contact form';
+        await open(page, isContact ? '/contact' : '/');
+        await chooseLanguage(page, language);
+        if (!isContact) {
+          if (isMobile) await page.locator('button:has(svg.lucide-menu)').click();
+          await page.getByRole('button', { name: texts.report }).locator('visible=true').click();
+        }
+        const area = isContact ? page.locator('#main-scroll') : page.getByRole('dialog').filter({ has: page.locator('textarea') });
+        const toast = page.getByText(isContact ? texts.contactToast : texts.feedbackToast, { exact: true });
+        const message = area.locator('textarea');
+        const submit = area.locator('button[type="submit"]');
+        const links = await trackMailLinks(page);
+        const long = 'ş'.repeat(400);
+
+        await area.locator('input[type="text"]').fill('Şule Işık');
+        await area.locator('input[type="email"]').fill('test@example.com');
+        await message.fill(long);
+        await submit.click();
+        await expect(area.getByRole('alert')).toHaveText(texts.warning);
+        await expect(area.getByRole('alert')).toBeInViewport({ ratio: 1 });
+        await expect(message).toHaveValue(long);
+        await expect(toast).toHaveCount(0);
+        expect(links).toEqual([]);
+
+        await message.fill('Merhaba');
+        await expect(area.getByRole('alert')).toHaveCount(0);
+        await submit.click();
+        await expect(toast).toBeVisible();
+        await expect.poll(() => links.length).toBe(1);
+        expect(links[0]).toMatch(/^mailto:.*Merhaba$/);
+      });
+    }
+  }
+});
+
 // Card texts on the skills, work history and projects pages.
 for (const [language, texts] of [
   ['en', {

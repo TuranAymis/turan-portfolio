@@ -4,7 +4,7 @@ import { useTerminalContext } from '../context/TerminalContext';
 import { useAppContext } from '../context/AppContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { Wifi, Lock, User, Radio, FileCode, Send, Github, Linkedin, Mail, Phone, BookOpen } from 'lucide-react';
-import { handleContactSubmit as submitContact } from '../utils/contactHandler';
+import { handleContactSubmit as submitContact, mailTooLongText } from '../utils/contactHandler';
 import SEO from '../components/SEO';
 
 const ContactPage: React.FC = () => {
@@ -14,6 +14,7 @@ const ContactPage: React.FC = () => {
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
+  const [isTooLong, setIsTooLong] = useState(false);
 
   if (!t) return null;
 
@@ -29,7 +30,9 @@ const ContactPage: React.FC = () => {
         setContactName('');
         setContactEmail('');
         setContactMessage('');
+        setIsTooLong(false);
       },
+      onTooLong: () => setIsTooLong(true),
     });
   };
 
@@ -73,7 +76,7 @@ const ContactPage: React.FC = () => {
             </div>
           </div>
 
-          <form className="space-y-6" onSubmit={handleSubmit}>
+          <form className="space-y-6" onSubmit={handleSubmit} onChange={() => setIsTooLong(false)}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="space-y-2 group">
                 <label className="text-[10px] text-blue-400 font-mono uppercase tracking-widest flex items-center gap-2">
@@ -115,6 +118,10 @@ const ContactPage: React.FC = () => {
                 required
               ></textarea>
             </div>
+
+            {isTooLong && (
+              <p role="alert" className="border border-amber-500/50 bg-amber-500/10 rounded p-3 text-sm text-amber-300">{mailTooLongText(t)}</p>
+            )}
 
             <button
               type="submit"

@@ -79,6 +79,7 @@ export interface TranslationDictionary {
     email: string;
     type: string;
     message: string;
+    tooLong: string; // {email} = address to write to
   };
   syncedLabel: string;
   expandingJobLog: string; // {value} = job id

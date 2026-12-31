@@ -5,8 +5,8 @@ import type { Progress } from '../../lab/progress';
 import { READY_FINDINGS } from '../../lab/release';
 import { store } from '../../lab/store';
 import { runStoreTests } from '../../lab/testRunner';
+import { MAX_MAIL_LINK_LENGTH } from '../../utils/contactHandler';
 import {
-  MAX_MAIL_LINK_LENGTH,
   buildReport,
   buildReportMail,
   buildSampleReport,
