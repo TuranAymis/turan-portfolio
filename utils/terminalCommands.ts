@@ -25,7 +25,7 @@ export const COMMAND_IDS = [
 ] as const;
 export type CommandId = (typeof COMMAND_IDS)[number];
 
-const PAGES = {
+export const PAGES = {
   home: ViewState.HOME,
   about: ViewState.ABOUT,
   skills: ViewState.SKILLS,
@@ -34,7 +34,8 @@ const PAGES = {
   'qa-lab': ViewState.QA_LAB,
   contact: ViewState.CONTACT,
 } as const;
-export const PAGE_IDS = Object.keys(PAGES) as (keyof typeof PAGES)[];
+export type PageId = keyof typeof PAGES;
+export const PAGE_IDS = Object.keys(PAGES) as PageId[];
 
 function helpName(id: CommandId, t: TranslationDictionary): string {
   if (id === 'run-tests') return 'run-tests (test)';

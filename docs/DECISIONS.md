@@ -63,3 +63,4 @@ Yalnız repoda yazılı ya da kodda/git geçmişinde görünen kararlar. Yeni te
 | – | Yeni npm paketi için önce onay | Proje kuralı (ortak kuraldan daha sıkı) | – | `AGENTS.md` |
 
 TODO (Turan): "–" tarihli kararların tarihi repoda yazılı değil.
+| 31.12.2026 | Senin yerine karar: paletteki sayfa satırları terminaldeki yedi sayfanın tamamıdır ve sağda `goto <sayfa>` yazar | `goto` araması sonuç versin, About, Experience ve Contact da bulunsun; liste `PAGE_IDS` ile tek yerden gelir | `goto` yazınca yalnız aramada eşleştirip komutu göstermemek |

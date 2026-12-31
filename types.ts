@@ -5,7 +5,7 @@ import type { NotLiveReason, PickRole, QuestionRole } from './lab/release';
 import type { CharacterId, SubRoleId } from './lab/roles';
 import type { TaskId } from './lab/tasks';
 import type { CheckId } from './lab/testRunner';
-import type { CommandId } from './utils/terminalCommands';
+import type { CommandId, PageId } from './utils/terminalCommands';
 
 /** `{count}` in `other` is replaced with the number. */
 export type CountText = Record<'one' | 'other', string>;
@@ -198,7 +198,7 @@ export interface TranslationDictionary {
   cmdPaletteTitle: string;
   cmdPalettePlaceholder: string;
   cmdPaletteHelp: string;
-  cmdPalettePages: Record<'home' | 'skills' | 'projects' | 'qa-lab', string>;
+  cmdPalettePages: Record<PageId, string>;
   // Profile Panel
   profileTitle: string;
   profileOpen: string;
