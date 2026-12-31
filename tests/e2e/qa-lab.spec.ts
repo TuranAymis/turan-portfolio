@@ -124,6 +124,29 @@ test('one cart can hold three bugs, each reported on its own', async ({ page }) 
   await expect(button(page, /ESKI20/)).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('a reset closes the store rules with their task, and opening them again finishes it', async ({ page, isMobile }) => {
+  await open(page, '/qa-lab');
+  const rules = button(page, 'Store rules');
+  /** Reads the panel, then closes it again on a phone, where it covers the page. */
+  const expectTask = async (state: 'Done:' | 'Not done:') => {
+    const panel = await openPanel(page);
+    await expect(panel.locator('[data-task="read_rules"]')).toContainText(state);
+    if (isMobile) await page.keyboard.press('Escape');
+  };
+
+  await rules.click();
+  await expectTask('Done:');
+
+  await (await openPanel(page)).getByRole('button', { name: 'Reset progress' }).click();
+  if (isMobile) await page.keyboard.press('Escape');
+  await expect(rules).toHaveAttribute('aria-expanded', 'false');
+  await expectTask('Not done:');
+
+  await rules.click();
+  await expect(rules).toHaveAttribute('aria-expanded', 'true');
+  await expectTask('Done:');
+});
+
 test('a hint points only to a bug that is not found yet', async ({ page }) => {
   await open(page, '/qa-lab');
   await button(page, 'Hint').click();
