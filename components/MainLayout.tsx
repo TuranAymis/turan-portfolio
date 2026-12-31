@@ -120,7 +120,9 @@ const MainLayout: React.FC = () => {
             case ViewState.QA_LAB: path = '/qa-lab'; break;
             case ViewState.CONTACT: path = '/contact'; break;
         }
-        navigate(path);
+// Asking for the open page again must not leave the back button a step that changes nothing.
+        // The address bar, not `location`: a page that is still loading has already changed it.
+        navigate(path, { replace: window.location.pathname === path });
     };
 
     // Runs the demo store's real checks and shows the result in the terminal.
