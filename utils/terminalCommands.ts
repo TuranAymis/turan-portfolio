@@ -49,8 +49,18 @@ export type CommandEffect =
   | { type: 'navigate'; view: ViewState }
   | { type: 'open-report' }
   | { type: 'show-source'; rule: RuleId }
-  /** The command needs one more word; every choice is a complete command. */
-  | { type: 'offer'; notice: string; choices: string[] };
+  | OfferEffect;
+
+/**
+ * The command needs one more word; every choice is a complete command.
+ * It carries what was typed, not the sentence, so the notice can follow the language.
+ */
+export interface OfferEffect {
+  type: 'offer';
+  command: 'inspect' | 'goto';
+  word?: string;
+  choices: string[];
+}
 
 export interface CommandResult {
   lines: OutputLine[];
@@ -92,15 +102,22 @@ function decideLive(decision: 'rollback' | 'hotfix', progress: Progress, t: Tran
   };
 }
 
+const OFFER_WORDS = { inspect: RULE_IDS, goto: PAGE_IDS } as const;
+
+const usageLine = (command: OfferEffect['command'], t: TranslationDictionary) =>
+  `${t.termUsage}: ${command} <${OFFER_WORDS[command].join(' | ')}>`;
+
+/** What is wrong with a command that was left open: the word is unknown, or it is missing. */
+export function getOfferNotice({ command, word }: Pick<OfferEffect, 'command' | 'word'>, t: TranslationDictionary): string {
+  if (!word) return usageLine(command, t);
+  return fill(command === 'inspect' ? t.termUnknownBug : t.termUnknownPage, word);
+}
+
 /** A command that needs one word out of a list: says what is wrong and offers the list. */
-function offer(command: 'inspect' | 'goto', word: string | undefined, choices: readonly string[], t: TranslationDictionary): CommandResult {
-  const unknown = command === 'inspect' ? t.termUnknownBug : t.termUnknownPage;
-  const usage = `${t.termUsage}: ${command} <${choices.join(' | ')}>`;
-  const notice = word ? fill(unknown, word) : usage;
-  return {
-    lines: (word ? [notice, usage] : [usage]).map(warn),
-    effect: { type: 'offer', notice, choices: choices.map((choice) => `${command} ${choice}`) },
-  };
+function offer(command: OfferEffect['command'], word: string | undefined, t: TranslationDictionary): CommandResult {
+  const effect: OfferEffect = { type: 'offer', command, word, choices: OFFER_WORDS[command].map((choice) => `${command} ${choice}`) };
+  const usage = usageLine(command, t);
+  return { lines: (word ? [getOfferNotice(effect, t), usage] : [usage]).map(warn), effect };
 }
 
 export function runCommand(input: string, progress: Progress, t: TranslationDictionary): CommandResult {
@@ -109,11 +126,11 @@ export function runCommand(input: string, progress: Progress, t: TranslationDict
 
   if (name === 'inspect') {
     const rule = RULE_IDS.find((id) => id === word);
-    return rule ? { lines: [], effect: { type: 'show-source', rule } } : offer(name, word, RULE_IDS, t);
+    return rule ? { lines: [], effect: { type: 'show-source', rule } } : offer(name, word, t);
   }
   if (name === 'goto') {
     const page = PAGE_IDS.find((id) => id === word);
-    return page ? { lines: [], effect: { type: 'navigate', view: PAGES[page] } } : offer(name, word, PAGE_IDS, t);
+    return page ? { lines: [], effect: { type: 'navigate', view: PAGES[page] } } : offer(name, word, t);
   }
 
   // No other command takes a word, so "status now" is as unknown as "statusnow".

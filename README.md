@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Terminalde açık kalan seçenek panelinin uyarısı dil değişince çevriliyor (önizlemede, 31 Aralık 2026).
 - Telefonda açılan profil paneli ekran okuyucuya iletişim kutusu olarak bildiriliyor (önizlemede, 31 Aralık 2026).
 - Ok tuşlarıyla başka karaktere gidip dönünce seçilen alt rol korunuyor (önizlemede, 30 Aralık 2026).
 - Panel özeti, rolün görev listesinde olmayan adımı eksik göstermiyor (önizlemede, 30 Aralık 2026).

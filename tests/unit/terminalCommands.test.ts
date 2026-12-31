@@ -6,7 +6,7 @@ import type { Progress } from '../../lab/progress';
 import { getNotLiveReason } from '../../lab/release';
 import { getTaskList } from '../../lab/tasks';
 import { ViewState } from '../../types';
-import { COMMAND_IDS, PAGE_IDS, normalizeText, runCommand } from '../../utils/terminalCommands';
+import { COMMAND_IDS, PAGE_IDS, getOfferNotice, normalizeText, runCommand } from '../../utils/terminalCommands';
 
 const en = CONTENT.en.translations;
 const tr = CONTENT.tr.translations;
@@ -35,10 +35,13 @@ describe.each([['English', en], ['Turkish', tr]] as const)('every command in %s'
       const command = input.split(' ')[0]!;
       const result = run(input, {}, t);
       expect(result.lines[0]).toEqual({ message: unknown.replace('{value}', 'foo'), level: 'WARN' });
-      expect(result.effect).toEqual({ type: 'offer', notice: result.lines[0]!.message, choices: choices.map((choice) => `${command} ${choice}`) });
+      const offered = { type: 'offer' as const, command: command as 'inspect' | 'goto', word: 'foo', choices: choices.map((choice) => `${command} ${choice}`) };
+      expect(result.effect).toEqual(offered);
+      expect(getOfferNotice(offered, t)).toBe(result.lines[0]!.message);
       const bare = run(command, {}, t);
       expect(bare.lines).toEqual([{ message: `${t.termUsage}: ${command} <${choices.join(' | ')}>`, level: 'WARN' }]);
-      expect(bare.effect).toEqual({ ...result.effect, notice: bare.lines[0]!.message });
+      expect(bare.effect).toEqual({ ...offered, word: undefined });
+      expect(getOfferNotice({ command: offered.command }, t)).toBe(bare.lines[0]!.message);
       expect(text('help', {}, t)).toContain(`${command} <${t.termWords[command as 'inspect' | 'goto']}>`);
     }
   });
