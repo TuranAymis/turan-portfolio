@@ -23,7 +23,8 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
     if (scrollRef.current && !panel) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [logs, isOpen]);
+    // The count, not the array: a language change rewrites the lines but adds none, so the reader keeps their place.
+  }, [logs.length, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

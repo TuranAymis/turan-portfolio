@@ -28,6 +28,10 @@ const SAME_IN_BOTH = new Set([
 ]);
 
 describe('translations', () => {
+  it('has the same number of terminal start-up lines in both languages', () => {
+    expect(tr.logs).toHaveLength(en.logs.length);
+  });
+
   it('has the same keys in English and Turkish, at every depth', () => {
     expect([...trTexts.keys()].sort()).toEqual([...enTexts.keys()].sort());
   });

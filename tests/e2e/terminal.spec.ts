@@ -116,6 +116,38 @@ test('the lines the page writes by itself follow the language', async ({ page })
   }
 });
 
+test('a language change keeps the scroll place, a new line goes to the end', async ({ page }) => {
+  await open(page, '/');
+  await expect(output(page).filter({ hasText: 'Hint: try' })).toBeAttached();
+  for (const command of ['help', 'whoami', 'status']) await press(page, command);
+  const box = output(page).first().locator('xpath=../..');
+  const top = () => box.evaluate((element) => Math.round(element.scrollTop));
+  const fromEnd = () => box.evaluate((element) => Math.round(element.scrollHeight - element.clientHeight - element.scrollTop));
+  expect(await box.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(100);
+
+  for (const [language, first] of [['tr', CONTENT.tr.logs[0]!], ['en', CONTENT.en.logs[0]!]] as const) {
+    await box.evaluate((element) => { element.scrollTop = 40; });
+    await page.locator('select:visible').first().selectOption(language);
+    await expect(output(page).getByText(first, { exact: true })).toHaveCount(1);
+    expect(await top()).toBe(40);
+  }
+
+  // A button, not typing: filling the prompt would scroll it into view by itself.
+  await press(page, 'whoami');
+  await expect.poll(fromEnd).toBeLessThanOrEqual(1);
+});
+
+test('a terminal at its end keeps the prompt on screen when the language changes', async ({ page }) => {
+  await open(page, '/');
+  await expect(output(page).filter({ hasText: 'Hint: try' })).toBeAttached();
+  for (const command of ['help', 'whoami', 'status']) await press(page, command);
+  for (const [language, first] of [['tr', CONTENT.tr.logs[0]!], ['en', CONTENT.en.logs[0]!]] as const) {
+    await page.locator('select:visible').first().selectOption(language);
+    await expect(output(page).getByText(first, { exact: true })).toHaveCount(1);
+    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('the notice of an open panel follows the language, both ways', async ({ page }) => {
   await open(page, '/');
   const language = page.locator('select:visible').first();
