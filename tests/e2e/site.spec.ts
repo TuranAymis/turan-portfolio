@@ -212,3 +212,50 @@ test.describe('static assets', () => {
     expect(await sitemap.text()).toContain('https://turanaymis.com/projects');
   });
 });
+
+test.describe('floating click text', () => {
+  for (const [language, expected] of [
+    ['en', 'Cloning...'],
+    ['tr', 'Kod açılıyor...'],
+  ] as const) {
+    test(`stays fully on a 360px screen near the right edge (${language})`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await open(page, '/projects');
+      await page.locator('select:visible').first().selectOption(language);
+      const link = page.locator('a[href*="github.com/"]', { hasText: /Code|Kod/ }).first();
+      await link.scrollIntoViewIfNeeded();
+
+      // The text lives for one second, so click and measure every frame inside the page.
+      const clickAt = (x: number) =>
+        link.evaluate(async (anchor, clientX) => {
+          anchor.addEventListener('click', (e) => e.preventDefault(), { once: true });
+          const clientY = anchor.getBoundingClientRect().top;
+          anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX, clientY }));
+          const frames: { text: string; left: number; right: number }[] = [];
+          let seen = false;
+          for (let i = 0; i < 600; i++) {
+            await new Promise(requestAnimationFrame);
+            const el = document.querySelector('.animate-float-up');
+            if (!el) {
+              if (seen) break;
+              continue;
+            }
+            seen = true;
+            const { left, right } = el.getBoundingClientRect();
+            frames.push({ text: el.textContent ?? '', left, right });
+          }
+          return frames;
+        }, x);
+
+      for (const x of [355, 120]) {
+        const frames = await clickAt(x);
+        expect(frames.length).toBeGreaterThan(0);
+        expect(frames[0]!.text).toBe(expected);
+        expect(Math.min(...frames.map((f) => f.left))).toBeGreaterThanOrEqual(0);
+        expect(Math.max(...frames.map((f) => f.right))).toBeLessThanOrEqual(360);
+        // Away from the edge the text still starts where the click was (it grows a little while floating).
+        if (x === 120) expect(Math.abs(frames[0]!.left - x)).toBeLessThanOrEqual(8);
+      }
+    });
+  }
+});
