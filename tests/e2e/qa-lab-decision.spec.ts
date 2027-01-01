@@ -111,6 +111,27 @@ test('QA: a version that was rolled back is published again in one step', async 
   expect(await saved(page)).toMatchObject({ decision: 'hotfix' });
 });
 
+test('QA: a version that was rolled back cannot be hotfixed, by button or by command', async ({ page }) => {
+  await openWith(page, { character: 'qa', findings: [{ rule: 'stock', severity: 'critical' }] });
+  await button(page, 'Publish').click();
+  await button(page, 'Rollback').click();
+  await expect(button(page, 'Hotfix')).toBeDisabled();
+
+  const prompt = page.getByPlaceholder(/'help'/);
+  await prompt.fill('hotfix');
+  await prompt.press('Enter');
+  const refusal = page.locator('span.whitespace-pre-wrap').filter({ hasText: CONTENT.en!.translations.termNotLive.rolled_back });
+  await expect(refusal).toBeVisible();
+  await expect(outcome(page)).toContainText(CONTENT.en!.translations.outcomes.rollback);
+  expect(await saved(page)).toMatchObject({ decision: 'rollback' });
+
+  // Published again, the version is live and can be fixed.
+  await button(page, 'Publish').click();
+  await button(page, 'Hotfix').click();
+  await expect(button(page, 'Hotfix')).toHaveAttribute('aria-pressed', 'true');
+  expect(await saved(page)).toMatchObject({ decision: 'hotfix' });
+});
+
 test('Developer: the bug to fix first is picked, and the version goes live', async ({ page }) => {
   await openWith(page, { character: 'dev' }, ['stock', 'expiry']);
   await expect(question(page)).toHaveText('Which bug would you fix first?');

@@ -5,7 +5,7 @@ import { RULE_IDS } from '../lab/catalog';
 import type { RuleId } from '../lab/catalog';
 import { SEVERITIES } from '../lab/progress';
 import type { Severity } from '../lab/progress';
-import { PICK_FIELDS, countMissedBugs, hasLiveNews, wasPublished } from '../lab/release';
+import { PICK_FIELDS, countMissedBugs, getNotLiveReason, hasLiveNews, wasPublished } from '../lab/release';
 import type { PickRole } from '../lab/release';
 import type { TaskRole } from '../lab/roles';
 import type { CountText } from '../types';
@@ -24,8 +24,8 @@ const ReleaseDecision: React.FC<{ role: TaskRole }> = ({ role }) => {
 
   const { findings, decision } = progress;
   const isPublished = wasPublished(progress);
-  // A version that was taken back can be published again.
-  const isLive = isPublished && decision !== 'rollback';
+  // The same rule as the terminal's: a version that was taken back is not live, so it can be published again.
+  const isLive = getNotLiveReason(progress) === null;
   const hasNews = hasLiveNews(progress);
   const missed = countMissedBugs(progress);
   const pickRole: PickRole | null = role === 'qa' ? null : role;
@@ -122,6 +122,8 @@ const ReleaseDecision: React.FC<{ role: TaskRole }> = ({ role }) => {
                 decision={option}
                 description={t.leadOptions[option]}
                 isChosen={decision === option}
+                // There is nothing to fix in a version that is not live; the terminal's `hotfix` refuses too.
+                isDisabled={option === 'hotfix' && !isLive}
                 onChoose={() => updateProgress({ decision: option })}
               />
             ))}
