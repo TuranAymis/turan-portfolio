@@ -70,7 +70,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({ onNavigateToSkills, o
         </div>
 
         {/* PROFILE IMAGE */}
-        <div className="relative shrink-0 group/img w-32 h-32 md:w-48 md:h-48 md:[@media(max-height:800px)_and_(max-width:1279px)]:w-32 md:[@media(max-height:800px)_and_(max-width:1279px)]:h-32 mt-4 mx-auto md:mx-0">
+        <div className="relative shrink-0 group/img w-32 h-32 md:w-48 md:h-48 md:[@media(max-height:880px)_and_(max-width:1279px)]:w-32 md:[@media(max-height:880px)_and_(max-width:1279px)]:h-32 mt-4 mx-auto md:mx-0">
           <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg blur opacity-25 group-hover/img:opacity-50 transition duration-1000"></div>
           <img
             src="/profile.jpg"
