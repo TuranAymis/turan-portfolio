@@ -31,7 +31,7 @@ body {
 /* Height of the open terminal. On a short screen (a phone held sideways) it shrinks so the page keeps some room, but never so far that its prompt leaves the screen. */
 :root {
   --viewport-height: 100vh;
-  --terminal-height: max(9rem, min(15rem, calc(var(--viewport-height) - 10rem)));
+  --terminal-height: max(9.5rem, min(15rem, calc(var(--viewport-height) - 10rem)));
 }
 @supports (height: 100dvh) {
   :root {
@@ -41,7 +41,7 @@ body {
 /* On a phone an open panel needs more lines than the terminal has: its choices and the prompt, or the code of a rule. */
 @media (max-width: 767px) {
   :root:has([data-terminal-panel]) {
-    --terminal-height: max(9rem, min(20rem, calc(var(--viewport-height) - 10rem)));
+    --terminal-height: max(9.5rem, min(20rem, calc(var(--viewport-height) - 10rem)));
   }
 }
 @media (min-width: 768px) {

@@ -346,9 +346,13 @@ for (const size of [{ width: 320, height: 256 }, { width: 1024, height: 256 }]) 
   test(`the prompt stays on screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await open(page, '/');
-    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+    // A headless browser hides scrollbars; give the command row the height a visible one takes (see index.css).
+    await commands(page).evaluate((row) => { row.style.paddingBottom = `${parseFloat(getComputedStyle(row).paddingBottom) + 10}px`; });
+    // The whole form, border and padding included, not only the input inside it.
+    const form = page.getByTestId('terminal').locator('form');
+    await expect(form).toBeInViewport({ ratio: 1 });
     await type(page, 'foo');
-    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+    await expect(form).toBeInViewport({ ratio: 1 });
   });
 }
 
