@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Geri alınan sürümde "Hotfix" düğmesi, terminaldeki `hotfix` komutu gibi, çalışmıyor (önizlemede, 1 Ocak 2027).
 - Kurulum belgelerindeki dev adresi, kurulum komutu ve sıfırlama düğmesi adları koddakiyle aynı (1 Ocak 2027).
 - Taşma testi, her alt rol seçiminden sonra seçilen alt rolün ekrana geldiğini iki dilde doğruluyor (1 Ocak 2027).
 - Ekranın sağ kenarına yakın tıklamada uçan yazı artık kesilmiyor (önizlemede, 1 Ocak 2027).

@@ -10,9 +10,10 @@ interface DecisionButtonProps {
   isChosen: boolean;
   onChoose: () => void;
   description?: string;
+  isDisabled?: boolean;
 }
 
-export const DecisionButton: React.FC<DecisionButtonProps> = ({ decision, isChosen, onChoose, description }) => {
+export const DecisionButton: React.FC<DecisionButtonProps> = ({ decision, isChosen, onChoose, description, isDisabled }) => {
   const { t } = useLocaleContext();
   const id = useId();
   return (
@@ -21,11 +22,12 @@ export const DecisionButton: React.FC<DecisionButtonProps> = ({ decision, isChos
         type="button"
         aria-pressed={isChosen}
         aria-describedby={description && id}
+        disabled={isDisabled}
         onClick={onChoose}
         className={
           isChosen
             ? `flex items-center justify-center gap-2 rounded border border-blue-400 bg-blue-600 px-4 py-2 text-sm font-semibold text-white ${FOCUS}`
-            : `flex items-center justify-center gap-2 ${SECONDARY}`
+            : `flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-600 ${SECONDARY}`
         }
       >
         {isChosen && <Check size={16} />}
