@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { X, Send, AlertTriangle, Bug } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useTerminalContext } from '../context/TerminalContext';
@@ -14,6 +14,7 @@ const FeedbackModal: React.FC = () => {
     const { spawnToast } = useGame();
     const { t } = useLocaleContext();
     const f = t.feedback;
+    const id = useId();
 
     const [formData, setFormData] = useState({
         name: '',
@@ -76,8 +77,9 @@ const FeedbackModal: React.FC = () => {
                 {/* Body */}
                 <form onSubmit={handleSubmit} onChange={() => setIsTooLong(false)} className="p-6 space-y-4">
                     <div className="space-y-1">
-                        <label className="text-xs font-mono text-slate-500 uppercase">{f.reporter}</label>
+                        <label htmlFor={`${id}-name`} className="text-xs font-mono text-slate-500 uppercase">{f.reporter}</label>
                         <input
+                            id={`${id}-name`}
                             type="text"
                             required
                             className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:border-blue-500 outline-none transition-colors"
@@ -88,8 +90,9 @@ const FeedbackModal: React.FC = () => {
                     </div>
 
                     <div className="space-y-1">
-                        <label className="text-xs font-mono text-slate-500 uppercase">{f.email}</label>
+                        <label htmlFor={`${id}-email`} className="text-xs font-mono text-slate-500 uppercase">{f.email}</label>
                         <input
+                            id={`${id}-email`}
                             type="email"
                             required
                             className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:border-blue-500 outline-none transition-colors"
@@ -100,8 +103,8 @@ const FeedbackModal: React.FC = () => {
                     </div>
 
                     <div className="space-y-1">
-                        <label className="text-xs font-mono text-slate-500 uppercase">{f.reportType}</label>
-                        <div className="grid grid-cols-3 gap-2">
+                        <span id={`${id}-type`} className="block text-xs font-mono text-slate-500 uppercase">{f.reportType}</span>
+                        <div role="group" aria-labelledby={`${id}-type`} className="grid grid-cols-3 gap-2">
                             {(['bug', 'feature', 'other'] as const).map(type => (
                                 <button
                                     key={type}
@@ -122,8 +125,9 @@ const FeedbackModal: React.FC = () => {
                     </div>
 
                     <div className="space-y-1">
-                        <label className="text-xs font-mono text-slate-500 uppercase">{f.message}</label>
+                        <label htmlFor={`${id}-message`} className="text-xs font-mono text-slate-500 uppercase">{f.message}</label>
                         <textarea
+                            id={`${id}-message`}
                             required
                             rows={4}
                             className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:border-blue-500 outline-none transition-colors resize-none"
