@@ -109,6 +109,7 @@ const FeedbackModal: React.FC = () => {
                                 <button
                                     key={type}
                                     type="button"
+                                    aria-pressed={formData.type === type}
                                     onClick={() => {
                                         setFormData({ ...formData, type });
                                         setIsTooLong(false);

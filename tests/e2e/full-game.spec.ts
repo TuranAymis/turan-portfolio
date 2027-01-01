@@ -418,6 +418,24 @@ test.describe('focus', () => {
     await expect(dialog.getByRole('group', { name: en.feedback.reportType }).getByRole('button')).toHaveCount(3);
   });
 
+  test('the chosen report type of the feedback form is announced as pressed', async ({ page, isMobile }) => {
+    await open(page, '/');
+    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).press('Enter');
+    await page.getByRole('button', { name: en.reportIssue }).filter({ visible: true }).press('Enter');
+    const types = page.getByRole('group', { name: en.feedback.reportType });
+    const { bug, feature, other } = en.feedback.types;
+    const expectPressed = async (chosen: string) => {
+      for (const name of [bug, feature, other]) {
+        await expect(types.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', String(name === chosen));
+      }
+    };
+    await expectPressed(bug);
+    await types.getByRole('button', { name: feature, exact: true }).press('Enter');
+    await expectPressed(feature);
+    await types.getByRole('button', { name: other, exact: true }).press('Space');
+    await expectPressed(other);
+  });
+
   test('Ctrl+K leaves an open feedback form and its text alone', async ({ page, isMobile }) => {
     await open(page, '/qa-lab');
     if (isMobile) await page.getByRole('button', { name: 'Open menu' }).press('Enter');
