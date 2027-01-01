@@ -254,6 +254,19 @@ test('report on the open QA Lab adds no history entry, so back returns to the pa
   await expect(page).toHaveURL(/\/about$/);
 });
 
+test('report on /qa-lab/ with a trailing slash adds no history entry', async ({ page }) => {
+  await startWith(page, { character: 'dev' });
+  await open(page, '/qa-lab/');
+  expect(new URL(page.url()).pathname).toBe('/qa-lab/');
+  const length = () => page.evaluate(() => window.history.length);
+  const before = await length();
+  await press(page, 'report');
+  // The command has run once its line is in the log.
+  await expect(output(page).getByText('report', { exact: true })).toHaveCount(1);
+  await expect(main(page).getByTestId('lab-report')).toBeInViewport();
+  expect(await length()).toBe(before);
+});
+
 test('the palette lists the commands in the current language', async ({ page }) => {
   await open(page, '/about');
   await page.locator('select:visible').first().selectOption('tr');
