@@ -36,7 +36,7 @@ const PerformanceMonitor: React.FC = () => {
             // web-vitals usually reports once final.
             // We'll log everything to the terminal for the "Matrix" feel.
 
-            addLog(msg, status as any); // Type assertion for our specific LogLevel
+            addLog(msg, status as any, true); // Type assertion for our specific LogLevel
             console.log(`%c [TELEMETRY] ${metric.name}: ${metric.value}`, 'color: #00ff00; background: #000; padding: 2px 4px; border-radius: 2px;');
         };
 

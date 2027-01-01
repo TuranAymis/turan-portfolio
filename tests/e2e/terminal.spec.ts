@@ -181,6 +181,16 @@ for (const anchoring of [true, false]) {
   });
 }
 
+test('a terminal opened again starts an open panel at its first line', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, '/');
+  await expect(output(page).filter({ hasText: 'Hint: try' })).toBeAttached();
+  await type(page, 'inspect discount');
+  await page.getByRole('button', { name: en.termClose, exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(en.termOpen) }).click();
+  await expect(page.getByText(en.labRules.discount, { exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test('the notice of an open panel follows the language, both ways', async ({ page }) => {
   await open(page, '/');
   const language = page.locator('select:visible').first();

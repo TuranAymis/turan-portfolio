@@ -31,9 +31,9 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
     const added = logs.slice(countRef.current);
     countRef.current = logs.length;
     if (box) {
-      // A command takes the reader to the end. A line the page writes by itself, or a language change, only follows
-      // a reader who is already there.
-      const follow = added.some((log) => log.level === 'COMMAND') || box.scrollTop >= endRef.current - 2;
+      // A line the visitor caused takes the reader to the end. A line the page writes on its own, or a language
+      // change, only follows a reader who is already there.
+      const follow = added.some((log) => !log.unasked) || box.scrollTop >= endRef.current - 2;
       // An open panel keeps its place when a line arrives: its first line matters, not the end of the terminal.
       if (follow && (!panel || added.length === 0)) box.scrollTop = box.scrollHeight;
     }

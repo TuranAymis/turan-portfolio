@@ -413,6 +413,8 @@ export interface LogEntry {
   timestamp: string;
   level: 'INFO' | 'WARN' | 'ERROR' | 'SUCCESS' | 'COMMAND';
   message: string;
+  /** Written by the page on its own, not because the visitor did something. */
+  unasked?: boolean;
 }
 
 

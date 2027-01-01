@@ -6,7 +6,7 @@ import { LogEntry, ViewState, Language } from '../types';
 
 interface TerminalContextType {
     logs: LogEntry[];
-    addLog: (message: LogMessage, level?: LogEntry['level']) => void;
+    addLog: (message: LogMessage, level?: LogEntry['level'], unasked?: boolean) => void;
     handleCommand: (cmd: string) => void;
     clearLogs: () => void;
     panel: TerminalPanelState | null;
