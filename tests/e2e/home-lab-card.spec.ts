@@ -15,6 +15,8 @@ const SHORT_DESKTOPS = [
   { width: 1280, height: 650 },
   { width: 1366, height: 650 },
   { width: 1024, height: 768 },
+  { width: 1024, height: 801 },
+  { width: 1024, height: 860 },
 ];
 const PHONES = [
   { width: 360, height: 640 },
