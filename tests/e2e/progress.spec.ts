@@ -312,6 +312,40 @@ test.describe('two tabs', () => {
     });
   }
 
+  // This tab is awake for the first save, unlike openSleeping, and only then goes to sleep.
+  for (const [name, isReset, newName, cart] of [
+    ['starts over after a reset', true, null, 'Your cart is empty.'],
+    ['starts over after a reset and a new start', true, 'Can', 'Your cart is empty.'],
+    ['keeps the cart when nothing else happened', false, null, 'Mouse'],
+    ['keeps the cart after another change', false, 'Can', 'Mouse'],
+  ] as const) {
+    test(`a tab that was awake for the first save ${name}`, async ({ page, context }) => {
+      await open(page, '/');
+      const other = await context.newPage();
+      await other.addInitScript(() => {
+        window.addEventListener('storage', (event) => {
+          if (document.body.hasAttribute('data-asleep')) event.stopImmediatePropagation();
+          else document.body.setAttribute('data-heard', event.newValue ?? '');
+        });
+      });
+      await open(other, '/qa-lab');
+      await other.locator('#main-scroll').getByRole('button', { name: 'Add to cart: Mouse' }).click();
+      expect(await savedRecord(other)).toBeNull();
+
+      await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
+      await expect(other.locator('body')).toHaveAttribute('data-heard', /Ayşe/);
+      await other.evaluate(() => document.body.setAttribute('data-asleep', ''));
+      if (isReset) await reset(page);
+      if (newName) await (await openPanel(page)).getByLabel('Your name').fill(newName);
+      await wakeUp(other);
+
+      await expect(other.getByTestId('lab-cart-items')).toHaveText(cart);
+      const panel = await openPanel(other);
+      await expect(panel.getByTestId('profile-name')).toHaveText(newName ?? (isReset ? 'Guest' : 'Ayşe'));
+      await expect(other.getByTestId('lab-cart-items')).toHaveText(cart);
+    });
+  }
+
   test('a tab that slept through a reset and a new start does not bring the old record back', async ({ page, context }) => {
     await open(page, '/');
     await (await openPanel(page)).getByLabel('Your name').fill('Ayşe');
