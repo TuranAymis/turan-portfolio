@@ -28,7 +28,10 @@ const show = (decision: Decision) => {
   state.progress = { ...EMPTY_PROGRESS, character: 'qa', decision };
 };
 
-beforeEach(() => vi.mocked(release.getNotLiveReason).mockClear());
+// Braces: vitest would call a returned mock as the cleanup.
+beforeEach(() => {
+  vi.mocked(release.getNotLiveReason).mockClear();
+});
 
 describe('release decision buttons', () => {
   it('cannot hotfix a version that was rolled back', () => {
