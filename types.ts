@@ -296,6 +296,7 @@ export interface TranslationDictionary {
   decisionPicks: Record<PickRole, string>;
   decisionPickNone: string;
   decisionReason: string;
+  reasonLimitReached: string;
   liveNewsTitle: string;
   liveNews: string;
   liveNewsQuestion: string;
