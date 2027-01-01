@@ -29,9 +29,9 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
   const [panel, setPanel] = useState<TerminalPanelState | null>(null);
   const [isReportRequested, setIsReportRequested] = useState(false);
 
-  const addLog = useCallback((message: LogMessage, level: LogEntry['level'] = 'INFO') => {
+  const addLog = useCallback((message: LogMessage, level: LogEntry['level'] = 'INFO', unasked = false) => {
     const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
-    setLogs(prev => [...prev, { timestamp, level, message }]);
+    setLogs(prev => [...prev, { timestamp, level, message, unasked }]);
   }, []);
 
   const bootTimersRef = useRef<number[]>([]);
@@ -80,7 +80,7 @@ export const useTerminal = ({ onNavigate, onRunTests }: UseTerminalProps) => {
     if (bootedRef.current) return;
     bootedRef.current = true;
     bootTimersRef.current = getInitialLogs('en').map((english, index) =>
-      window.setTimeout(() => addLog((lang) => getInitialLogs(lang)[index] ?? english, 'INFO'), index * 600),
+      window.setTimeout(() => addLog((lang) => getInitialLogs(lang)[index] ?? english, 'INFO', true), index * 600),
     );
   }, [addLog]);
 
