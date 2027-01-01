@@ -40,6 +40,7 @@ export const ReasonField: React.FC<{ value: string; onChange: (reason: string) =
   const { t } = useLocaleContext();
   const id = useId();
   const countId = `${id}-count`;
+  const length = Array.from(value).length;
 
   const handleChange = (field: HTMLTextAreaElement) => {
     const limited = limitReasonAtCaret(field.value, field.selectionEnd);
@@ -55,7 +56,7 @@ export const ReasonField: React.FC<{ value: string; onChange: (reason: string) =
     <div className="space-y-1">
       <div className="flex justify-between gap-2">
         <label htmlFor={id} className={FIELD_LABEL}>{t.decisionReason}</label>
-        <span id={countId} className={FIELD_LABEL}>{`${Array.from(value).length}/${REASON_MAX_LENGTH}`}</span>
+        <span id={countId} className={FIELD_LABEL}>{`${length}/${REASON_MAX_LENGTH}`}</span>
       </div>
       {/* The limit is applied when the progress is updated: `maxLength` could cut an emoji in half. */}
       <textarea
@@ -66,6 +67,10 @@ export const ReasonField: React.FC<{ value: string; onChange: (reason: string) =
         onChange={(e) => handleChange(e.target)}
         className={FIELD}
       />
+      {/* Always there, so screen readers hear the text appear; unchanged while full, so they hear it once. */}
+      <p role="status" data-testid="lab-reason-limit" className="sr-only">
+        {length >= REASON_MAX_LENGTH ? t.reasonLimitReached : ''}
+      </p>
     </div>
   );
 };

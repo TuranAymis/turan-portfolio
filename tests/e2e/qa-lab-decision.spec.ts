@@ -262,6 +262,33 @@ test('the reason stops at 300 characters', async ({ page }) => {
   await expect(reason(page)).toHaveAccessibleDescription('300/300');
 });
 
+test('a screen reader is told once that the reason is full', async ({ page }) => {
+  await open(page, '/qa-lab');
+  const notice = main(page).getByTestId('lab-reason-limit');
+  await expect(notice).toHaveRole('status');
+  await reason(page).fill('b'.repeat(299));
+  await expect(notice).toBeEmpty();
+  await reason(page).press('End');
+  await page.keyboard.type('b');
+  await expect(notice).toHaveText('Character limit reached.');
+
+  // More typing at the limit must not touch the live region, or it would be announced again.
+  await notice.evaluate((element) => {
+    element.dataset['changes'] = '0';
+    new MutationObserver((records) => {
+      element.dataset['changes'] = String(Number(element.dataset['changes']) + records.length);
+    }).observe(element, { childList: true, characterData: true, subtree: true });
+  });
+  await page.keyboard.type('xyz');
+  await expect(reason(page)).toHaveValue('b'.repeat(300));
+  await expect(notice).toHaveAttribute('data-changes', '0');
+
+  await page.keyboard.press('Backspace');
+  await expect(notice).toBeEmpty();
+  await reason(page).fill('c'.repeat(310));
+  await expect(notice).toHaveText('Character limit reached.');
+});
+
 test('writing in the middle of the reason keeps its end', async ({ page }) => {
   await open(page, '/qa-lab');
   const caret = () => reason(page).evaluate((field: HTMLTextAreaElement) => field.selectionStart);
