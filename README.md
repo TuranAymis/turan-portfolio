@@ -3,6 +3,7 @@
 **Durum (30 Aralık 2026):** Yayında (turanaymis.com, Cloudflare Pages). QA Lab `main`'e birleşti ve canlıda. Sekme sıfırlama düzeltmesi `qa-lab` dalında, henüz `main`'e geçmedi. Önizleme: https://qa-lab.turan-portfolio.pages.dev/qa-lab
 
 **Son Tamamlananlar:**
+- Kurulum belgelerindeki dev adresi, kurulum komutu ve sıfırlama düğmesi adları koddakiyle aynı (1 Ocak 2027).
 - Taşma testi, her alt rol seçiminden sonra seçilen alt rolün ekrana geldiğini iki dilde doğruluyor (1 Ocak 2027).
 - Ekranın sağ kenarına yakın tıklamada uçan yazı artık kesilmiyor (önizlemede, 1 Ocak 2027).
 - E-posta bağlantısına sığmayacak kadar uzun iletişim ve geri bildirim metni silinmiyor, form iki dilde uyarıyor (önizlemede, 1 Ocak 2027).
@@ -126,7 +127,7 @@ cd turan-portfolio
 Install the dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Start the development server:
@@ -135,10 +136,10 @@ Start the development server:
 npm run dev
 ```
 
-Open the local address displayed in the terminal. The default Vite development address is usually:
+Open the local address displayed in the terminal. The development server uses port 3000 by default:
 
 ```text
-http://localhost:5173
+http://localhost:3000
 ```
 
 ### Production build
@@ -215,7 +216,7 @@ cd turan-portfolio
 Bağımlılıkları yükleyin:
 
 ```bash
-npm install
+npm ci
 ```
 
 Development sunucusunu başlatın:
@@ -224,10 +225,10 @@ Development sunucusunu başlatın:
 npm run dev
 ```
 
-Terminalde gösterilen yerel adresi tarayıcıda açın. Vite’ın varsayılan development adresi genellikle şöyledir:
+Terminalde gösterilen yerel adresi tarayıcıda açın. Development sunucusu varsayılan olarak 3000 portunu kullanır:
 
 ```text
-http://localhost:5173
+http://localhost:3000
 ```
 
 ### Production build

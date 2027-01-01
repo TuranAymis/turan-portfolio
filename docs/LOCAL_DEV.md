@@ -34,7 +34,7 @@ Lint script'i yoktur.
 
 | Anahtar | İçerik | Nasıl silinir |
 |---|---|---|
-| `qa-lab-progress` | QA Lab ilerlemesi (ad, karakter, bulgular, karar) | Profil panelindeki "İlerlemeyi sıfırla" düğmesi |
+| `qa-lab-progress` | QA Lab ilerlemesi (ad, karakter, bulgular, karar) | Profil panelindeki `Reset progress` (Türkçe: `İlerlemeyi sıfırla`) düğmesi |
 | `site-language` | Seçilen dil | Tarayıcının site verilerini temizlemek |
 | `matrix-intro-seen` | Açılış animasyonunun görüldüğü | Tarayıcının site verilerini temizlemek |
 
