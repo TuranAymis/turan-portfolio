@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { CONTENT } from '../../data/content';
 import { CHARACTER_IDS, CHARACTER_SUB_ROLES } from '../../lab/roles';
 import { open, trackErrors } from './helpers';
 
@@ -505,13 +506,13 @@ test.describe('character and tasks', () => {
 
   for (const { language, specialty, done, characters } of [
     {
-      language: 'en',
+      language: 'en' as const,
       specialty: 'Your specialty (optional)',
       done: 'done',
       characters: ['Lead', 'DEV', 'QA', 'Analyst', 'PM', 'PO', 'HR', 'Other'],
     },
     {
-      language: 'tr',
+      language: 'tr' as const,
       specialty: 'Alt rol (isteğe bağlı)',
       done: 'tamam',
       characters: ['Lider', 'DEV', 'QA', 'Analist', 'PM', 'PO', 'İK', 'Diğer'],
@@ -547,7 +548,8 @@ test.describe('character and tasks', () => {
         await expect(select).toHaveCount(subRoles.length > 0 ? 1 : 0);
         for (const subRole of subRoles) {
           await select.selectOption(subRole);
-          await expect(panel.getByTestId('profile-role')).toContainText(`${character} · `);
+          await expect(select).toHaveValue(subRole);
+          await expect(panel.getByTestId('profile-role')).toHaveText(`${character} · ${CONTENT[language].translations.subRoles[subRole]}`);
           await expectNoSideways(`${character} ${subRole}`);
         }
       }
