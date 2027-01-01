@@ -86,7 +86,7 @@ export const useGameState = () => {
     const handlePageShow = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       const record = readRecord(getStorage);
-      // No record, as before, still means a reset when this tab heard of one in between.
+      // Storage empty both times still means a reset when this tab heard of a record in between.
       if (record === recordRef.current && (record !== null || gameRecordRef.current === null)) return;
       const stored = loadProgress(getStorage);
       if (isResetSince(gameRecordRef.current, record)) {

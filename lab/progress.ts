@@ -216,7 +216,8 @@ function readGameId(text: string | null): number | null {
 
 /**
  * True when a changed record means that another tab reset the progress, not only changed it. `lastRecord` is the
- * last one this tab saw or heard of. A tab that knows of no record cannot tell: it takes the record as the first one, and so keeps what the visitor has not saved.
+ * last one this tab saw or heard of. A tab that knows of no record cannot tell: it takes the record as the
+ * first one, and so keeps what the visitor has not saved.
  */
 export function isResetSince(lastRecord: string | null, currentRecord: string | null): boolean {
   const lastGame = readGameId(lastRecord);
