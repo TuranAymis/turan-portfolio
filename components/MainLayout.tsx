@@ -122,7 +122,9 @@ const MainLayout: React.FC = () => {
         }
 // Asking for the open page again must not leave the back button a step that changes nothing.
         // The address bar, not `location`: a page that is still loading has already changed it.
-        navigate(path, { replace: window.location.pathname === path });
+        // A trailing slash names the same page.
+        const openPath = window.location.pathname.replace(/(?!^)\/+$/, '');
+        navigate(path, { replace: openPath === path });
     };
 
     // Runs the demo store's real checks and shows the result in the terminal.
