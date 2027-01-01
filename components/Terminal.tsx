@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTerminalContext } from '../context/TerminalContext';
 import { useLocaleContext } from '../context/LocaleContext';
 import { COMMAND_IDS } from '../utils/terminalCommands';
@@ -17,14 +17,28 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState('');
+  // The furthest the reader could scroll at the last look: at or past it means they are at the end.
+  const endRef = useRef(0);
+  const countRef = useRef(0);
+  const rememberEnd = () => {
+    const box = scrollRef.current;
+    endRef.current = box ? box.scrollHeight - box.clientHeight : 0;
+  };
 
-  useEffect(() => {
-    // An open panel keeps its place: its first line matters, not the end of the terminal.
-    if (scrollRef.current && !panel) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  // Before paint, so that no scroll event comes between the new lines and the look at where the reader was.
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    const added = logs.slice(countRef.current);
+    countRef.current = logs.length;
+    if (box) {
+      // A command takes the reader to the end. A line the page writes by itself, or a language change, only follows
+      // a reader who is already there.
+      const follow = added.some((log) => log.level === 'COMMAND') || box.scrollTop >= endRef.current - 2;
+      // An open panel keeps its place when a line arrives: its first line matters, not the end of the terminal.
+      if (follow && (!panel || added.length === 0)) box.scrollTop = box.scrollHeight;
     }
-    // The count, not the array: a language change rewrites the lines but adds none, so the reader keeps their place.
-  }, [logs.length, isOpen]);
+    rememberEnd();
+  }, [logs, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,6 +100,7 @@ const Terminal: React.FC<TerminalProps> = ({ isOpen, toggleOpen }) => {
       <div
         ref={scrollRef}
         onClick={handleContainerClick}
+        onScroll={rememberEnd}
         className="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-1 cursor-text"
       >
         {/* A line that arrives late (start-up, telemetry) must not push an open panel away: the scroll anchor is the panel. */}

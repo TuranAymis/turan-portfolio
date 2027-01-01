@@ -137,16 +137,49 @@ test('a language change keeps the scroll place, a new line goes to the end', asy
   await expect.poll(fromEnd).toBeLessThanOrEqual(1);
 });
 
-test('a terminal at its end keeps the prompt on screen when the language changes', async ({ page }) => {
+test('the language box as the first click keeps the scroll place, though it ends the LCP measurement', async ({ page }) => {
+  // Narrow, so the start-up lines alone overflow the terminal.
+  await page.setViewportSize({ width: 360, height: 740 });
+  // No click and no key before the language box: either one would end the measurement and write its line too early.
   await open(page, '/');
   await expect(output(page).filter({ hasText: 'Hint: try' })).toBeAttached();
-  for (const command of ['help', 'whoami', 'status']) await press(page, command);
-  for (const [language, first] of [['tr', CONTENT.tr.logs[0]!], ['en', CONTENT.en.logs[0]!]] as const) {
-    await page.locator('select:visible').first().selectOption(language);
-    await expect(output(page).getByText(first, { exact: true })).toHaveCount(1);
-    await expect(prompt(page)).toBeInViewport({ ratio: 1 });
-  }
+  const lcp = output(page).filter({ hasText: '[WEB VITALS] LCP' });
+  const box = output(page).first().locator('xpath=../..');
+  expect(await box.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(40);
+  await expect(lcp).toHaveCount(0);
+
+  await box.evaluate((element) => { element.scrollTop = 40; });
+  const language = page.locator('select:visible').first();
+  await language.click();
+  await language.selectOption('tr');
+  await expect(output(page).getByText(CONTENT.tr.logs[0]!, { exact: true })).toHaveCount(1);
+  await expect(lcp).toHaveCount(1);
+  expect(await box.evaluate((element) => Math.round(element.scrollTop))).toBe(40);
 });
+
+for (const anchoring of [true, false]) {
+  test(`a terminal at its end keeps the prompt on screen when the language changes, scroll anchoring ${anchoring ? 'on' : 'off'}`, async ({ page }) => {
+    // Narrow enough for the translated lines to wrap differently, so the height really changes.
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page, '/');
+    if (!anchoring) await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+    await expect(output(page).filter({ hasText: 'Hint: try' })).toBeAttached();
+    for (const command of ['help', 'whoami', 'status']) await press(page, command);
+    const box = output(page).first().locator('xpath=../..');
+    const height = () => box.evaluate((element) => element.scrollHeight);
+    const fromEnd = () => box.evaluate((element) => Math.round(element.scrollHeight - element.clientHeight - element.scrollTop));
+    const heights = [await height()];
+    for (const [language, first] of [['tr', CONTENT.tr.logs[0]!], ['en', CONTENT.en.logs[0]!]] as const) {
+      await page.locator('select:visible').first().selectOption(language);
+      await expect(output(page).getByText(first, { exact: true })).toHaveCount(1);
+      await expect(prompt(page)).toBeInViewport({ ratio: 1 });
+      expect(await fromEnd()).toBeLessThanOrEqual(1);
+      heights.push(await height());
+    }
+    // One of the two changes adds height above the prompt.
+    expect(Math.max(heights[1]! - heights[0]!, heights[2]! - heights[1]!)).toBeGreaterThan(0);
+  });
+}
 
 test('the notice of an open panel follows the language, both ways', async ({ page }) => {
   await open(page, '/');
