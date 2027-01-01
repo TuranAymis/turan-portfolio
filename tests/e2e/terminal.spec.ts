@@ -365,7 +365,9 @@ for (const language of ['en', 'tr']) {
 
     await press(page, 'goto');
     await expect(prompt(page)).toBeInViewport({ ratio: 1 });
-    for (const choice of await page.getByRole('button', { name: /^goto / }).all()) await expect(choice).toBeInViewport({ ratio: 1 });
+    const choices = page.getByRole('button', { name: /^goto / });
+    await expect(choices).toHaveCount(7); // one per page; `.all()` does not wait and passes on an empty list
+    for (const choice of await choices.all()) await expect(choice).toBeInViewport({ ratio: 1 });
 
     await type(page, 'inspect discount');
     const lines = source(page).getByRole('button');
