@@ -403,6 +403,21 @@ test.describe('focus', () => {
     await expect(dialog).toHaveCount(0);
   });
 
+  test('every label of the feedback form names its field', async ({ page, isMobile }) => {
+    await open(page, '/');
+    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).press('Enter');
+    await page.getByRole('button', { name: en.reportIssue }).filter({ visible: true }).press('Enter');
+    const dialog = page.getByRole('dialog', { name: en.feedback.title });
+    const labels = dialog.locator('label');
+    await expect(labels).toHaveCount(3);
+    expect(await labels.evaluateAll((all: HTMLLabelElement[]) =>
+      all.every((label) => label.htmlFor !== '' && label.control?.id === label.htmlFor))).toBe(true);
+    for (const name of [en.feedback.reporter, en.feedback.email, en.feedback.message]) {
+      await expect(dialog.getByRole('textbox', { name })).toHaveCount(1);
+    }
+    await expect(dialog.getByRole('group', { name: en.feedback.reportType }).getByRole('button')).toHaveCount(3);
+  });
+
   test('Ctrl+K leaves an open feedback form and its text alone', async ({ page, isMobile }) => {
     await open(page, '/qa-lab');
     if (isMobile) await page.getByRole('button', { name: 'Open menu' }).press('Enter');
